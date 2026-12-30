@@ -19,6 +19,12 @@ export interface ShoppingList {
   readonly owned: readonly FrameGroup[];
 }
 
+const EDGE_NAMES: Record<EdgeStyle, string> = {
+  straight: "strakke rand",
+  wavy: "golfrand",
+  ribbed: "ribbelrand",
+};
+
 /** Counts the frames of a wall per size, edge, and colour, largest size first. */
 export function shoppingList(layout: Layout, outfits: ReadonlyMap<string, Outfit>): ShoppingList {
   return {
@@ -36,6 +42,11 @@ export function shoppingList(layout: Layout, outfits: ReadonlyMap<string, Outfit
 /** The Dutch name of a frame colour, or its hex code when the colour has no name. */
 export function colourName(hex: string): string {
   return FRAME_COLOURS.find((colour) => colour.hex.toLowerCase() === hex.toLowerCase())?.name ?? hex;
+}
+
+/** The edge and the colour in words, the same in the shopping list and in the table of the hanging plan. */
+export function lookName({ edge, colour }: Pick<Outfit, "edge" | "colour">): string {
+  return `${EDGE_NAMES[edge]}, ${colourName(colour).toLowerCase()}`;
 }
 
 function group(frames: readonly PlacedFrame[], outfits: ReadonlyMap<string, Outfit>): readonly FrameGroup[] {

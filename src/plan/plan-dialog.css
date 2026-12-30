@@ -215,7 +215,7 @@
   border-bottom: 1px solid var(--line);
   color: var(--ink-soft);
   font-weight: 500;
-  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .plan-table tbody tr {
@@ -224,6 +224,12 @@
 
 .plan-table .plan-step {
   font-weight: 600;
+}
+
+.plan-look {
+  display: block;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 @media screen and (max-width: 40rem) {
@@ -299,6 +305,10 @@
     grid-template-columns: subgrid;
     padding: 0;
     text-align: left;
+  }
+
+  .plan-look {
+    white-space: normal;
   }
 
   .plan-table td::before {

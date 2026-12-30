@@ -1,8 +1,11 @@
+import type { Outfit } from "../look/dress";
 import { centimetres } from "./centimetres";
 import type { PlannedFrame } from "./hangingPlan";
+import { lookName } from "./shoppingList";
 
 interface PlanTableProps {
   readonly frames: readonly PlannedFrame[];
+  readonly outfits: ReadonlyMap<string, Outfit>;
 }
 
 interface Column {
@@ -11,7 +14,6 @@ interface Column {
 }
 
 const COLUMNS = [
-  { label: "Lijst", valueOf: sizeOf },
   { label: "Links", valueOf: ({ left }) => centimetres(left) },
   { label: "Rechts", valueOf: ({ right }) => centimetres(right) },
   { label: "Onderkant", valueOf: ({ bottom }) => centimetres(bottom) },
@@ -22,13 +24,16 @@ const COLUMNS = [
 ] as const satisfies readonly Column[];
 
 /** The measurements per frame. On a narrow screen every row becomes a card, so the table never scrolls sideways. */
-export function PlanTable({ frames }: PlanTableProps) {
+export function PlanTable({ frames, outfits }: PlanTableProps) {
   return (
     <table className="plan-table" role="table">
       <thead role="rowgroup">
         <tr role="row">
           <th role="columnheader" scope="col">
             Nr
+          </th>
+          <th role="columnheader" scope="col">
+            Lijst
           </th>
           {COLUMNS.map(({ label }) => (
             <th key={label} role="columnheader" scope="col">
@@ -38,18 +43,27 @@ export function PlanTable({ frames }: PlanTableProps) {
         </tr>
       </thead>
       <tbody role="rowgroup">
-        {frames.map((frame) => (
-          <tr key={frame.step} role="row">
-            <th className="plan-step" role="rowheader" scope="row">
-              {frame.step}
-            </th>
-            {COLUMNS.map(({ label, valueOf }) => (
-              <td key={label} role="cell" data-label={label}>
-                {valueOf(frame)}
+        {frames.map((frame) => {
+          const outfit = outfits.get(frame.id);
+          return (
+            <tr key={frame.step} role="row">
+              <th className="plan-step" role="rowheader" scope="row">
+                {frame.step}
+              </th>
+              <td role="cell" data-label="Lijst">
+                <span>
+                  {sizeOf(frame)}
+                  {outfit && <span className="plan-look">{lookName(outfit)}</span>}
+                </span>
               </td>
-            ))}
-          </tr>
-        ))}
+              {COLUMNS.map(({ label, valueOf }) => (
+                <td key={label} role="cell" data-label={label}>
+                  {valueOf(frame)}
+                </td>
+              ))}
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

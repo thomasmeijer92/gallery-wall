@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FRAME_COLOURS } from "../look/colours";
-import { colourName, shoppingList, type FrameGroup } from "./shoppingList";
+import { colourName, lookName, shoppingList, type FrameGroup } from "./shoppingList";
 import { wallOf } from "./wall.fixture";
 
 const sum = (groups: readonly FrameGroup[]) => groups.reduce((count, group) => count + group.count, 0);
@@ -48,6 +48,11 @@ describe("the shopping list", () => {
   it("names the colours in Dutch and falls back to the hex code", () => {
     expect(FRAME_COLOURS.map(({ hex }) => colourName(hex))).toContain("Blauw");
     expect(colourName("#123456")).toBe("#123456");
+  });
+
+  it("names the edge and the colour of a frame in one go", () => {
+    expect(lookName({ edge: "wavy", colour: "#2f6db5" })).toBe("golfrand, blauw");
+    expect(lookName({ edge: "straight", colour: "#123456" })).toBe("strakke rand, #123456");
   });
 
   it("counts a wall without gaps between the frames", () => {

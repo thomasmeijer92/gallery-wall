@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
 import type { Design } from "../design/design";
 import type { Layout } from "../layout/solve";
-import type { EdgeStyle } from "../look/contour";
 import type { Outfit } from "../look/dress";
 import { centimetres } from "./centimetres";
 import { hangingPlan, SCREW_UNDER_TOP, type HangingPlan } from "./hangingPlan";
 import { PlanDrawing } from "./PlanDrawing";
 import { PlanTable } from "./PlanTable";
-import { shoppingList, type FrameGroup } from "./shoppingList";
+import { lookName, shoppingList, type FrameGroup } from "./shoppingList";
 import "./plan-dialog.css";
 
 interface PlanDialogProps {
@@ -15,12 +14,6 @@ interface PlanDialogProps {
   readonly layout: Layout | null;
   readonly outfits: ReadonlyMap<string, Outfit>;
 }
-
-const EDGE_NAMES: Record<EdgeStyle, string> = {
-  straight: "strakke rand",
-  wavy: "golfrand",
-  ribbed: "ribbelrand",
-};
 
 const TITLE = "Boodschappenlijst en ophangplan";
 
@@ -153,7 +146,7 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
             `De schroeven zitten op een kwart en driekwart van de breedte, ${SCREW_UNDER_TOP} cm onder de bovenkant. ` +
             `Meet je eigen lijsten na voordat je boort. Zitten de haakjes ergens anders, verschuif de schroeven dan net zo ver.`}
         </p>
-        <PlanTable frames={plan.frames} />
+        <PlanTable frames={plan.frames} outfits={outfits} />
       </section>
 
       <section className="plan-section">
@@ -184,7 +177,7 @@ function GroupList({ groups }: { readonly groups: readonly FrameGroup[] }) {
         <li key={`${group.format}-${group.edge}-${group.colour}`}>
           <span className="plan-count">{`${group.count}×`}</span>
           <span className="plan-swatch" style={{ background: group.colour }} aria-hidden="true" />
-          {`${group.format.replace("x", "×")} cm, ${EDGE_NAMES[group.edge]}, ${group.colourName.toLowerCase()}`}
+          {`${group.format.replace("x", "×")} cm, ${lookName(group)}`}
         </li>
       ))}
     </ul>
