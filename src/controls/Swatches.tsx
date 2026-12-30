@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import type { NamedColour } from "../look/colours";
 import "./swatches.css";
 
@@ -12,6 +12,7 @@ interface SwatchesProps {
 }
 
 export function Swatches({ legend, colours, selected, pick, onChange }: SwatchesProps) {
+  const group = useId();
   const own = selected
     .filter((hex) => !colours.some((colour) => colour.hex === hex))
     .map((hex) => ({ hex, name: `Eigen kleur ${hex}` }));
@@ -31,6 +32,7 @@ export function Swatches({ legend, colours, selected, pick, onChange }: Swatches
           <label key={hex} className="swatch" title={name} style={{ "--swatch": hex } as CSSProperties}>
             <input
               type={pick === "one" ? "radio" : "checkbox"}
+              name={group}
               aria-label={name}
               checked={selected.includes(hex)}
               onChange={() => toggle(hex)}
