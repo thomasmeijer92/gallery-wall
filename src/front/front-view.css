@@ -55,20 +55,21 @@
 }
 
 .frame-shadow {
-  opacity: 0.14;
   fill: #3c2814;
+  opacity: 0.16;
+  transform: translate(0.6px, 1.2px);
 }
 
 .frame-edge {
-  fill: #ffffff;
-}
-
-.frame[data-owned] .frame-edge {
-  fill: #c39a6b;
+  transition:
+    fill 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
 }
 
 .frame-paper {
-  fill: #f3efe8;
+  fill: #f8f5ef;
+  stroke: rgb(30 20 10 / 0.18);
+  stroke-width: 0.3px;
 }
 
 .frame-size,

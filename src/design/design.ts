@@ -1,5 +1,7 @@
 import { DEFAULT_FORMATS, FORMATS, type FormatId } from "../layout/formats";
 import type { LayoutRequest, Pin } from "../layout/solve";
+import { PALETTES } from "../look/colours";
+import type { FrameStyle } from "../look/dress";
 
 /** Measurements of the room in centimetres. */
 export interface Room {
@@ -33,6 +35,7 @@ export interface Hanging {
 
 export interface Look {
   readonly wall: string;
+  readonly frames: FrameStyle;
 }
 
 /** All the choices of one user. The layout, the drawings, and the lists are worked out from it. */
@@ -56,7 +59,10 @@ export const EXAMPLE_DESIGN: Design = {
     pins: [],
     seed: 1,
   },
-  look: { wall: "#e6dccb" },
+  look: {
+    wall: "#e6dccb",
+    frames: { edge: "mix", palette: PALETTES[0] ?? [], owned: "#c39a6b", seed: 1 },
+  },
 };
 
 export function undersideOf({ cot }: Room, { clearance }: Hanging): number {
