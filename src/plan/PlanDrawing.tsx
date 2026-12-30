@@ -54,7 +54,7 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
       <g className="plan-level">
         <line x1={0} y1={up(levelLine)} x2={room.wallWidth} y2={up(levelLine)} />
         <text x={2 * scale} y={up(levelLine) + 11 * scale} fontSize={text}>
-          {`ophanglijn ${centimetres(levelLine)} cm`}
+          {`streep op ${centimetres(levelLine)} cm`}
         </text>
       </g>
       {frames.map(({ step, left, right, bottom, top }) => (
