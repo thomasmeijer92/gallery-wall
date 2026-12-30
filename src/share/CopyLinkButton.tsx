@@ -31,8 +31,11 @@ export function CopyLinkButton({ link }: CopyLinkButtonProps) {
   return (
     <>
       <button className="button button-quiet copy-link" type="button" onClick={() => void copy()}>
-        <span aria-live="polite">{copying === "done" ? "Gekopieerd" : "Kopieer link"}</span>
+        {copying === "done" ? "Gekopieerd" : "Kopieer link"}
       </button>
+      <span className="copy-link-status" role="status">
+        {copying === "done" && "Link gekopieerd"}
+      </span>
       {copying === "failed" && (
         <label className="copy-link-fallback">
           Kopieer de link hieronder
