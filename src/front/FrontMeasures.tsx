@@ -1,7 +1,7 @@
 import { centreOf, socketsOf, undersideOf, type Design } from "../design/design";
 import type { Layout } from "../layout/solve";
 import { aboveBlock } from "./aboveBlock";
-import { Measure } from "./Measure";
+import { LABEL_PX, Measure, TICK_PX } from "./Measure";
 
 interface FrontMeasuresProps {
   readonly design: Design;
@@ -10,6 +10,8 @@ interface FrontMeasuresProps {
 }
 
 const OFFSET_PX = 15;
+/** From the middle of a level label to an upright label that it does not touch. */
+const CLEAR_OF_LABEL_PX = LABEL_PX.width / 2 + TICK_PX;
 
 export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }: FrontMeasuresProps) {
   const underside = undersideOf(room, hanging);
@@ -23,7 +25,7 @@ export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }:
   const above = aboveBlock(topY / cmPerPixel);
   const widthY = topY - above.line * cmPerPixel;
   const isAtSocket = socketsOf(room).includes(room.to) && Math.abs(right + offset - room.to) < offset;
-  const opposite = (isAtSocket ? room.to : right) + offset;
+  const opposite = Math.max((isAtSocket ? room.to : right) + offset, centre + CLEAR_OF_LABEL_PX * cmPerPixel);
   return (
     <g aria-hidden="true">
       <Measure
