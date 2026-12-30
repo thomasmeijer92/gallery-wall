@@ -1,4 +1,5 @@
 import type { Room } from "../design/design";
+import { LEAST_CLEARANCE } from "../design/limits";
 import type { Piece } from "../light/solids";
 import { plus, turnedBy, unit, type Triple } from "../light/triple";
 import type { FinishName } from "./finishes";
@@ -18,6 +19,8 @@ const TABLE = { radius: 22, height: 49, fromWall: 4, legsAt: 17, leg: 0.7, barAt
 /** From the wall with the window to the chair, past the curtain. */
 const PAST_CURTAIN = 16;
 const CLEAR = { ofCot: 4, ofTable: 2, inFront: 25 };
+/** How far the cushion sinks between the rails, so that its round edge leaves no slit above them. */
+const SUNK = 0.9;
 /** Further apart, a chair and a table no longer belong together. */
 const MOST_APART = 44;
 
@@ -26,7 +29,10 @@ export interface Seat {
   readonly table: { readonly x: number; readonly z: number };
 }
 
-/** An easy chair and a small table stand between the window and the cot, if the room has space for them. */
+/**
+ * An easy chair and a small table stand between the window and the cot, if the room has space for them. Above a low cot
+ * the frames can hang so low that the chair would hide one, so then it stays away.
+ */
 export function seatPlace(room: Room): Seat | null {
   const { left } = cotPlace(room);
   const { side, front, turn } = CHAIR;
@@ -39,7 +45,8 @@ export function seatPlace(room: Room): Seat | null {
   };
   const z = table.z + (side + CLEAR.ofTable + TABLE.radius - (table.x - x) * cos) / sin;
   const hasSpace = x + halfWidth + CLEAR.ofCot <= left && z + halfDepth + CLEAR.inFront <= room.depth;
-  return hasSpace ? { chair: { x, z, turn }, table } : null;
+  const isUnderFrames = CHAIR.seat + BACK.height <= room.cot.height + LEAST_CLEARANCE;
+  return hasSpace && isUnderFrames ? { chair: { x, z, turn }, table } : null;
 }
 
 export function chairPiece({ chair: { x, z, turn } }: Seat): Piece<Part> {
@@ -63,7 +70,7 @@ export function chairPiece({ chair: { x, z, turn } }: Seat): Piece<Part> {
       ...[-side, side - 7].map((x) => wood([x, arm - 3, 8 - front], [x + 7, arm, front], 1.4)),
       ...[left, right].map((x) => wood([x + rail.from, low, LEGS.back + thick], [x + rail.to, high, LEGS.front])),
       ...[LEGS.front, LEGS.back].map((z) => wood([left + thick, low, z + rail.from], [right, high, z + rail.to])),
-      part("boucle", 5, [left + thick, seat - 14, BACK.front + 0.3], [right, seat, front - 1]),
+      part("boucle", 5, [left + thick, high - SUNK, BACK.front + 0.3], [right, seat, front - 1]),
       part("boucle", 5, [left + thick, seat - 13, BACK.front - BACK.thick], [right, seat + BACK.height, BACK.front], BACK.lean),
     ],
   };

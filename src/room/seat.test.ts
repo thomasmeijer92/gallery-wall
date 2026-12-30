@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, type Room } from "../design/design";
 import { groupSolids, isBlocked } from "../light/solids";
 import type { Triple } from "../light/triple";
+import { LEAST_CLEARANCE } from "../design/limits";
 import { cotPlace } from "./furniture";
 import { chairPiece, legsOf, seatPlace } from "./seat";
 
@@ -34,12 +35,26 @@ describe.each([116, 118, 127, 160, 400])("seatPlace with %d cm beside the cot", 
     expect(Math.min(...around.map(([, , z]) => z))).toBeGreaterThan(0);
   });
 
+  it("sinks the cushion between the rails of the chair, so that no slit shows above them", () => {
+    const { parts } = chairPiece(seat);
+    const undersideOfCushion = Math.min(...parts.filter(({ finish }) => finish === "boucle").map(({ min }) => min[1]));
+    const rails = parts.filter(({ finish, min }) => finish === "beech" && min[1] > 0 && min[1] < undersideOfCushion);
+    expect(rails).toHaveLength(4);
+    for (const { max } of rails) expect(max[1] - undersideOfCushion).toBeGreaterThan(0.5);
+  });
+
   it("puts the shadows of four legs under the chair", () => {
     expect(legsOf(seat).filter(({ at }) => hits(at))).toHaveLength(4);
   });
 });
 
 describe("seatPlace", () => {
+  it.each([40, 59, 60, 95])("hides no frame above a cot of %d cm high, however low the frames hang", (height) => {
+    const seat = seatPlace(withCotAt(130, { cot: { ...room.cot, height, mattress: 20 } }));
+    const top = seat ? Math.max(...chairPiece(seat).parts.map(({ max }) => max[1])) : 0;
+    expect(top).toBeLessThanOrEqual(height + LEAST_CLEARANCE);
+  });
+
   it.each([
     ["narrow", withCotAt(100)],
     ["shallow", withCotAt(130, { depth: 130 })],

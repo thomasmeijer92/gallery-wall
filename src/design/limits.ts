@@ -38,7 +38,8 @@ export type Measurement =
 
 /** More colours than a wall has use for, and few enough for a link. */
 export const MOST_COLOURS = 24;
-const LEAST_CLEARANCE = 20;
+/** The lowest that frames can hang above the cot. */
+export const LEAST_CLEARANCE = 20;
 const CLEARANCE_STEP = 5;
 const LEAST_COT_WIDTH = 40;
 /** The longest bed there is. Every slat costs time in the daylight, so a cot as big as the room would never get its light. */
