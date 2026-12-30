@@ -65,7 +65,7 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
       <CotFront cot={room.cot} x={centreOf(room) - room.cot.width / 2} floor={room.ceiling} />
       {layout && (
         <>
-          <g transform={`translate(${centreOf(room) - layout.width / 2} ${room.ceiling - underside})`}>
+          <g transform={`translate(${centreOf(room) - layout.width / 2} ${room.ceiling - underside})`} aria-hidden="true">
             {layout.frames.map((frame) => {
               const outfit = outfits.get(frame.id);
               return (

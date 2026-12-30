@@ -23,7 +23,7 @@ export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }:
   const isAtSocket = Math.abs(right + offset - room.to) < offset;
   const opposite = (isAtSocket ? room.to : right) + offset;
   return (
-    <g className="measures">
+    <g className="measures" aria-hidden="true">
       <Measure from={{ x: beside, y: 0 }} to={{ x: beside, y: topY }} cmPerPixel={cmPerPixel} hasLevelLabel />
       {topY > LABEL_ABOVE_PX * cmPerPixel && (
         <Measure from={{ x: left, y: topY - offset }} to={{ x: right, y: topY - offset }} cmPerPixel={cmPerPixel} />

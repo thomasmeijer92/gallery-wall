@@ -37,7 +37,7 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
       aria-label={`Vooraanzicht van de muur met ${frames.length} genummerde lijsten`}
     >
       <rect className="plan-wall" width={room.wallWidth} height={room.ceiling} />
-      <g className="plan-cot">
+      <g className="plan-cot" aria-hidden="true">
         <rect x={cotLeft} y={up(room.cot.height)} width={room.cot.width} height={room.cot.height} />
         <line
           x1={cotLeft}
@@ -53,14 +53,14 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
           bedje
         </text>
       </g>
-      <g className="plan-level">
+      <g className="plan-level" aria-hidden="true">
         <line x1={0} y1={up(levelLine)} x2={room.wallWidth} y2={up(levelLine)} />
         <text x={2 * scale} y={up(levelLine) + 3 * scale}>
           {`streep op ${withUnit(levelLine)}`}
         </text>
       </g>
       {frames.map(({ step, left, right, bottom, top }) => (
-        <g key={step} className="plan-frame">
+        <g key={step} className="plan-frame" aria-hidden="true">
           <rect x={left} y={up(top)} width={right - left} height={top - bottom} />
           <text
             x={(left + right) / 2}
@@ -71,7 +71,7 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
           </text>
         </g>
       ))}
-      <g className="plan-measure">
+      <g className="plan-measure" aria-hidden="true">
         <path
           d={`M${block.left} ${widthLabel - tick}v${2 * tick}M${block.left} ${widthLabel}H${block.right}m0 ${-tick}v${2 * tick}`}
         />
