@@ -383,3 +383,9 @@ button {
     position: static;
   }
 }
+
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+}

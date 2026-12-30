@@ -69,3 +69,9 @@
     transition: none;
   }
 }
+
+@media (forced-colors: active) {
+  .tabs::before {
+    border: 2px solid Highlight;
+  }
+}

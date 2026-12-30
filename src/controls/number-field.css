@@ -46,3 +46,9 @@
   color: var(--ink-soft);
   font-size: 0.875rem;
 }
+
+@media (forced-colors: active) {
+  .number-box {
+    border: 1px solid ButtonText;
+  }
+}

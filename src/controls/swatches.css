@@ -71,3 +71,14 @@
   height: 1rem;
   color: var(--ink-soft);
 }
+
+@media (forced-colors: active) {
+  .swatch::before {
+    box-shadow: 0 0 0 1px CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .swatch-add .icon {
+    color: CanvasText;
+  }
+}

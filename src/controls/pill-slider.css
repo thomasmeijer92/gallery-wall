@@ -203,3 +203,19 @@
     transform: none;
   }
 }
+
+@media (forced-colors: active) {
+  .pill {
+    border: 1px solid ButtonText;
+  }
+
+  .pill-fill {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .pill-grip::before {
+    background: HighlightText;
+  }
+}

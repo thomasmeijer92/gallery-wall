@@ -76,3 +76,13 @@
     transition: none;
   }
 }
+
+@media (forced-colors: active) {
+  .format {
+    border: 2px solid Canvas;
+  }
+
+  .format:has(:checked) {
+    border-color: Highlight;
+  }
+}

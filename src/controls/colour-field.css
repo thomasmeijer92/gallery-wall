@@ -72,3 +72,9 @@
 .colour-code:focus {
   outline: none;
 }
+
+@media (forced-colors: active) {
+  .colour-box {
+    border: 1px solid ButtonText;
+  }
+}
