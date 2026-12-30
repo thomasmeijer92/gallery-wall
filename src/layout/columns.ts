@@ -25,7 +25,7 @@ interface Column {
   readonly blocks: readonly Block[];
 }
 
-export const MOST_FRAMES = 30;
+const MOST_FRAMES = 30;
 const MOST = { small: MOST_FRAMES, medium: 20, large: 8, owned: 4 } as const;
 const EMPTY: Mix = { small: 0, medium: 0, large: 0 };
 

@@ -16,7 +16,7 @@ interface Drag {
   /** The finger came down to stop the page that was still gliding, so letting go is no tap. */
   readonly stopsScroll: boolean;
   readonly gripOffset: number;
-  /** A finger that may still be on its way to scroll the page. It changes nothing until it goes sideways. */
+  /** A finger that may still be on its way to scroll the page. It changes nothing until it goes sideways or lifts. */
   readonly isUndecidedTouch: boolean;
 }
 

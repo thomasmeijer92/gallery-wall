@@ -18,7 +18,7 @@ import { openingOf, windowParts } from "./window";
 export interface RoomModel {
   readonly opening: WindowOpening;
   readonly surfaces: readonly Surface[];
-  /** Which points form flat sheets, when all surfaces are put after each other. */
+  /** Which points form one sheet each, when all surfaces are put after each other. */
   readonly sheets: readonly Sheet[];
   /** Things that keep light from what is behind them. Each group is one piece. */
   readonly furniture: readonly (readonly Solid[])[];

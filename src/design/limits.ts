@@ -53,9 +53,8 @@ const whole = (min: number, max: number): Limit => {
 };
 
 /**
- * Every measurement, in the order in which clampDesign settles them, so each one comes after the measurements its
- * limits lean on. A limit leaves room for every measurement that follows, which keeps a room possible whatever the
- * user types or a link holds.
+ * Every measurement, in the order in which clampDesign settles them. A limit leaves room for every measurement that
+ * follows, which keeps a room possible whatever the user types or a link holds.
  */
 const MEASURES: Readonly<Record<Measurement, Measure>> = {
   wallWidth: {

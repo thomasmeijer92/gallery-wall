@@ -29,7 +29,7 @@ interface Opened {
 export function useLinkedDesign(): LinkedDesign {
   const [opened, setOpened] = useState(readHash);
   const text = encodeDesign(opened.design);
-  /** The text the address stands for. A link the tool could not read counts as read, so it is never written over. */
+  /** The text the address stands for. A link the tool could not read stays until the visitor changes something. */
   const written = useRef<string | null>(null);
   written.current ??= text;
 
