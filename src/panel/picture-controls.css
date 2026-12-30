@@ -109,6 +109,17 @@
   scale: 0.92;
 }
 
+/* A contrast theme takes away the disc and its shadow, and leaves the cross as it is. */
+@media (forced-colors: active) {
+  .thumb-remove::before {
+    border: 1px solid ButtonText;
+  }
+
+  .thumb-remove .icon {
+    color: ButtonText;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .thumb-remove:hover::before {
     background: var(--track);
