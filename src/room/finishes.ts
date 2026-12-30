@@ -51,7 +51,7 @@ export const FINISHES: Record<FinishName, Finish> = {
   cabinet: { paint: "lacquer", gloss: 0.03, blur: 0.25, castsShadow: true },
   curtain: { paint: "linen", gloss: 0, blur: 0.5, twoSided: true, castsShadow: true },
   windowFrame: { paint: "plaster", gloss: 0.04, blur: 0.2 },
-  blind: { paint: "plaster", gloss: 0.05, blur: 0.2, twoSided: true },
+  blind: { paint: "plaster", gloss: 0.05, blur: 0.2 },
   socket: { paint: "plaster", gloss: 0.03, blur: 0.15 },
   cover: { paint: "linen", gloss: 0.01, blur: 0.4 },
   rug: { paint: "wool", gloss: 0, blur: 0.5 },
