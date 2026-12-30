@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { eyeLevelFor, middleNote } from "./eyeLevel";
+
+describe("eye level", () => {
+  it("is lower in a low room and a little higher in a high one", () => {
+    expect([220, 240, 265, 300, 320].map(eyeLevelFor)).toEqual([140, 150, 150, 150, 155]);
+  });
+});
+
+describe("the note about the middle", () => {
+  it("says how the middle of the gallery wall compares to eye level", () => {
+    expect(middleNote(120, 265)).toBe("Het midden hangt op 120\u00a0cm. Dat is onder ooghoogte, die ligt rond 150\u00a0cm.");
+    expect(middleNote(150.4, 265)).toBe("Het midden hangt op 150\u00a0cm, op ooghoogte.");
+    expect(middleNote(166.5, 265)).toContain("167\u00a0cm. Dat is iets boven ooghoogte");
+    expect(middleNote(186, 265)).toContain("liever niet boven 170\u00a0cm");
+  });
+});

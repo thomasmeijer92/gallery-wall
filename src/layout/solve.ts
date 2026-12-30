@@ -1,4 +1,4 @@
-import { appeal, mixCost, tasteFrom, type Wall } from "./appeal";
+import { appeal, mixCost, type Wall } from "./appeal";
 import { buildBlocks, countFrames, overlap, type Block, type Flex, type Mix, type Range } from "./blocks";
 import { optionsPerHeight, type HeightOption } from "./columns";
 import { FORMAT_IDS, type FormatId, type SizeClass } from "./formats";
@@ -16,6 +16,8 @@ export interface Pin {
 export interface LayoutRequest {
   readonly maxWidth: number;
   readonly maxHeight: number;
+  /** The height the block aims for. More or larger frames than fit well in it push the block up, as far as maxHeight. */
+  readonly idealHeight: number;
   readonly gap: number;
   /** How much wider and higher a frame is than the picture size it is sold by. */
   readonly rim: number;
@@ -51,8 +53,11 @@ interface Candidate {
 }
 
 const TRIES = 260;
-const GOOD_MIXES = 24;
-const MIXES_PER_SEED = 5;
+const MOST_GOOD_MIXES = 24;
+const WORSE_AT_MOST = 3;
+const CLOSE_CALL = 0.3;
+/** Lets a layout win that is almost as good as the best, so a mix does not hang the same way every time. */
+const WHIM = 2;
 const REMEMBERED_WALLS = 6;
 const SLIM_COLUMN = 40;
 const LEAST_PLAY = 1;
@@ -64,24 +69,20 @@ export function solveLayout(request: LayoutRequest): Layout | null {
   const candidates = candidatesFor(request, gap);
   if (candidates.length === 0) return null;
 
-  const random = seededRandom(request.seed);
-  const taste = tasteFrom(random);
   const { pins, matching } = honour(request.pins, candidates);
   const totalIsFree = !pins.some((pin) => pin.of === "total");
-  const shortlist = random
-    .shuffle(rankMixes(matching, (mix) => mixCost(mix, request, taste, totalIsFree)).slice(0, GOOD_MIXES))
-    .slice(0, MIXES_PER_SEED);
+  const mixes = goodMixes(matching, ({ mix, option }) => mixCost(mix, option.height, request, totalIsFree));
+  const turn = mixes[request.seed % mixes.length];
+  if (!turn) return null;
 
-  let best: { placement: Placement; mix: Mix; score: number } | null = null;
-  for (let i = 0; i < TRIES; i++) {
-    const { mix, options, cost } = random.pick(shortlist);
+  const { mix, options } = turn;
+  const random = seededRandom(request.seed);
+  const landscapeShare = 0.3 + random.next() * 0.3;
+  const tries = Array.from({ length: TRIES }, () => {
     const placement = arrange(random.pick(options).draw(mix, random), request, gap, random);
-    const score = appeal(placement, request, taste) - cost;
-    if (!best || score > best.score) best = { placement, mix, score };
-  }
-  if (!best) return null;
-
-  const { placement, mix } = best;
+    return { placement, score: appeal(placement, request, landscapeShare) + random.next() * WHIM };
+  });
+  const { placement } = tries.reduce((best, next) => (next.score > best.score ? next : best));
   return {
     width: placement.width,
     height: placement.height,
@@ -120,20 +121,24 @@ function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] 
   return candidates;
 }
 
-interface RankedMix {
+interface GoodMix {
   readonly mix: Mix;
   readonly options: readonly HeightOption[];
-  readonly cost: number;
 }
 
-function rankMixes(candidates: readonly Candidate[], costOf: (mix: Mix) => number): RankedMix[] {
-  const byMix = Map.groupBy(candidates, ({ mix }) => `${mix.small},${mix.medium},${mix.large}`);
-  return [...byMix.values()]
-    .flatMap((same) => {
-      const [first] = same;
-      return first ? { mix: first.mix, options: same.map(({ option }) => option), cost: costOf(first.mix) } : [];
-    })
+/** The mixes worth hanging, best first. Seeds take turns with them, so the next seed always brings another mix. */
+function goodMixes(candidates: readonly Candidate[], costOf: (candidate: Candidate) => number): readonly GoodMix[] {
+  const priced = candidates.map((candidate) => ({ ...candidate, cost: costOf(candidate) }));
+  const byMix = Map.groupBy(priced, ({ mix }) => `${mix.small},${mix.medium},${mix.large}`);
+  const ranked = [...byMix.values()]
+    .map((same) => ({ same, cost: Math.min(...same.map(({ cost }) => cost)) }))
     .sort((a, b) => a.cost - b.cost);
+  const lowest = ranked[0]?.cost ?? 0;
+  return ranked.slice(0, MOST_GOOD_MIXES).flatMap(({ same, cost }) => {
+    const [first] = same;
+    if (!first || cost > lowest + WORSE_AT_MOST) return [];
+    return { mix: first.mix, options: same.filter((one) => one.cost < cost + CLOSE_CALL).map(({ option }) => option) };
+  });
 }
 
 function honour(pins: readonly Pin[], candidates: readonly Candidate[]) {

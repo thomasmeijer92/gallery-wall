@@ -1,6 +1,7 @@
 import { LockButton } from "../controls/LockButton";
 import { PillSlider } from "../controls/PillSlider";
 import { undersideOf, type Design, type Hanging } from "../design/design";
+import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
 import { countOf, type Counted, type Layout, type Pin } from "../layout/solve";
@@ -25,6 +26,7 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
   const gap = limitOf(design, "gap");
   const clearance = limitOf(design, "clearance");
   const pins = layout && isUpToDate ? layout.pins : hanging.pins;
+  const underside = undersideOf(room, hanging);
   return (
     <>
       {layout && (
@@ -60,7 +62,8 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
           unit="cm"
           onChange={(value) => onChange({ clearance: value })}
         />
-        <p className="note">{reachNote(undersideOf(room, hanging), room.cot.mattress)}</p>
+        <p className="note">{reachNote(underside, room.cot.mattress)}</p>
+        {layout && <p className="note">{middleNote(underside + layout.height / 2, room.ceiling)}</p>}
       </div>
     </>
   );
