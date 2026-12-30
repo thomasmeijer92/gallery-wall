@@ -1,3 +1,5 @@
+import { withUnit } from "./centimetres";
+
 const LOW_CEILING = 240;
 const HIGH_CEILING = 300;
 const HARD_TO_SEE = 5;
@@ -12,11 +14,11 @@ export function eyeLevelFor(ceiling: number): number {
 /** Says how high the middle of the gallery wall hangs and how that compares to eye level. */
 export function middleNote(middle: number, ceiling: number): string {
   const eyeLevel = eyeLevelFor(ceiling);
-  const height = `Het midden hangt op ${Math.round(middle)}\u00a0cm`;
-  if (middle < eyeLevel - HARD_TO_SEE) return `${height}. Dat is onder ooghoogte, die ligt rond ${eyeLevel}\u00a0cm.`;
+  const height = `Het midden hangt op ${withUnit(Math.round(middle))}`;
+  if (middle < eyeLevel - HARD_TO_SEE) return `${height}. Dat is onder ooghoogte, die ligt rond ${withUnit(eyeLevel)}.`;
   if (middle <= eyeLevel + HARD_TO_SEE) return `${height}, op ooghoogte.`;
   if (middle <= RATHER_NOT_ABOVE) {
     return `${height}. Dat is iets boven ooghoogte, omdat de ruimte boven het bedje voorgaat.`;
   }
-  return `${height}. Ooghoogte ligt rond ${eyeLevel}\u00a0cm. Hang het midden liever niet boven ${RATHER_NOT_ABOVE}\u00a0cm.`;
+  return `${height}. Ooghoogte ligt rond ${withUnit(eyeLevel)}. Hang het midden liever niet boven ${withUnit(RATHER_NOT_ABOVE)}.`;
 }

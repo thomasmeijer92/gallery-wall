@@ -29,8 +29,8 @@ describe("the space for the gallery wall", () => {
 
 describe("the note about reach", () => {
   it("names the age up to which the underside stays out of reach", () => {
-    expect(reachNote(128, 30)).toContain("2 reikt vanaf de matras gemiddeld al tot 129 cm");
-    expect(reachNote(130, 30)).toContain("buiten bereik tot ongeveer 2 jaar");
+    expect(reachNote(128, 30)).toContain("2 reikt vanaf de matras gemiddeld al tot 129\u00a0cm");
+    expect(reachNote(130, 30)).toContain("buiten bereik tot ongeveer 2\u00a0jaar");
     expect(reachNote(140, 30)).toContain("ook dan buiten bereik");
   });
 });

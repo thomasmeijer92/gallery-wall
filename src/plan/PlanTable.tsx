@@ -1,5 +1,5 @@
+import { centimetres } from "../design/centimetres";
 import type { Outfit } from "../look/dress";
-import { centimetres } from "./centimetres";
 import type { HangingPlan, PlannedFrame } from "./hangingPlan";
 import { lookName } from "./shoppingList";
 
@@ -20,7 +20,7 @@ const COLUMNS = [
   { label: "Onderkant", valueOf: ({ bottom }, levelLine) => bottom - levelLine },
   { label: "Schroef links", valueOf: ({ screws }) => screws[0].x },
   { label: "Schroef rechts", valueOf: ({ screws }) => screws[1].x },
-  { label: "Hoogte schroeven", valueOf: ({ screws }, levelLine) => screws[0].height - levelLine },
+  { label: "Schroefhoogte", valueOf: ({ screws }, levelLine) => screws[0].height - levelLine },
 ] as const satisfies readonly Column[];
 
 /**
@@ -53,11 +53,9 @@ export function PlanTable({ plan: { frames, levelLine }, outfits }: PlanTablePro
               <th className="plan-step" role="rowheader" scope="row">
                 {frame.step}
               </th>
-              <td role="cell" data-label="Lijst">
-                <span>
-                  {sizeOf(frame)}
-                  {outfit && <span className="plan-look">{lookName(outfit)}</span>}
-                </span>
+              <td className="plan-kind" role="cell">
+                {sizeOf(frame)}
+                {outfit && <span className="plan-look">{lookName(outfit)}</span>}
               </td>
               {COLUMNS.map(({ label, valueOf }) => (
                 <td key={label} role="cell" data-label={label}>

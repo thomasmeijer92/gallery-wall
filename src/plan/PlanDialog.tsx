@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import { NumberField } from "../controls/NumberField";
+import { withUnit } from "../design/centimetres";
 import type { Design } from "../design/design";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
 import type { Layout } from "../layout/solve";
 import type { Outfit } from "../look/dress";
-import { withUnit } from "./centimetres";
 import { hangingPlan, type HangingPlan } from "./hangingPlan";
 import { PlanDrawing } from "./PlanDrawing";
 import { PlanTable } from "./PlanTable";
