@@ -1,6 +1,7 @@
 import { LockButton } from "../controls/LockButton";
 import { PillSlider } from "../controls/PillSlider";
 import { scaleOf } from "../controls/scale";
+import type { Unit } from "../controls/unit";
 import { undersideOf, type Design, type Hanging } from "../design/design";
 import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
@@ -17,11 +18,11 @@ interface LayoutControlsProps {
 }
 
 const COUNTS = [
-  { of: "total", label: "Aantal lijsten", unit: "lijsten" },
+  { of: "total", label: "Aantal lijsten", unit: ["lijst", "lijsten"] },
   { of: "small", label: "Kleine lijsten", unit: "klein" },
   { of: "medium", label: "Middelgrote lijsten", unit: "middel" },
   { of: "large", label: "Grote lijsten", unit: "groot" },
-] as const satisfies readonly { of: Counted; label: string; unit: string }[];
+] as const satisfies readonly { of: Counted; label: string; unit: Unit }[];
 
 export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutControlsProps) {
   const { room, hanging } = design;
@@ -80,7 +81,7 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
 interface CountSliderProps {
   readonly of: Counted;
   readonly label: string;
-  readonly unit: string;
+  readonly unit: Unit;
   readonly layout: Layout;
   readonly pins: readonly Pin[];
   readonly onPin: (pins: readonly Pin[]) => void;

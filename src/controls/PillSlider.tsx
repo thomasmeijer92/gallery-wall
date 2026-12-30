@@ -1,6 +1,7 @@
 import { useId, useRef, type ReactNode } from "react";
 import { RollingNumber } from "./RollingNumber";
 import { stepTo, type Scale } from "./scale";
+import { unitFor, withUnit, type Unit } from "./unit";
 import { usePillDrag } from "./usePillDrag";
 import "./pill-slider.css";
 
@@ -8,7 +9,7 @@ interface PillSliderProps {
   readonly label: string;
   readonly value: number;
   readonly scale: Scale;
-  readonly unit: string;
+  readonly unit: Unit;
   readonly onChange: (value: number) => void;
   /** Sits next to the label, for example a button that hands the choice back to the tool. */
   readonly children?: ReactNode;
@@ -33,12 +34,12 @@ export function PillSlider({ label, value, scale, unit, onChange, children }: Pi
       </div>
       <div className="pill" ref={pill} {...pillProps}>
         <span className="pill-max" ref={mostLabel} aria-hidden="true">
-          {max} {unit}
+          {withUnit(max, unit)}
         </span>
         <div className="pill-cast" aria-hidden="true">
           <div className="pill-fill">
             <RollingNumber value={value} places={String(max).length} />
-            <span>{unit}</span>
+            <span>{unitFor(value, unit)}</span>
           </div>
         </div>
         <div className="pill-rail" ref={rail}>
@@ -53,7 +54,7 @@ export function PillSlider({ label, value, scale, unit, onChange, children }: Pi
           max={max}
           step={step}
           value={value}
-          aria-valuetext={`${value} ${unit}`}
+          aria-valuetext={withUnit(value, unit)}
           onKeyDown={onKeyDown}
           onBlur={onBlur}
           onChange={(event) => onChange(stepTo(event.target.valueAsNumber, value, scale))}

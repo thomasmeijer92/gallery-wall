@@ -67,7 +67,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
           label="Aantal"
           value={hanging.owned.count}
           scale={limitOf(design, "ownedCount")}
-          unit="lijsten"
+          unit={["lijst", "lijsten"]}
           onChange={(value) => changeHanging({ owned: { ...hanging.owned, count: value } })}
         />
         <fieldset className="choices">
