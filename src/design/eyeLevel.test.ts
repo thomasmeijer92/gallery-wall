@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { eyeLevelFor, middleNote } from "./eyeLevel";
+import { eyeLevelFor, middleNote, middleNotes } from "./eyeLevel";
+
+const withoutNumbers = (text: string) => text.replace(/\d/g, "0");
 
 describe("eye level", () => {
   it("is lower in a low room and a little higher in a high one", () => {
@@ -13,5 +15,14 @@ describe("the note about the middle", () => {
     expect(middleNote(150.4, 270)).toBe("Het midden hangt op 150\u00a0cm, op ooghoogte.");
     expect(middleNote(166.5, 270)).toContain("167\u00a0cm. Dat is iets boven ooghoogte");
     expect(middleNote(186, 270)).toContain("liever niet boven 170\u00a0cm");
+  });
+
+  it("is always one of the texts that it keeps room for", () => {
+    for (const ceiling of [210, 240, 270, 320]) {
+      const known = new Set(middleNotes(ceiling).map(withoutNumbers));
+      const said = new Set<string>();
+      for (let middle = 100; middle <= 280; middle++) said.add(withoutNumbers(middleNote(middle, ceiling)));
+      expect(known).toEqual(said);
+    }
   });
 });

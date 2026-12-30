@@ -17,3 +17,9 @@ export function reachNote(underside: number, mattress: number): string {
   const [alsoTwo, alsoThree] = underside > two ? ["", "al "] : ["al ", ""];
   return `${height} Een kind van 2 reikt vanaf de matras gemiddeld ${alsoTwo}tot ${withUnit(two)}, een kind van 3 ${alsoThree}tot ${withUnit(three)}.`;
 }
+
+/** Every text that the note about reach can have above a mattress. */
+export function reachNotes(mattress: number): readonly string[] {
+  const { two, three } = GRIP_REACH;
+  return [two, three, three + 1].map((above) => reachNote(mattress + above, mattress));
+}
