@@ -1,3 +1,4 @@
+import { insideOf } from "../design/cot";
 import { centreOf, socketsOf, type Room } from "../design/design";
 import { plus, type Triple } from "../light/triple";
 import type { FinishName } from "./finishes";
@@ -144,11 +145,13 @@ const FROM_CHAIR = { x: 12, z: 26 };
 const RUG_SEGMENTS = 72;
 
 /**
- * The rug lies under the chair, or else in front of the cot. It stays clear of the legs of the cot and of the walls.
+ * The rug lies under the chair, or else in front of the cot. It stays clear of the walls and of the legs of the cot, or
+ * of its whole front when the lowest rail lies on the floor.
  * Next to a cot that reaches further into the room than the chair, it stays small enough to fit beside it.
  */
 export function rugPlace(room: Room) {
   const { left, right, front, post } = cotPlace(room);
+  const foot = insideOf(room.cot).bottomRail > RUG.thick ? post : right - left;
   const seat = seatPlace(room);
   const [wantedX, wantedZ] = seat
     ? [seat.chair.x + FROM_CHAIR.x, seat.chair.z + FROM_CHAIR.z]
@@ -158,7 +161,7 @@ export function rugPlace(room: Room) {
   const radius = Math.min(RUG.radius, room.wallWidth / 4, end / 2 - RUG.clear);
   const around = radius + RUG.clear;
   const x = Math.max(around, Math.min(wantedX, end - around));
-  const beside = Math.min(...[left, right - post].map((leg) => Math.max(0, leg - x, x - leg - post)));
+  const beside = Math.min(...[left, right - foot].map((at) => Math.max(0, at - x, x - at - foot)));
   const past = front + Math.sqrt(Math.max(0, around ** 2 - beside ** 2));
   return { centre: [x, 0, isBesideCot ? wantedZ : Math.max(wantedZ, past)] as const satisfies Triple, radius, top: RUG.thick };
 }

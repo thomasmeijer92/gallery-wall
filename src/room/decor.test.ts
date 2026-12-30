@@ -35,6 +35,15 @@ describe.each([
     }
   });
 
+  it("lies clear of the whole front of a cot that rests on the floor", () => {
+    const resting = { ...measured, cot: { ...measured.cot, mattress: 5 } };
+    const { left, right, back, front } = cotPlace(resting);
+    const rug = rugPlace(resting);
+    const [across, , along] = rug.centre;
+    const apart = [Math.max(0, left - across, across - right), Math.max(0, back - along, along - front)];
+    expect(Math.hypot(...apart)).toBeGreaterThan(rug.radius);
+  });
+
   it("lies under the front legs of the chair, if there is one", () => {
     const seat = seatPlace(measured);
     const chairLegs = seat ? legsOf(seat).slice(0, 4) : [];
