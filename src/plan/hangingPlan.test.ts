@@ -86,14 +86,15 @@ describe("the hanging plan", () => {
     for (const value of measurements) expect(value * 2).toBe(Math.round(value * 2));
   });
 
-  it.each(WALLS)("puts both screws inside the frame ($count frames, gap $gap cm)", (wall) => {
+  it.each(WALLS)("puts both screws as far from their side of the frame ($count frames, gap $gap cm)", (wall) => {
     const { design, layout } = wallOf(wall);
     for (const frame of hangingPlan(design, layout).frames) {
       const [left, right] = frame.screws;
       expect(left.x).toBeGreaterThan(frame.left);
       expect(left.x).toBeLessThan(right.x);
       expect(right.x).toBeLessThan(frame.right);
-      expect(right.x - left.x).toBe((frame.right - frame.left) / 2);
+      expect(left.x - frame.left).toBe(frame.right - right.x);
+      expect(Math.abs(right.x - left.x - (frame.right - frame.left) / 2)).toBeLessThanOrEqual(0.5);
       expect(left.height).toBe(right.height);
       expect(frame.top - left.height).toBe(SCREW_UNDER_TOP);
       expect(left.height).toBeGreaterThan(frame.bottom);

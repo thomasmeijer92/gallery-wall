@@ -57,7 +57,7 @@ export function hangingPlan({ room, hanging }: Design, layout: Layout): HangingP
       const left = toHalf(blockLeft + frame.x);
       const right = toHalf(blockLeft + frame.x + frame.width);
       const top = toHalf(underside + frame.y + frame.height);
-      const quarter = (right - left) / 4;
+      const inset = toHalf((right - left) / 4);
       const height = toHalf(top - SCREW_UNDER_TOP);
       return {
         id: frame.id,
@@ -67,8 +67,8 @@ export function hangingPlan({ room, hanging }: Design, layout: Layout): HangingP
         bottom: toHalf(underside + frame.y),
         top,
         screws: [
-          { x: toHalf(left + quarter), height },
-          { x: toHalf(right - quarter), height },
+          { x: left + inset, height },
+          { x: right - inset, height },
         ] as const,
       };
     })
