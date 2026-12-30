@@ -173,11 +173,14 @@ float band(float from, float to, float at, float soft) {
 /** Share of a blurred ray that leaves the room through the window. */
 float throughWindow(vec3 from, vec3 ray, float spread) {
   if (ray.x > -0.001) return 0.0;
-  vec2 first = (from - ray * from.x / ray.x).zy;
   float far = (glassAt - from.x) / ray.x;
   vec2 at = (from + ray * far).zy;
   float soft = 0.2 + spread * far;
-  float open = band(opening.x, opening.z, first.x, soft) * band(opening.y, opening.w, first.y, soft);
+  float open = 1.0;
+  if (from.x > 0.0) {
+    vec2 first = (from - ray * from.x / ray.x).zy;
+    open = band(opening.x, opening.z, first.x, soft) * band(opening.y - soft, opening.w, first.y, soft);
+  }
   open *= band(glass.x, glass.z, at.x, soft) * band(glass.y, glass.w, at.y, soft);
   open *= 1.0 - band(post.x, post.y, at.x, soft);
   open *= 1.0 - band(post.y, glass.z, at.x, soft) * band(rail.x, rail.y, at.y, soft);
