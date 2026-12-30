@@ -357,6 +357,7 @@
   }
 
   .plan-print {
+    --ink-soft: #000000;
     display: block;
   }
 
@@ -408,7 +409,8 @@
   }
 
   .plan-swatch {
-    display: none;
+    border: 1px solid #000000;
+    print-color-adjust: exact;
   }
 
   .plan-drawing {
@@ -430,6 +432,10 @@
 
   .plan-table thead {
     display: table-header-group;
+  }
+
+  .plan-table :is(th, td) {
+    padding-block: 0.25rem;
   }
 
   .plan-table tbody tr {
