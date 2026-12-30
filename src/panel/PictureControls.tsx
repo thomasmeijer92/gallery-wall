@@ -1,0 +1,167 @@
+import { useRef, useState, type DragEvent, type MouseEvent, type RefObject } from "react";
+import type { Pictures } from "../pictures/usePictures";
+import "./picture-controls.css";
+
+interface PictureControlsProps {
+  readonly pictures: Pictures;
+  /** How many of the pictures hang on the wall. The rest wait for a frame. */
+  readonly hanging: number;
+  /** Gives the wall as many frames as there are pictures. Null when the wall already has them. */
+  readonly onMatchFrames: (() => void) | null;
+}
+
+export function PictureControls({ pictures, hanging, onMatchFrames }: PictureControlsProps) {
+  const { add, remove, removeAll, divideAgain, forgetUnreadable, isReading, unreadable } = pictures;
+  const [isOver, setIsOver] = useState(false);
+  const addControl = useRef<HTMLInputElement>(null);
+
+  /** Keeps the keyboard in the list of thumbnails, which the removed button would otherwise leave. */
+  function removeAndStay(event: MouseEvent<HTMLButtonElement>, id: string) {
+    const item = event.currentTarget.closest("li");
+    const neighbour = item?.nextElementSibling ?? item?.previousElementSibling ?? null;
+    const next = neighbour?.querySelector("button") ?? null;
+    remove(id);
+    (next ?? addControl.current)?.focus();
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsOver(false);
+    add([...event.dataTransfer.files]);
+  }
+
+  return (
+    <div
+      className={isOver ? "pictures pictures-over" : "pictures"}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setIsOver(true);
+      }}
+      onDragLeave={(event) => {
+        if (!inside(event)) setIsOver(false);
+      }}
+      onDrop={onDrop}
+    >
+      <div className="control-group">
+        <AddPictures onAdd={add} control={addControl} />
+        <p className="note">Je foto's blijven op dit apparaat.</p>
+      </div>
+      <p className="note" role="status">
+        {isReading ? "Bezig met inlezen." : countNote(pictures.pictures.length, hanging)}
+      </p>
+      {unreadable.length > 0 && (
+        <div className="pictures-message" role="alert">
+          <p className="note">
+            Deze bestanden kan je browser niet openen: {unreadable.join(", ")}. Sla ze op als jpg of png en voeg ze
+            opnieuw toe.
+          </p>
+          <button className="button button-quiet" type="button" onClick={forgetUnreadable}>
+            Oké
+          </button>
+        </div>
+      )}
+      {pictures.pictures.length > 0 && (
+        <>
+          <ul className="thumbs" aria-label="Je foto's">
+            {pictures.pictures.map((picture) => (
+              <li key={picture.id} className="thumb">
+                <img
+                  src={picture.url}
+                  alt={picture.name}
+                  style={{ objectPosition: `${picture.focus.x * 100}% ${picture.focus.y * 100}%` }}
+                />
+                <button
+                  className="thumb-remove"
+                  type="button"
+                  aria-label={`${picture.name} verwijderen`}
+                  onClick={(event) => removeAndStay(event, picture.id)}
+                >
+                  <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M6 6l8 8M14 6l-8 8" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="control-group">
+            <div className="button-row">
+              <button className="button button-quiet" type="button" onClick={divideAgain}>
+                Anders verdelen
+              </button>
+              {onMatchFrames && (
+                <button className="button button-quiet" type="button" onClick={onMatchFrames}>
+                  Evenveel lijsten als foto's
+                </button>
+              )}
+            </div>
+            <RemoveAll onRemoveAll={removeAll} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+interface RemoveAllProps {
+  readonly onRemoveAll: () => void;
+}
+
+/** Asks first, and forgets the question with the last thumbnail, so it never greets a fresh picture. */
+function RemoveAll({ onRemoveAll }: RemoveAllProps) {
+  const [isAsking, setIsAsking] = useState(false);
+  return (
+    <div className="button-row">
+      {isAsking ? (
+        <>
+          <button className="button button-quiet" type="button" onClick={onRemoveAll}>
+            Ja, verwijder alles
+          </button>
+          <button className="button button-quiet" type="button" onClick={() => setIsAsking(false)}>
+            Annuleren
+          </button>
+        </>
+      ) : (
+        <button className="button button-quiet" type="button" onClick={() => setIsAsking(true)}>
+          Alles verwijderen
+        </button>
+      )}
+    </div>
+  );
+}
+
+interface AddPicturesProps {
+  readonly onAdd: (files: readonly File[]) => void;
+  readonly control: RefObject<HTMLInputElement | null>;
+}
+
+function AddPictures({ onAdd, control }: AddPicturesProps) {
+  return (
+    <label className="button pictures-add">
+      Foto's toevoegen
+      <input
+        ref={control}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={(event) => {
+          onAdd([...(event.target.files ?? [])]);
+          event.target.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
+function countNote(total: number, hanging: number): string {
+  if (total === 0) return "Voeg je eigen foto's toe en de muur vult zich ermee. Je kunt ze ook hierheen slepen.";
+  const waiting = total - hanging;
+  const hangs = hanging === 1 ? "1 foto hangt" : `${hanging} foto's hangen`;
+  if (waiting === 0) return `${hangs} aan de muur.`;
+  const waits = waiting === 1 ? "1 wacht" : `${waiting} wachten`;
+  return `${hangs} aan de muur, ${waits} op een lijst.`;
+}
+
+function inside(event: DragEvent<HTMLDivElement>): boolean {
+  return event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget);
+}

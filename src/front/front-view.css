@@ -86,6 +86,10 @@
   opacity: 0.88;
 }
 
+.frame-size-on-picture rect {
+  opacity: 0.94;
+}
+
 .measure path {
   fill: none;
   stroke: var(--ink);
