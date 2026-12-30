@@ -26,3 +26,10 @@ export function seededRandom(seed: number): Random {
   };
   return { next, pick, shuffle };
 }
+
+/** A number for a piece of text, so that a choice can follow a name instead of a place in a list. */
+export function hashText(text: string): number {
+  let value = 2166136261;
+  for (const character of text) value = Math.imul(value ^ (character.codePointAt(0) ?? 0), 16777619);
+  return value >>> 0;
+}
