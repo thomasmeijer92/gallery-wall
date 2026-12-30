@@ -7,18 +7,32 @@ import type { FrameStyle } from "../look/dress";
 export interface Room {
   readonly wallWidth: number;
   readonly ceiling: number;
+  /** From the gallery wall to the wall across the room. */
+  readonly depth: number;
   /** The part of the wall that may hold frames, measured from its left corner. The cot stands in the middle of it. */
   readonly from: number;
   readonly to: number;
   readonly cot: Cot;
+  /** Sits in the wall to the left of the gallery wall. */
+  readonly window: RoomWindow;
 }
 
 export interface Cot {
   readonly width: number;
+  readonly depth: number;
   /** From the floor to the top of the rail. */
   readonly height: number;
   /** From the floor to the top of the mattress. */
   readonly mattress: number;
+}
+
+export interface RoomWindow {
+  /** From the gallery wall to the nearest side of the window. */
+  readonly from: number;
+  readonly width: number;
+  /** From the floor to the underside of the window. */
+  readonly sill: number;
+  readonly height: number;
 }
 
 /** Everything that decides which frames hang where. */
@@ -35,6 +49,9 @@ export interface Hanging {
 
 export interface Look {
   readonly wall: string;
+  /** Colour of the cabinet in the room. */
+  readonly accent: string;
+  readonly curtain: string;
   readonly frames: FrameStyle;
 }
 
@@ -49,7 +66,15 @@ export const CEILING_MARGIN = 20;
 const TALLEST_BLOCK = 160;
 
 export const EXAMPLE_DESIGN: Design = {
-  room: { wallWidth: 380, ceiling: 270, from: 35, to: 345, cot: { width: 125, height: 85, mattress: 35 } },
+  room: {
+    wallWidth: 380,
+    ceiling: 270,
+    depth: 320,
+    from: 35,
+    to: 345,
+    cot: { width: 125, depth: 65, height: 85, mattress: 35 },
+    window: { from: 55, width: 140, sill: 20, height: 210 },
+  },
   hanging: {
     clearance: 50,
     gap: 5,
@@ -61,6 +86,8 @@ export const EXAMPLE_DESIGN: Design = {
   },
   look: {
     wall: "#e6dccb",
+    accent: "#a7c8dc",
+    curtain: "#b8a58f",
     frames: { edge: "mix", palette: PALETTES[0] ?? [], owned: "#c39a6b", seed: 1 },
   },
 };
