@@ -21,6 +21,10 @@
   transition: transform 220ms var(--ease-out);
 }
 
+.tabs[data-at-once]::before {
+  transition: none;
+}
+
 .tab {
   position: relative;
   height: 2.375rem;
