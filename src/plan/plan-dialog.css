@@ -399,6 +399,17 @@
   }
 }
 
+/* A page at 400 percent or with large text has no room left under a bar that stays in place. */
+@media screen and (max-height: 20rem), screen and (max-width: 16rem) {
+  .plan-sheet {
+    scroll-padding-top: 0;
+  }
+
+  .plan-bar {
+    position: static;
+  }
+}
+
 @media (forced-colors: active) {
   .plan-dialog[open] {
     border: 1px solid;
