@@ -52,7 +52,8 @@ export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onU
           <RoomNumber design={design} wished={wished} of="cotHeight" label="Bovenrand" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="mattress" label="Matras" onChange={onChange} />
           <p className="note room-wide">
-            Bovenrand en matras zijn hoogtes vanaf de vloer. De diepte zie je alleen in de kamer.
+            Breedte is de kant langs de muur. Bovenrand en matras zijn hoogtes vanaf de vloer. De diepte zie je alleen in de
+            kamer.
           </p>
         </div>
       </Group>
@@ -63,7 +64,8 @@ export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onU
           <RoomNumber design={design} wished={wished} of="sill" label="Vensterbank" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="windowHeight" label="Hoogte" onChange={onChange} />
           <p className="note room-wide">
-            Het raam zie je alleen in de kamer. Het zit in de muur links, op deze afstand van de muur met de lijsten.
+            Het raam zie je alleen in de kamer. Het zit in de muur links, op deze afstand van de muur met de lijsten. Breedte
+            en hoogte zijn van het raam zelf, de vensterbank meet je vanaf de vloer.
           </p>
         </div>
       </Group>
