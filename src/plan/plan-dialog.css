@@ -394,7 +394,10 @@
     margin-top: 0;
   }
 
-  .plan-list li + li,
+  .plan-list li + li {
+    margin-top: 0.125rem;
+  }
+
   .plan-steps li + li,
   .plan-safety li + li {
     margin-top: 0.375rem;
@@ -406,6 +409,11 @@
 
   .plan-section-wide {
     break-inside: auto;
+  }
+
+  .plan-section-wide > :not(table) {
+    break-after: avoid;
+    break-inside: avoid;
   }
 
   .plan-swatch {
