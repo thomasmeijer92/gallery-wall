@@ -11,8 +11,8 @@ const surfacesIn = (measured: Room) => {
 };
 
 const WIDTHS = [200, 380, 800];
-const CEILINGS = [230, 265, 400];
-const DEPTHS = [200, 320, 700];
+const CEILINGS = [230, 240, 250, 265, 400];
+const DEPTHS = [200, 260, 320, 700];
 const ROOMS = WIDTHS.flatMap((wallWidth) => CEILINGS.flatMap((ceiling) => DEPTHS.map((depth) => ({ ...room, wallWidth, ceiling, depth }))));
 
 describe("the lamp", () => {
@@ -32,6 +32,20 @@ describe("the lamp", () => {
 
   it("faces outwards, also on the inside of its shade", () => {
     expect(surfacesIn(room).map(({ geometry }) => wrongWayRound(geometry))).toEqual([0, 0, 0, 0]);
+  });
+
+  it("hangs from a cord that shows, however low the room is", () => {
+    const cords = ROOMS.flatMap((measured) => lampPlace(measured)?.cord ?? []);
+    expect(Math.min(...cords)).toBeGreaterThanOrEqual(5);
+  });
+
+  it("shows its whole weave, down to the rim, in every size", () => {
+    const weaves = ROOMS.map(surfacesIn).flatMap(([shade]) => {
+      if (!shade) return [];
+      const down = shade.geometry.getAttribute("uv");
+      return Math.max(...Array.from({ length: down.count }, (_, i) => down.getY(i)));
+    });
+    for (const rim of weaves) expect(rim).toBeCloseTo(weaves[0] ?? 0, 3);
   });
 
   it("stays away when it would hang in front of the wall", () => {

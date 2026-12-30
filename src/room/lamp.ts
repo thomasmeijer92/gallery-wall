@@ -7,7 +7,8 @@ import type { Surface } from "./surface";
 const DOWN: Triple = [0, -1, 0];
 
 const SHADE = { radius: 20, height: 22 };
-const CORD = { radius: 0.4, most: 60 };
+/** With less cord than this, the shade seems to float under the ceiling. */
+const CORD = { radius: 0.4, least: 6, most: 60 };
 /** Closer to the camera, a lamp would fill the top of the photo. This is a share of the way from the wall to the camera. */
 const CLOSEST = 0.33;
 /** A smaller lamp than this share of a full one looks like a toy. */
@@ -27,7 +28,7 @@ export function lampPlace(room: Room): Lamp | null {
   const [x, height, far] = composePhoto(room, 1).eye;
   const z = Math.min(room.depth / 2, far * CLOSEST);
   const space = ((room.ceiling - height) * (z - SHADE.radius)) / far;
-  const size = Math.min(1, space / SHADE.height);
+  const size = Math.min(1, (space - CORD.least) / SHADE.height);
   if (size < LEAST_SIZE) return null;
   return { ceiling: [x, room.ceiling, z], cord: Math.min(CORD.most, space - SHADE.height * size), size };
 }
@@ -35,11 +36,12 @@ export function lampPlace(room: Room): Lamp | null {
 /** A shade of wicker, open at the bottom, with a bulb in it. */
 export function lampSurfaces({ ceiling, cord, size }: Lamp): readonly Surface[] {
   const top = plus(ceiling, DOWN, cord);
-  const scaled = (rings: readonly Ring[]) =>
-    rings.map((ring): Ring => ({ ...ring, radius: ring.radius * size, out: ring.out * size }));
+  /** Shrinks the shape and leaves its texture alone, so that a small shade also shows its rim. */
+  const hung = (rings: readonly Ring[], segments: number, girth?: number) =>
+    turned([0, 0, 0], DOWN, rings, segments, girth).scale(size, size, size).translate(...top);
   return [
-    { finish: "wicker", geometry: turned(top, DOWN, scaled(SHADE_RINGS), 40, GIRTH) },
-    { finish: "socket", geometry: turned(top, DOWN, scaled(BULB_RINGS), 16) },
+    { finish: "wicker", geometry: hung(SHADE_RINGS, 40, GIRTH) },
+    { finish: "socket", geometry: hung(BULB_RINGS, 16) },
     { finish: "socket", geometry: turned(ceiling, DOWN, CANOPY_RINGS, 24) },
     { finish: "steel", geometry: turned(ceiling, DOWN, [0, cord + 8 * size].map(aroundCord), 8) },
   ];
