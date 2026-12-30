@@ -1,5 +1,5 @@
 import { faceOf, facesOf, patchesOf, radianceAt, type Face, type Reflectance } from "./faces";
-import { groupSolids, isBlocked, type Solid } from "./solids";
+import { groupSolids, isBlocked, type Piece } from "./solids";
 import { basisAround, mapTriple, plus, times, type Triple } from "./triple";
 import { opennessTowards, type WindowOpening } from "./windowOpening";
 
@@ -10,8 +10,8 @@ export interface DaylitRoom {
   /** Points at the sun. */
   readonly sun: Triple;
   readonly reflectance: Reflectance & { readonly furniture: Triple };
-  /** Furniture that stops light. Each group is one piece. */
-  readonly furniture: readonly (readonly Solid[])[];
+  /** What stops light. */
+  readonly furniture: readonly Piece[];
 }
 
 export interface Daylight {

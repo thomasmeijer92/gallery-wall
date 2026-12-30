@@ -1,7 +1,8 @@
 import { centreOf, socketsOf, type Room } from "../design/design";
-import type { Triple } from "../light/triple";
+import { plus, type Triple } from "../light/triple";
 import type { FinishName } from "./finishes";
 import { CABINET, cotPlace } from "./furniture";
+import { seatPlace } from "./seat";
 import { turned, type Ring } from "./shapes";
 import type { Part, Surface } from "./surface";
 
@@ -137,32 +138,36 @@ export function books(wall: number, places: readonly number[]): readonly Part[] 
   });
 }
 
-const RUG = { radius: 64, thick: 1.4, fromWall: 118, clear: 3 };
+const RUG = { radius: 68, thick: 1.4, fromWall: 118, clear: 3 };
+/** The front legs of a chair stand on the rug, and its back legs on the floor. */
+const FROM_CHAIR = { x: 12, z: 26 };
 const RUG_SEGMENTS = 72;
 
-/** The rug lies in front of the cot, clear of its legs, of the cabinets, and of the wall with the window. */
+/** The rug lies under the chair, or else in front of the cot. It stays clear of the legs of the cot and of the walls. */
 export function rugPlace(room: Room) {
   const { left, right, front, post } = cotPlace(room);
+  const seat = seatPlace(room);
   const radius = Math.min(RUG.radius, room.wallWidth / 4);
   const around = radius + RUG.clear;
-  const wanted = centreOf(room) + radius * 0.35;
+  const wanted = seat ? seat.chair.x + FROM_CHAIR.x : centreOf(room) + radius * 0.35;
   const x = Math.max(around, Math.min(wanted, room.wallWidth - CABINET.depth - around));
   const beside = Math.min(...[left, right - post].map((leg) => Math.max(0, leg - x, x - leg - post)));
   const past = Math.sqrt(Math.max(0, around ** 2 - beside ** 2));
-  return { centre: [x, 0, Math.max(RUG.fromWall, front + past)] as const satisfies Triple, radius };
+  const z = Math.max(seat ? seat.chair.z + FROM_CHAIR.z : RUG.fromWall, front + past);
+  return { centre: [x, 0, z] as const satisfies Triple, radius, top: RUG.thick };
 }
 
 export function rug(room: Room): Surface {
-  const { centre, radius } = rugPlace(room);
-  const flat = [0.98, 0.88, 0.76, 0.62, 0.48, 0.34, 0.2, 0].map((share): Ring => ({ radius: radius * share, out: RUG.thick, tilt: 0 }));
+  const { centre, radius, top } = rugPlace(room);
+  const flat = [0.98, 0.88, 0.76, 0.62, 0.48, 0.34, 0.2, 0].map((share): Ring => ({ radius: radius * share, out: 0, tilt: 0 }));
   const edge: readonly Ring[] = [
-    { radius, out: 0, tilt: 90, open: 0.6 },
-    { radius, out: RUG.thick * 0.6, tilt: 70, open: 0.85 },
+    { radius, out: -top, tilt: 90, open: 0.6 },
+    { radius, out: -top * 0.4, tilt: 70, open: 0.85 },
   ];
   const rings = [...edge, ...flat];
   return {
     finish: "rug",
-    geometry: turned(centre, UP, rings, RUG_SEGMENTS),
+    geometry: turned(plus(centre, UP, top), UP, rings, RUG_SEGMENTS),
     grid: { columns: RUG_SEGMENTS + 1, rows: rings.length },
   };
 }

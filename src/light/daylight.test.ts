@@ -43,7 +43,7 @@ describe("simulateDaylight", () => {
 
   it("puts a shadow under furniture", () => {
     const box = [{ min: [150, 10, 100], max: [250, 60, 200] }] as const;
-    const furnished = simulateDaylight({ ...ROOM, furniture: [box] });
+    const furnished = simulateDaylight({ ...ROOM, furniture: [{ parts: box }] });
     expect(green(furnished.at([200, 0, 150], UP))).toBeLessThan(green(daylight.at([200, 0, 150], UP)) / 2);
   });
 

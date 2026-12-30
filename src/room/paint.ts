@@ -11,7 +11,7 @@ import {
 } from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 
-export type PaintName = "oak" | "beech" | "linen" | "cotton" | "wool" | "plaster" | "lacquer";
+export type PaintName = "oak" | "beech" | "linen" | "cotton" | "boucle" | "jute" | "plaster" | "lacquer";
 
 interface Paint {
   /** Centimetres that one tile covers. */
@@ -106,14 +106,36 @@ const PAINTS: Record<PaintName, Paint> = {
     pixels: [512, 512],
     glsl: /* glsl */ `tint = vec3(0.95 + 0.05 * noise(at * 3.0)) * (0.985 + 0.03 * (layered(at / 9.0) - 0.5));`,
   },
-  wool: {
+  /** Loops of yarn that lie close together, each in its own place. */
+  boucle: {
     tile: [64, 64],
     pixels: [1024, 1024],
     glsl: /* glsl */ `
-      vec2 bent = at + 0.35 * vec2(noise(at * 0.8), noise(at * 0.8 + 50.0));
-      vec2 tuft = fract(vec2(bent.x + 0.5 * mod(floor(bent.y / 0.8), 2.0), bent.y / 0.8)) - 0.5;
-      float round = 1.0 - smoothstep(0.1, 0.62, length(tuft));
-      tint = vec3(0.8 + 0.2 * round) * (0.94 + 0.12 * (layered(at / 7.0) - 0.5) + 0.1 * (noise(at * 5.0) - 0.5));`,
+      vec2 bent = at / 0.8 + 0.9 * vec2(noise(at * 0.9), noise(at * 0.9 + 50.0));
+      float away = 1.0;
+      for (int i = 0; i < 9; i++) {
+        vec2 loop = floor(bent) + vec2(i % 3, i / 3) - 1.0;
+        away = min(away, length(bent - loop - 0.2 - 0.6 * vec2(dice(loop), dice(loop + 200.0))));
+      }
+      tint = vec3(0.76 + 0.24 * smoothstep(0.85, 0.2, away)) * (0.95 + 0.1 * layered(at / 6.0));`,
+  },
+  /** Braids that wind around the corner of the tile, which lies in the middle of the rug. */
+  jute: {
+    tile: [180, 180],
+    pixels: [1024, 1024],
+    glsl: /* glsl */ `
+      vec2 from = at - tile * step(tile * 0.5, at);
+      float away = length(from) + 0.5 * (layered(from / 11.0) - 0.5);
+      float braid = floor(away / 1.9);
+      float beside = fract(away / 1.9) - 0.5;
+      float strands = max(1.0, floor((braid + 0.5) * 1.9 * 6.2832 / 2.2));
+      float along = (atan(from.y, from.x) / 6.2832 + 0.5) * strands + abs(beside) * 1.3 + 0.5 * mod(braid, 2.0);
+      float strand = smoothstep(0.5, 0.18, abs(fract(along) - 0.5));
+      float groove = smoothstep(0.5, 0.3, abs(beside));
+      float fibre = noise(from * 5.0) * 0.6 + noise(from * 2.3 + 9.0) * 0.4;
+      tint = mix(vec3(0.27, 0.175, 0.095), vec3(0.6, 0.44, 0.27), groove * (0.55 + 0.45 * strand));
+      tint *= 0.82 + 0.36 * fibre;
+      tint *= 0.9 + 0.2 * dice(vec2(braid, floor(along) + 300.0));`,
   },
   plaster: {
     tile: [128, 128],
@@ -142,7 +164,8 @@ export function paintTextures(renderer: WebGLRenderer): Record<PaintName, Textur
     beech: drawn("beech"),
     linen: drawn("linen"),
     cotton: drawn("cotton"),
-    wool: drawn("wool"),
+    boucle: drawn("boucle"),
+    jute: drawn("jute"),
     plaster: drawn("plaster"),
     lacquer: drawn("lacquer"),
   };

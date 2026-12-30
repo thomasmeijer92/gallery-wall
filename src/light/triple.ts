@@ -21,6 +21,12 @@ export function unit([x, y, z]: Triple): Triple {
   return [x / length, y / length, z / length];
 }
 
+/** Turns a place or a direction around the y axis. A positive turn brings what faces into the room towards the right. */
+export function turnedBy([x, y, z]: Triple, turn: number): Triple {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return [x * cos + z * sin, y, z * cos - x * sin];
+}
+
 /** Two directions at right angles to the given one and to each other. The first times the second gives it back. */
 export function basisAround([x, y, z]: Triple): readonly [Triple, Triple] {
   const side = Math.abs(y) < 0.9 ? unit([z, 0, -x]) : unit([0, -z, y]);

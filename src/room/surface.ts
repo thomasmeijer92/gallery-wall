@@ -14,4 +14,6 @@ export interface Surface {
 export interface Part extends Solid {
   readonly finish: FinishName;
   readonly radius?: number;
+  /** How far the part moves along z for every centimetre that it rises. Its foot stays where it is. */
+  readonly lean?: number;
 }
