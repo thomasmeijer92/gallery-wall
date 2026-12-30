@@ -30,6 +30,7 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
   const tick = TICK * scale;
   const widthLabel = up(block.top) - 7 * scale;
   const heightLabel = block.left - 6 * scale;
+  const [width, height] = [block.right - block.left, block.top - block.bottom];
 
   return (
     <svg
@@ -78,8 +79,8 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
         <path
           d={`M${block.left} ${widthLabel - tick}v${2 * tick}M${block.left} ${widthLabel}H${block.right}m0 ${-tick}v${2 * tick}`}
         />
-        <text x={(block.left + block.right) / 2} y={widthLabel - 4 * scale}>
-          {withUnit(block.right - block.left)}
+        <text x={(block.left + block.right) / 2} y={widthLabel - 4 * scale} style={noLongerThan(width, withUnit(width))}>
+          {withUnit(width)}
         </text>
         <path
           d={`M${heightLabel - tick} ${up(block.top)}h${2 * tick}M${heightLabel} ${up(block.top)}V${up(block.bottom)}m${-tick} 0h${2 * tick}`}
@@ -88,8 +89,9 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
           x={heightLabel - 4 * scale}
           y={up((block.bottom + block.top) / 2)}
           transform={`rotate(-90 ${heightLabel - 4 * scale} ${up((block.bottom + block.top) / 2)})`}
+          style={noLongerThan(height, withUnit(height))}
         >
-          {withUnit(block.top - block.bottom)}
+          {withUnit(height)}
         </text>
       </g>
     </svg>
@@ -99,4 +101,12 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
 /** Keeps a text inside what it names. The style sheet sets the size, which is larger on a phone. */
 function noLargerThan(size: number): CSSProperties {
   return { "--fit": size } as CSSProperties;
+}
+
+/** About how wide a letter is, as a part of its size. */
+const LETTER = 0.6;
+
+/** Keeps a text on the line that it measures. */
+function noLongerThan(length: number, text: string): CSSProperties {
+  return noLargerThan(length / (text.length * LETTER));
 }
