@@ -56,6 +56,11 @@ interface Candidate {
   readonly option: HeightOption;
 }
 
+/** The frames that the user owns stand apart when they can. On a tight wall they may share a column, or hang alone. */
+const HANGING_RULES = [
+  { ownedPerBlock: 1, fewestFrames: 3 },
+  { ownedPerBlock: 4, fewestFrames: 1 },
+] as const;
 const TRIES = 260;
 const MOST_GOOD_MIXES = 24;
 const WORSE_AT_MOST = 3;
@@ -122,10 +127,14 @@ function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] 
   const key = JSON.stringify([maxWidth, maxHeight, gap, rim, formats, owned.count > 0 && { ...owned, mayAddOwned }]);
   const known = remembered.get(key);
   if (known) return known;
-  const blocks = buildBlocks({ formats, rim, gap, maxHeight, owned: owned.count > 0 ? owned.format : null });
-  const candidates = optionsPerHeight(blocks, { maxWidth, gap, owned: owned.count, mayAddOwned }).flatMap(
-    (option) => option.mixes.map((mix) => ({ mix, option })),
-  );
+  let candidates: readonly Candidate[] = [];
+  for (const { ownedPerBlock, fewestFrames } of HANGING_RULES) {
+    if (candidates.length > 0) break;
+    const ownedFormat = owned.count > 0 ? owned.format : null;
+    const blocks = buildBlocks({ formats, rim, gap, maxHeight, owned: ownedFormat, ownedPerBlock });
+    const space = { maxWidth, gap, owned: owned.count, mayAddOwned, fewestFrames };
+    candidates = optionsPerHeight(blocks, space).flatMap((option) => option.mixes.map((mix) => ({ mix, option })));
+  }
   remembered.set(key, candidates);
   const [oldest] = remembered.keys();
   if (remembered.size > REMEMBERED_WALLS && oldest !== undefined) remembered.delete(oldest);

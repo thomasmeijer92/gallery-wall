@@ -34,6 +34,8 @@ export type Block = FrameBlock | GroupBlock;
 export interface BlockRules {
   readonly formats: readonly FormatId[];
   readonly owned: FormatId | null;
+  /** The most frames of the owned format that may share a block. */
+  readonly ownedPerBlock: number;
   readonly rim: number;
   readonly gap: Flex;
   readonly maxHeight: number;
@@ -53,7 +55,7 @@ export function buildBlocks(rules: BlockRules): Block[] {
     for (let left = 1; left < size; left++) {
       for (const a of bySize[left] ?? []) {
         for (const b of bySize[size - left] ?? []) {
-          if (a.owned + b.owned > 1) continue;
+          if (a.owned + b.owned > rules.ownedPerBlock) continue;
           for (const kind of ["row", "stack"] as const) {
             const block = join(kind, a, b, rules);
             if (block) keep(shapes, block);

@@ -71,10 +71,24 @@ describe("the frames the user already has", () => {
     }
   });
 
+  it("hang above each other when the wall is too narrow to hang them side by side", () => {
+    for (const change of [{ maxWidth: 90 }, { maxWidth: 160, owned: { format: "50x70", count: 3 } }] as const) {
+      const { frames, width, height } = solve(change);
+      expect(frames.filter((frame) => frame.owned)).toHaveLength("owned" in change ? 3 : 2);
+      expect(width).toBeLessThanOrEqual(change.maxWidth);
+      expect(height).toBeLessThanOrEqual(wall.maxHeight);
+    }
+  });
+
+  it("hang without other frames when nothing else fits", () => {
+    const { frames } = solve({ maxWidth: 160, maxHeight: 60 });
+    expect(frames.map((frame) => frame.owned)).toEqual([true, true]);
+  });
+
   it("leave no layout when they do not fit on the wall", () => {
     expect(solveLayout({ ...wall, maxHeight: 40 })).toBeNull();
-    expect(solveLayout({ ...wall, maxWidth: 90 })).toBeNull();
-    expect(solveLayout({ ...wall, maxWidth: 90, pins: [total(6)] })).toBeNull();
+    expect(solveLayout({ ...wall, maxWidth: 60 })).toBeNull();
+    expect(solveLayout({ ...wall, maxWidth: 60, pins: [total(6)] })).toBeNull();
   });
 });
 
