@@ -372,3 +372,14 @@ button {
     position: static;
   }
 }
+
+/* A page at 400 percent has no room left under a stage and tabs that stay in place. */
+@media (max-width: 41.5rem) and (max-height: 20rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .stage {
+    position: static;
+  }
+}
