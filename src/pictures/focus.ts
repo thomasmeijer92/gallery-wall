@@ -7,31 +7,38 @@ export interface Pixels {
   readonly height: number;
 }
 
-const COLOUR_WEIGHT = 0.55;
+/** The share of the edge that may hold a piece of the subject, before the subject counts as background. */
+const SUBJECT_ON_EDGE = 0.1;
 const MIDDLE_PULL = 0.55;
 const MOST_SHIFT = 0.62;
 /** An upright picture usually holds its subject a little above the middle. */
 const UPRIGHT_LIFT = 0.06;
 
 /**
- * Finds the point of a picture that should stay in view, from where its detail and its colour are.
- * The middle counts for more than the edges, so a busy border does not pull the crop off the subject.
+ * Finds the point of a picture that should stay in view, from the spots with a colour that its edge does not have.
+ * A lawn, a sky, or a wall runs on to the edge and a subject seldom does.
  */
 export function focusOf({ data, width, height }: Pixels): Focus {
   const anchor: Focus = { x: 0.5, y: height > width ? 0.5 - UPRIGHT_LIFT : 0.5 };
   if (width < 2 || height < 2) return anchor;
 
+  const colours = Array.from({ length: width * height }, (_, i) => colourAt(data, i));
+  const edge = colours.filter((_, i) => {
+    const across = i % width;
+    return across === 0 || across === width - 1 || i < width || i >= width * (height - 1);
+  });
+  const interest = colours.map((colour) => apartFrom(edge, colour));
+  const average = interest.reduce((sum, value) => sum + value, 0) / interest.length;
+
   let total = 0;
   let acrossSum = 0;
   let downSum = 0;
-  for (let down = 0; down < height; down++) {
-    for (let across = 0; across < width; across++) {
-      const spot = { x: (across + 0.5) / width, y: (down + 0.5) / height };
-      const weight = interestAt(data, width, height, across, down) * nearness(spot, anchor);
-      total += weight;
-      acrossSum += weight * spot.x;
-      downSum += weight * spot.y;
-    }
+  for (const [i, value] of interest.entries()) {
+    const spot = { x: ((i % width) + 0.5) / width, y: (Math.floor(i / width) + 0.5) / height };
+    const weight = Math.max(0, value - average) * nearness(spot, anchor);
+    total += weight;
+    acrossSum += weight * spot.x;
+    downSum += weight * spot.y;
   }
   if (total === 0) return anchor;
 
@@ -41,31 +48,16 @@ export function focusOf({ data, width, height }: Pixels): Focus {
   };
 }
 
-/** How much a pixel stands out, from the step to its neighbours and from how strong its colour is. */
-function interestAt(data: ArrayLike<number>, width: number, height: number, across: number, down: number): number {
-  const here = at(data, width, across, down);
-  const right = at(data, width, Math.min(across + 1, width - 1), down);
-  const below = at(data, width, across, Math.min(down + 1, height - 1));
-  const detail = Math.abs(here.light - right.light) + Math.abs(here.light - below.light);
-  return detail + COLOUR_WEIGHT * here.colour;
+type Colour = readonly [red: number, green: number, blue: number];
+
+function colourAt(data: ArrayLike<number>, i: number): Colour {
+  return [data[i * 4] ?? 0, data[i * 4 + 1] ?? 0, data[i * 4 + 2] ?? 0];
 }
 
-interface Pixel {
-  /** From 0 (black) to 1 (white). */
-  readonly light: number;
-  /** From 0 (grey) to 1 (as strong as a colour gets). */
-  readonly colour: number;
-}
-
-function at(data: ArrayLike<number>, width: number, across: number, down: number): Pixel {
-  const start = (down * width + across) * 4;
-  const red = data[start] ?? 0;
-  const green = data[start + 1] ?? 0;
-  const blue = data[start + 2] ?? 0;
-  return {
-    light: (0.299 * red + 0.587 * green + 0.114 * blue) / 255,
-    colour: (Math.max(red, green, blue) - Math.min(red, green, blue)) / 255,
-  };
+/** How far a colour lies from the nearest colours on the edge. */
+function apartFrom(edge: readonly Colour[], [red, green, blue]: Colour): number {
+  const steps = edge.map(([r, g, b]) => Math.sqrt((red - r) ** 2 + (green - g) ** 2 + (blue - b) ** 2));
+  return steps.sort((a, b) => a - b)[Math.floor(steps.length * SUBJECT_ON_EDGE)] ?? 0;
 }
 
 /** Counts the middle of the picture for more than its edges, down to a share at the far corners. */
