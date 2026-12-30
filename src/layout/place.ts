@@ -26,27 +26,28 @@ export function place(columns: readonly Block[], size: { width: number; height: 
   const gaps: number[] = [];
   const seams: number[] = [];
 
-  function placeGroup(kind: "row" | "stack", parts: readonly Block[], rect: Rect) {
+  function placeGroup(kind: "row" | "stack", parts: readonly Block[], x: number, y: number, width: number, height: number) {
     const isRow = kind === "row";
     const along = isRow ? "width" : "height";
-    const { sizes, gapSize } = shareThePlay(parts.map((part) => part[along]), rect[along], gap);
+    const { sizes, gapSize } = shareThePlay(parts.map((part) => part[along]), isRow ? width : height, gap);
     let offset = 0;
     for (const [i, part] of parts.entries()) {
       const length = sizes[i] ?? 0;
-      const partRect = isRow
-        ? { ...rect, x: rect.x + offset, width: length }
-        : { ...rect, y: rect.y + offset, height: length };
-      if (part.kind === "frame") spots.push({ ...partRect, format: part.format });
-      else placeGroup(part.kind, part.parts, partRect);
+      const partX = isRow ? x + offset : x;
+      const partY = isRow ? y : y + offset;
+      const partWidth = isRow ? length : width;
+      const partHeight = isRow ? height : length;
+      if (part.kind === "frame") spots.push({ x: partX, y: partY, width: partWidth, height: partHeight, format: part.format });
+      else placeGroup(part.kind, part.parts, partX, partY, partWidth, partHeight);
       if (i > 0) {
         gaps.push(gapSize);
-        seams.push(isRow ? rect.height : rect.width);
+        seams.push(isRow ? height : width);
       }
       offset += length + gapSize;
     }
   }
 
-  placeGroup("row", columns, { x: 0, y: 0, ...size });
+  placeGroup("row", columns, 0, 0, size.width, size.height);
   return { ...size, spots, gaps, seams };
 }
 
