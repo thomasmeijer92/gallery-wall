@@ -1,10 +1,13 @@
 import { withUnit } from "../design/centimetres";
 import type { CSSProperties } from "react";
+import { describeWall } from "../design/describeWall";
 import { centreOf, type Design } from "../design/design";
+import type { Layout } from "../layout/solve";
 import type { HangingPlan } from "./hangingPlan";
 
 interface PlanDrawingProps {
   readonly design: Design;
+  readonly layout: Layout;
   readonly plan: HangingPlan;
 }
 
@@ -19,7 +22,7 @@ const NUMBER_FIT = 0.75;
 const BED_LABEL_FIT = 0.35;
 
 /** The wall seen from the front as line art, with the frames numbered in the order in which you hang them. */
-export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine } }: PlanDrawingProps) {
+export function PlanDrawing({ design: { room }, layout, plan: { frames, block, levelLine } }: PlanDrawingProps) {
   const up = (height: number) => room.ceiling - height;
   const cotLeft = centreOf(room) - room.cot.width / 2;
   const scale = Math.max(1, room.wallWidth / BASE_WALL);
@@ -34,7 +37,7 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
       style={{ "--scale": scale } as CSSProperties}
       viewBox={`${-margin.side} ${-margin.top} ${room.wallWidth + 2 * margin.side} ${room.ceiling + margin.top + FLOOR_LINE}`}
       role="img"
-      aria-label={`Vooraanzicht van de muur met ${frames.length} genummerde lijsten`}
+      aria-label={`Genummerd vooraanzicht van de muur ${describeWall(layout, levelLine, 0)}`}
     >
       <rect className="plan-wall" width={room.wallWidth} height={room.ceiling} />
       <g className="plan-cot" aria-hidden="true">
