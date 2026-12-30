@@ -15,7 +15,7 @@ import { chairPiece, seatPlace, tableSolids, tableSurfaces } from "./seat";
 import { evenly, softBox } from "./shapes";
 import { shellSurfaces, skirting } from "./shell";
 import type { Part, Surface } from "./surface";
-import { openingOf, windowParts } from "./window";
+import { openingOf, sillNose, windowParts } from "./window";
 
 /** Everything in the room that stays put while you design. */
 export interface RoomModel {
@@ -47,7 +47,7 @@ export function modelRoom(room: Room): RoomModel {
   const { plates, holes } = sockets(room);
   const parts = [
     ...books(room.wallWidth, places),
-    ...windowParts(opening),
+    ...windowParts(opening, sillNose(room, opening)),
     ...skirting(room, opening),
     ...plates,
   ];
