@@ -263,7 +263,9 @@
     width: calc(100% + 2.5rem);
     margin-inline: -1.25rem;
   }
+}
 
+@media screen and (max-width: 48rem) {
   .plan-table,
   .plan-table tbody {
     display: block;
