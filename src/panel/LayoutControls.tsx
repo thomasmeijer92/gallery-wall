@@ -7,17 +7,15 @@ import { undersideOf, type Design, type Hanging } from "../design/design";
 import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
+import { headroomOf } from "../layout/headroom";
 import { pinsInForce } from "../layout/pins";
 import { countOf, type Counted, type Layout, type Pin } from "../layout/solve";
-import { nearest } from "../nearest";
 
 interface LayoutControlsProps {
   readonly design: Design;
   /** The design that the layout belongs to. It stays behind while the next layout is on its way. */
   readonly shown: Design;
   readonly layout: Layout | null;
-  /** False while the layout still belongs to earlier choices. */
-  readonly isUpToDate: boolean;
   readonly onChange: (change: Partial<Hanging>) => void;
 }
 
@@ -28,7 +26,7 @@ const COUNTS = [
   { of: "large", label: "Grote lijsten", unit: "groot" },
 ] as const satisfies readonly { of: Counted; label: string; unit: Unit }[];
 
-export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: LayoutControlsProps) {
+export function LayoutControls({ design, shown, layout, onChange }: LayoutControlsProps) {
   const { room, hanging } = design;
   const hangsFrom = undersideOf(shown.room, shown.hanging);
   return (
@@ -42,16 +40,15 @@ export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: 
               label={label}
               unit={unit}
               layout={layout}
-              pins={hanging.pins}
-              seed={hanging.seed}
-              isUpToDate={isUpToDate}
+              hanging={hanging}
+              asked={shown.hanging.pins}
               onPin={(pins) => onChange({ pins })}
             />
           ))}
           <p className="note">
             {layout.hasOthers
               ? "Zet een aantal vast en de rest past zich aan."
-              : "Dit is de enige indeling die hier goed past."}
+              : "Met deze keuzes past er maar één indeling."}
           </p>
         </div>
       )}
@@ -102,15 +99,16 @@ interface CountSliderProps {
   readonly label: string;
   readonly unit: Unit;
   readonly layout: Layout;
-  /** Everything that the user has set, also what had to give way to a newer choice. */
-  readonly pins: readonly Pin[];
-  readonly seed: number;
-  readonly isUpToDate: boolean;
+  /** Its pins are everything that the user has set, also what had to give way to a newer choice. */
+  readonly hanging: Hanging;
+  /** The pins that the layout was made for. */
+  readonly asked: readonly Pin[];
   readonly onPin: (pins: readonly Pin[]) => void;
 }
 
-function CountSlider({ of, label, unit, layout, pins, seed, isUpToDate, onPin }: CountSliderProps) {
-  const own = (isUpToDate ? layout.pins : pinsInForce(pins, layout.pins)).find((pin) => pin.of === of);
+function CountSlider({ of, label, unit, layout, hanging, asked, onPin }: CountSliderProps) {
+  const { pins, seed } = hanging;
+  const own = pinsInForce(pins, asked, layout.pins).find((pin) => pin.of === of);
   const others = pins.filter((pin) => pin.of !== of);
   const value = own?.count ?? countOf(layout.mix, of);
   const isLocked = own !== undefined;
@@ -132,17 +130,11 @@ interface HeadroomSliderProps {
   readonly onChange: (headroom: number | null) => void;
 }
 
-/**
- * Shows the space on the wall, and stops at the heights that a block of these frames can have. The number can lie
- * between two stops, because the gaps in a block give a little.
- */
 function HeadroomSlider({ layout, spaceAbove, headroom, hungFor, onChange }: HeadroomSliderProps) {
-  const spaces = layout.heights.map((height) => Math.round(spaceAbove - height)).reverse();
-  const isOnTheWall = headroom === null || headroom === hungFor;
-  const space = isOnTheWall ? Math.round(spaceAbove - layout.height) : nearest(spaces, headroom);
+  const { space, stops } = headroomOf(layout, spaceAbove, headroom === hungFor ? null : headroom);
   const isLocked = headroom !== null;
   return (
-    <PillSlider label="Ruimte tot het plafond" value={space} scale={scaleOf(spaces)} unit="cm" onChange={onChange}>
+    <PillSlider label="Ruimte tot het plafond" value={space} scale={scaleOf(stops)} unit="cm" onChange={onChange}>
       <LockButton
         subject="Ruimte tot het plafond"
         isLocked={isLocked}
