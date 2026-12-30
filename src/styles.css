@@ -251,6 +251,13 @@ button {
   scale: none;
 }
 
+@media (forced-colors: active) {
+  .button[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
 .icon {
   width: 1.125rem;
   height: 1.125rem;
