@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import { shareOf, valueAt, type Scale } from "./scale";
 import { isSideways, isTap, type Travel } from "./touchIntent";
 
@@ -13,6 +13,8 @@ interface Drag {
   readonly pointerId: number;
   readonly startX: number;
   readonly startY: number;
+  /** The finger came down to stop the page that was still gliding, so letting go is no tap. */
+  readonly stopsScroll: boolean;
   readonly gripOffset: number;
   readonly startValue: number;
   /** A finger that may still be on its way to scroll the page. It changes nothing until it goes sideways. */
@@ -24,6 +26,7 @@ type Motion = "settle" | "catch-up" | "track" | "at-once";
 
 const GRAB_RADIUS = 28;
 const CATCH_UP_MS = 140;
+const GLIDE_MS = 100;
 
 /**
  * Lets the fill follow the pointer between two whole steps. The place is written straight to the
@@ -36,6 +39,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
   const share = useRef(shareOf(value, scale));
   const drag = useRef<Drag | null>(null);
   const catchUp = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const scrolledAt = useRef(-Infinity);
   const [isDragging, setIsDragging] = useState(false);
   const [initialStyle] = useState(() => ({ "--share": share.current }) as CSSProperties);
 
@@ -53,6 +57,14 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
     if (isDragging || valueAt(share.current, { min, max, step }) === value) return;
     draw(shareOf(value, { min, max, step }), pill.current?.dataset.motion === "at-once" ? "at-once" : "settle");
   }, [value, min, max, step, isDragging]);
+
+  useEffect(() => {
+    const onScroll = (event: Event) => {
+      scrolledAt.current = event.timeStamp;
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
 
   function gripX(): number {
     const box = rail.current?.getBoundingClientRect();
@@ -109,6 +121,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
           pointerId: event.pointerId,
           startX: event.clientX,
           startY: event.clientY,
+          stopsScroll: event.timeStamp - scrolledAt.current < GLIDE_MS,
           gripOffset: isOnGrip ? distance : 0,
           startValue: value,
           isUndecidedTouch,
@@ -130,7 +143,9 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
       },
       onPointerUp(event: PointerEvent<HTMLDivElement>) {
         if (drag.current?.pointerId !== event.pointerId) return;
-        if (drag.current.isUndecidedTouch && isTap(travelOf(event, drag.current))) follow(event.clientX, drag.current);
+        const { isUndecidedTouch, stopsScroll } = drag.current;
+        const hasTapped = isUndecidedTouch && !stopsScroll && isTap(travelOf(event, drag.current));
+        if (hasTapped) follow(event.clientX, drag.current);
         release();
       },
       onPointerCancel(event: PointerEvent<HTMLDivElement>) {
