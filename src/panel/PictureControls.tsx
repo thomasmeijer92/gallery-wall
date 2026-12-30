@@ -107,18 +107,21 @@ interface RemoveAllProps {
   readonly onRemoveAll: () => void;
 }
 
-/** Asks first, and forgets the question with the last thumbnail, so it never greets a fresh picture. */
+/**
+ * Asks first, and forgets the question with the last thumbnail, so it never greets a fresh picture. The way back takes
+ * the place and the focus of the question, so pressing twice never removes anything.
+ */
 function RemoveAll({ onRemoveAll }: RemoveAllProps) {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <div className="button-row">
       {isAsking ? (
         <>
-          <button className="button button-quiet" type="button" onClick={onRemoveAll}>
-            Ja, verwijder alles
-          </button>
           <button className="button button-quiet" type="button" onClick={() => setIsAsking(false)}>
             Annuleren
+          </button>
+          <button className="button button-quiet" type="button" onClick={onRemoveAll}>
+            Ja, verwijder alles
           </button>
         </>
       ) : (
