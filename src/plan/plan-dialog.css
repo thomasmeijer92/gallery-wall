@@ -43,6 +43,15 @@
   overscroll-behavior: contain;
 }
 
+.plan-dialog:has(> .plan-sheet:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.plan-sheet:focus {
+  outline: none;
+}
+
 .plan-bar {
   position: sticky;
   top: 0;

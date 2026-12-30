@@ -54,7 +54,7 @@ export function PlanDialog({ design, layout, outfits }: PlanDialogProps) {
         }}
       >
         {isOpen && (
-          <div className="plan-sheet">
+          <div className="plan-sheet" ref={takeFocus} tabIndex={-1}>
             <div className="plan-bar">
               <h2 className="plan-title" id="plan-title">
                 {TITLE}
@@ -85,6 +85,11 @@ export function PlanDialog({ design, layout, outfits }: PlanDialogProps) {
       )}
     </>
   );
+}
+
+/** The sheet scrolls and the dialog around it stands still, so the keys that scroll only work from the sheet. */
+function takeFocus(sheet: HTMLElement | null) {
+  sheet?.focus();
 }
 
 interface PlanBodyProps {
