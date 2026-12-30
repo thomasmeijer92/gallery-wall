@@ -20,7 +20,7 @@ export function hangPictures(
   const hung = new Map<string, Picture>();
   const free = new Set(frames);
   const taken: PlacedFrame[] = [];
-  for (const picture of seededRandom(seed).shuffle(pictures).slice(0, frames.length)) {
+  for (const picture of inTurn(pictures, seed).slice(0, frames.length)) {
     const frame = cheapest(free, picture, taken, seed);
     if (!frame) break;
     free.delete(frame);
@@ -28,6 +28,12 @@ export function hangPictures(
     hung.set(frame.id, picture);
   }
   return hung;
+}
+
+/** The turn of a picture follows its name, so that one more or one less leaves the turns of the others alone. */
+function inTurn(pictures: readonly Picture[], seed: number): readonly Picture[] {
+  const turnOf = ({ id }: Picture) => hashText(`${seed}-${id}`);
+  return pictures.toSorted((a, b) => turnOf(a) - turnOf(b));
 }
 
 function cheapest(
