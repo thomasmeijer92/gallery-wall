@@ -82,3 +82,10 @@
     color: CanvasText;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch::before,
+  .swatch::after {
+    transition: none;
+  }
+}

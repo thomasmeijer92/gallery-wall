@@ -193,7 +193,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pill,
-  .pill[data-motion="catch-up"] {
+  .pill[data-motion="catch-up"],
+  .pill-grip::before,
+  .rolling-place {
     transition: none;
   }
 
