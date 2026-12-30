@@ -290,12 +290,19 @@ function closestPair(frames: readonly PlacedFrame[]): number {
 function widestHole({ frames, width, height }: Layout): number {
   let widest = 0;
   for (let x = 0; x <= width; x += 1) {
-    for (let y = 0; y <= height; y += 1) {
-      const point = { x, y, width: 0, height: 0 };
-      widest = Math.max(widest, 2 * Math.min(...frames.map((frame) => Math.max(0, distance(frame, point)))));
-    }
+    for (let y = 0; y <= height; y += 1) widest = Math.max(widest, nearestFrame(frames, x, y, widest));
   }
-  return widest;
+  return 2 * widest;
+}
+
+/** The distance to the nearest frame. The search ends at a frame that is no farther than what is known already. */
+function nearestFrame(frames: readonly PlacedFrame[], x: number, y: number, known: number): number {
+  let nearest = Infinity;
+  for (const frame of frames) {
+    nearest = Math.min(nearest, distance(frame, { x, y, width: 0, height: 0 }));
+    if (nearest <= known) break;
+  }
+  return nearest;
 }
 
 function distance(a: Pick<PlacedFrame, "x" | "y" | "width" | "height">, b: typeof a): number {
