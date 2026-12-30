@@ -25,6 +25,8 @@ interface Drag {
 type Motion = "settle" | "catch-up" | "track" | "at-once";
 
 const GRAB_RADIUS = 28;
+/** How far the fill reaches past the middle of its grip. */
+const FILL_PAST_GRIP = 17;
 const CATCH_UP_MS = 140;
 const GLIDE_MS = 100;
 
@@ -36,6 +38,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
   const { min, max, step } = scale;
   const pill = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
+  const mostLabel = useRef<HTMLSpanElement>(null);
   const share = useRef(shareOf(value, scale));
   const drag = useRef<Drag | null>(null);
   const catchUp = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -64,6 +67,20 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
     };
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
+
+  /** Tells the style sheet where the fill reaches the label of the largest value, so the label is gone by then. */
+  useLayoutEffect(() => {
+    if (!mostLabel.current || !rail.current) return;
+    const observer = new ResizeObserver(() => {
+      if (!mostLabel.current || !rail.current?.offsetWidth) return;
+      const room = mostLabel.current.offsetLeft - rail.current.offsetLeft - FILL_PAST_GRIP;
+      const reached = room / rail.current.offsetWidth;
+      mostLabel.current.style.setProperty("--reached", String(reached));
+    });
+    observer.observe(mostLabel.current);
+    observer.observe(rail.current);
+    return () => observer.disconnect();
   }, []);
 
   function gripX(): number {
@@ -100,6 +117,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
   return {
     pill,
     rail,
+    mostLabel,
     onKeyDown() {
       setMotion("at-once");
       hideFocusRing(false);

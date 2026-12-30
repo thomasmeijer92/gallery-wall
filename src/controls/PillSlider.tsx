@@ -30,7 +30,7 @@ export function PillSlider({
 }: PillSliderProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const { pill, rail, pillProps, onKeyDown, onBlur } = usePillDrag({
+  const { pill, rail, mostLabel, pillProps, onKeyDown, onBlur } = usePillDrag({
     value,
     scale: { min, max, step },
     onChange,
@@ -44,7 +44,7 @@ export function PillSlider({
         {children}
       </div>
       <div className="pill" ref={pill} {...pillProps}>
-        <span className="pill-max" aria-hidden="true">
+        <span className="pill-max" ref={mostLabel} aria-hidden="true">
           {read(max)} {unit}
         </span>
         <div className="pill-cast" aria-hidden="true">
