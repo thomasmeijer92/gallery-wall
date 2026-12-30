@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
@@ -9,10 +9,12 @@ import "./room-controls.css";
 interface RoomControlsProps {
   readonly design: Design;
   readonly onChange: (design: Design) => void;
+  /** The design from before the example came back, until the user undoes that. */
+  readonly undo: Design | null;
+  readonly onUndoChange: (undo: Design | null) => void;
 }
 
-export function RoomControls({ design, onChange }: RoomControlsProps) {
-  const [undo, setUndo] = useState<Design | null>(null);
+export function RoomControls({ design, onChange, undo, onUndoChange }: RoomControlsProps) {
   const canUndo = undo !== null && design === EXAMPLE_DESIGN;
   const { hanging } = design;
   const changeHanging = (change: Partial<Hanging>) => onChange({ ...design, hanging: { ...hanging, ...change } });
@@ -113,7 +115,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
             type="button"
             onClick={() => {
               onChange(undo);
-              setUndo(null);
+              onUndoChange(null);
             }}
           >
             Ongedaan maken
@@ -123,7 +125,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
             className="button button-quiet"
             type="button"
             onClick={() => {
-              setUndo(design);
+              onUndoChange(design);
               onChange(EXAMPLE_DESIGN);
             }}
           >

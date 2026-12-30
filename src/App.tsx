@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { labelOf, Tabs } from "./controls/Tabs";
-import type { Hanging, Look } from "./design/design";
+import type { Design, Hanging, Look } from "./design/design";
 import { setMeasurement } from "./design/limits";
 import { useSolvedDesign } from "./design/useSolvedDesign";
 import { dressFrames } from "./look/dress";
@@ -29,6 +29,7 @@ const PANEL_TABS = [
 export function App() {
   const { design, link, setDesign, wasBroken, forget } = useLinkedDesign();
   const [tab, setTab] = useState<PanelTab>("layout");
+  const [undo, setUndo] = useState<Design | null>(null);
   const { shown, layout, isUpToDate } = useSolvedDesign(design);
   const outfits = useMemo(() => dressFrames(layout?.frames ?? [], shown.look.frames), [layout, shown.look.frames]);
   const pictures = usePictures();
@@ -101,7 +102,9 @@ export function App() {
               onMatchFrames={matchingPins && (() => changeHanging({ pins: matchingPins }))}
             />
           )}
-          {tab === "room" && <RoomControls design={design} onChange={setDesign} />}
+          {tab === "room" && (
+            <RoomControls design={design} onChange={setDesign} undo={undo} onUndoChange={setUndo} />
+          )}
         </div>
         <PlanDialog
           design={shown}
