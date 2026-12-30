@@ -37,6 +37,11 @@ export function usePictures(): Pictures {
     };
   }, [store]);
 
+  useEffect(() => {
+    window.addEventListener("dragover", turnAwayFiles);
+    return () => window.removeEventListener("dragover", turnAwayFiles);
+  }, []);
+
   return {
     pictures,
     seed,
@@ -66,6 +71,13 @@ export function usePictures(): Pictures {
     divideAgain: () => setSeed((old) => old + 1),
     forgetUnreadable: () => setUnreadable([]),
   };
+}
+
+/** A browser opens a file that lands next to the place for photos, and leaves the page for it. */
+function turnAwayFiles(event: DragEvent): void {
+  if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "none";
 }
 
 /** Lets go of the memory behind the object URLs, which the browser holds until the page closes. */
