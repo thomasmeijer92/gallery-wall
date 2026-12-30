@@ -12,6 +12,8 @@ const BASE_WALL = 380;
 const MARGIN = { side: 20, top: 22 };
 const TEXT = 10;
 const TICK = 2.5;
+/** Keeps the line of the floor inside the picture. */
+const FLOOR_LINE = 1;
 /** The part of the short side of a frame that a number of two digits may fill. */
 const NUMBER_FIT = 0.75;
 const BED_LABEL_FIT = 0.35;
@@ -30,7 +32,7 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
   return (
     <svg
       className="plan-drawing"
-      viewBox={`${-margin.side} ${-margin.top} ${room.wallWidth + 2 * margin.side} ${room.ceiling + margin.top}`}
+      viewBox={`${-margin.side} ${-margin.top} ${room.wallWidth + 2 * margin.side} ${room.ceiling + margin.top + FLOOR_LINE}`}
       role="img"
       aria-label={`Vooraanzicht van de muur met ${frames.length} genummerde lijsten`}
     >
