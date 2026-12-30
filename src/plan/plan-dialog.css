@@ -285,7 +285,7 @@
 .plan-look {
   display: block;
   color: var(--ink-soft);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 @media screen and (max-width: 48rem) {
@@ -375,7 +375,6 @@
 
   .plan-look {
     display: inline;
-    white-space: normal;
   }
 
   .plan-look::before {
