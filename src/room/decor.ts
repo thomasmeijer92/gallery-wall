@@ -1,4 +1,4 @@
-import { centreOf, type Room } from "../design/design";
+import { centreOf, socketsOf, type Room } from "../design/design";
 import type { Triple } from "../light/triple";
 import type { FinishName } from "./finishes";
 import { CABINET, cotPlace } from "./furniture";
@@ -40,10 +40,10 @@ const SOCKET_RINGS: readonly Ring[] = [
   { radius: 0, out: 0.93, tilt: 0, open: 0.74 },
 ];
 
-/** A double socket on each side of the part of the wall that holds the frames. */
-export function sockets({ from, to }: Room): { readonly plates: readonly Part[]; readonly holes: readonly Surface[] } {
+/** The double sockets on the wall that holds the frames. */
+export function sockets(room: Room): { readonly plates: readonly Part[]; readonly holes: readonly Surface[] } {
   const { size, height, thick } = SOCKET;
-  const middles = [from, to].flatMap((x) => [x - size / 2, x + size / 2]);
+  const middles = socketsOf(room).flatMap((x) => [x - size / 2, x + size / 2]);
   return {
     plates: middles.map((x) => ({
       min: [x - size / 2 + 0.03, height - size / 2, 0],
