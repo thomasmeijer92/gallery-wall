@@ -213,6 +213,15 @@ vec3 lightOnWall(vec3 facing) {
     + share.z * texture(wallLight, vec3(at, 4.0)).rgb;
 }
 
+/**
+ * The neutral tone curve of three takes away the 4% of light that every glossy surface adds in its own materials.
+ * These surfaces do not add it, so without this a colour would come out darker and more saturated than it was chosen.
+ */
+vec3 beforeCurve(vec3 colour) {
+  float least = min(colour.r, min(colour.g, colour.b));
+  return colour + (least < 0.04 ? sqrt(least / 6.25) - least : 0.04);
+}
+
 void main() {
   vec3 facing = normalize(vFacing) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 toEye = normalize(cameraPosition - vPlace);
@@ -228,7 +237,7 @@ void main() {
   vec3 seen = surface * (light + sunLight * direct);
   float mirror = gloss + (1.0 - gloss) * pow(1.0 - max(dot(facing, toEye), 0.0), 5.0) * min(gloss * 9.0, 1.0);
   seen += mirror * (skyLight * throughWindow(vPlace, reflect(-toEye, facing), blur) + roomLight);
-  gl_FragColor = vec4(seen, 1.0);
+  gl_FragColor = vec4(beforeCurve(seen), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
