@@ -6,7 +6,7 @@ interface LockButtonProps {
   readonly onToggle: () => void;
 }
 
-/** Shows who chooses a number: the user (locked) or the tool (free). */
+/** Shows who chooses a value: the user (locked) or the tool (free). */
 export function LockButton({ subject, isLocked, onToggle }: LockButtonProps) {
   return (
     <button
@@ -14,7 +14,7 @@ export function LockButton({ subject, isLocked, onToggle }: LockButtonProps) {
       className="lock"
       aria-pressed={isLocked}
       aria-label={`${subject} vastzetten`}
-      title={isLocked ? "Laat de tool dit aantal kiezen" : "Zet dit aantal vast"}
+      title={isLocked ? "Laat de tool dit kiezen" : "Zet dit vast"}
       onClick={onToggle}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">

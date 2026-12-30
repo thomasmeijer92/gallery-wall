@@ -95,6 +95,7 @@ function hangingFrom(value: unknown): Hanging | null {
   if (formats === null || owned === null) return null;
   return {
     clearance,
+    headroom: headroomFrom(value["headroom"]),
     gap,
     rim,
     formats,
@@ -102,6 +103,12 @@ function hangingFrom(value: unknown): Hanging | null {
     pins: pinsFrom(value["pins"]),
     seed,
   };
+}
+
+/** Links from before this choice existed do not have it. They leave the space to the tool. */
+function headroomFrom(value: unknown): number | null {
+  const headroom = numberFrom(value);
+  return headroom === null ? null : Math.max(0, Math.round(headroom));
 }
 
 function ownedFrom(value: unknown): Hanging["owned"] | null {

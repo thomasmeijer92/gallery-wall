@@ -9,6 +9,7 @@ interface FrontMeasuresProps {
 }
 
 const OFFSET_PX = 15;
+const LABEL_ABOVE_PX = 27;
 
 export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }: FrontMeasuresProps) {
   const underside = undersideOf(room, hanging);
@@ -23,9 +24,11 @@ export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }:
   const opposite = (isAtSocket ? room.to : right) + offset;
   return (
     <g className="measures">
-      <Measure from={{ x: left, y: topY - offset }} to={{ x: right, y: topY - offset }} cmPerPixel={cmPerPixel} />
+      <Measure from={{ x: beside, y: 0 }} to={{ x: beside, y: topY }} cmPerPixel={cmPerPixel} hasLevelLabel />
+      {topY > LABEL_ABOVE_PX * cmPerPixel && (
+        <Measure from={{ x: left, y: topY - offset }} to={{ x: right, y: topY - offset }} cmPerPixel={cmPerPixel} />
+      )}
       <Measure from={{ x: beside, y: topY }} to={{ x: beside, y: bottomY }} cmPerPixel={cmPerPixel} />
-      <Measure from={{ x: beside, y: 0 }} to={{ x: beside, y: topY }} cmPerPixel={cmPerPixel} />
       <Measure
         from={{ x: opposite, y: (topY + bottomY) / 2 }}
         to={{ x: opposite, y: room.ceiling }}

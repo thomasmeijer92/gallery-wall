@@ -15,6 +15,7 @@ const LAYOUT: Layout = {
     medium: { min: 0, max: 4 },
     large: { min: 0, max: 2 },
   },
+  heights: [120],
 };
 
 describe("pinsForPictures", () => {

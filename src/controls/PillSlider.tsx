@@ -10,12 +10,24 @@ interface PillSliderProps {
   readonly max: number;
   readonly step?: number;
   readonly unit: string;
+  /** Turns a value into the number to show, for a slider that walks through a list of choices. */
+  readonly read?: (value: number) => number;
   readonly onChange: (value: number) => void;
   /** Sits next to the label, for example a button that hands the choice back to the tool. */
   readonly children?: ReactNode;
 }
 
-export function PillSlider({ label, value, min, max, step = 1, unit, onChange, children }: PillSliderProps) {
+export function PillSlider({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit,
+  read = (shown) => shown,
+  onChange,
+  children,
+}: PillSliderProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const { pill, rail, pillProps, onKeyDown, onBlur } = usePillDrag({
@@ -33,11 +45,11 @@ export function PillSlider({ label, value, min, max, step = 1, unit, onChange, c
       </div>
       <div className="pill" ref={pill} {...pillProps}>
         <span className="pill-max" aria-hidden="true">
-          {max} {unit}
+          {read(max)} {unit}
         </span>
         <div className="pill-cast" aria-hidden="true">
           <div className="pill-fill">
-            <RollingNumber value={value} places={String(max).length} />
+            <RollingNumber value={read(value)} places={String(read(max)).length} />
             <span>{unit}</span>
           </div>
         </div>
@@ -53,7 +65,7 @@ export function PillSlider({ label, value, min, max, step = 1, unit, onChange, c
           max={max}
           step={step}
           value={value}
-          aria-valuetext={`${value} ${unit}`}
+          aria-valuetext={`${read(value)} ${unit}`}
           onKeyDown={onKeyDown}
           onBlur={onBlur}
           onChange={(event) => onChange(event.target.valueAsNumber)}

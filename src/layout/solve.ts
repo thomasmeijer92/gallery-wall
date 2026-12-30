@@ -18,6 +18,8 @@ export interface LayoutRequest {
   readonly maxHeight: number;
   /** The height the block aims for. More or larger frames than fit well in it push the block up, as far as maxHeight. */
   readonly idealHeight: number;
+  /** The height that the user has set, or null to leave it to the tool. The block gets the nearest height that exists. */
+  readonly height: number | null;
   readonly gap: number;
   /** How much wider and higher a frame is than the picture size it is sold by. */
   readonly rim: number;
@@ -45,6 +47,8 @@ export interface Layout {
   /** The pins that this layout meets, each moved to the nearest count that fits. */
   readonly pins: readonly Pin[];
   readonly limits: Readonly<Record<Counted, Range>>;
+  /** Every height that a block on this wall can have, lowest first, whatever height the user has set. */
+  readonly heights: readonly number[];
 }
 
 interface Candidate {
@@ -58,6 +62,7 @@ const WORSE_AT_MOST = 3;
 const CLOSE_CALL = 0.3;
 /** Lets a layout win that is almost as good as the best, so a mix does not hang the same way every time. */
 const WHIM = 2;
+const SAME_HEIGHT = 3;
 const REMEMBERED_WALLS = 6;
 const SLIM_COLUMN = 40;
 const LEAST_PLAY = 1;
@@ -66,12 +71,16 @@ const HARD_TO_SEE_SHARE = 0.2;
 
 export function solveLayout(request: LayoutRequest): Layout | null {
   const gap = flexGap(request.gap);
-  const candidates = candidatesFor(request, gap);
-  if (candidates.length === 0) return null;
+  const everything = candidatesFor(request, gap);
+  if (everything.length === 0) return null;
 
+  const heights = heightsOf(everything);
+  const height = request.height === null ? null : nearest(heights, request.height);
+  const candidates = height === null ? everything : everything.filter(({ option }) => isSameHeight(option.height, height));
+  const wall: Wall = { ...request, idealHeight: height ?? request.idealHeight };
   const { pins, matching } = honour(request.pins, candidates);
   const totalIsFree = !pins.some((pin) => pin.of === "total");
-  const mixes = goodMixes(matching, ({ mix, option }) => mixCost(mix, option.height, request, totalIsFree));
+  const mixes = goodMixes(matching, ({ mix, option }) => mixCost(mix, option.height, wall, totalIsFree));
   const turn = mixes[request.seed % mixes.length];
   if (!turn) return null;
 
@@ -80,7 +89,7 @@ export function solveLayout(request: LayoutRequest): Layout | null {
   const landscapeShare = 0.3 + random.next() * 0.3;
   const tries = Array.from({ length: TRIES }, () => {
     const placement = arrange(random.pick(options).draw(mix, random), request, gap, random);
-    return { placement, score: appeal(placement, request, landscapeShare) + random.next() * WHIM };
+    return { placement, score: appeal(placement, wall, landscapeShare) + random.next() * WHIM };
   });
   const { placement } = tries.reduce((best, next) => (next.score > best.score ? next : best));
   return {
@@ -91,6 +100,7 @@ export function solveLayout(request: LayoutRequest): Layout | null {
     gaps: spread(placement.gaps),
     pins,
     limits: limitsOf(candidates),
+    heights,
   };
 }
 
@@ -158,13 +168,13 @@ function nearest(counts: readonly number[], wanted: number): number {
   return counts.reduce((best, count) => (Math.abs(count - wanted) < Math.abs(best - wanted) ? count : best));
 }
 
-function arrange(columns: readonly Block[], wall: Wall, gap: Flex, random: Random): Placement {
+function arrange(columns: readonly Block[], request: LayoutRequest, gap: Flex, random: Random): Placement {
   const ordered = ownedToTheEnds(columns, random);
   const height = overlap(...ordered.map((column) => column.height));
   if (!height) throw new Error("Columns of one height option must share a height");
   const gapCount = ordered.length - 1;
   const width = ordered.reduce((sum, column) => sum + column.width.ideal, gap.ideal * gapCount);
-  const size = { width: Math.min(width, wall.maxWidth), height: Math.min(height.ideal, wall.maxHeight) };
+  const size = { width: Math.min(width, request.maxWidth), height: Math.min(height.ideal, request.maxHeight) };
   return place(ordered, size, gap);
 }
 
@@ -196,6 +206,20 @@ function nameFrames({ spots }: Placement, owned: LayoutRequest["owned"]): Placed
     seen.set(kind, nth);
     return { ...spot, id: `${kind}-${nth}`, owned: mine.has(spot) };
   });
+}
+
+/** Heights that look the same count as one, so every step to the next height is worth taking. */
+function heightsOf(candidates: readonly Candidate[]): readonly number[] {
+  const heights: number[] = [];
+  for (const height of candidates.map(({ option }) => option.height).sort((a, b) => a - b)) {
+    const step = heights.at(-1);
+    if (step === undefined || !isSameHeight(height, step)) heights.push(height);
+  }
+  return heights;
+}
+
+function isSameHeight(height: number, step: number): boolean {
+  return height >= step && height < step + SAME_HEIGHT;
 }
 
 function limitsOf(candidates: readonly Candidate[]): Layout["limits"] {

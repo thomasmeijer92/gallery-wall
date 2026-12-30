@@ -28,7 +28,9 @@ export function Measure({ from, to, cmPerPixel, label = "", hasLevelLabel = fals
   return (
     <g className="measure">
       <path d={`M${from.x} ${from.y}L${to.x} ${to.y}${ends.join("")}`} />
-      <text transform={isUpright && !hasLevelLabel ? `${middle} rotate(-90)` : middle}>{`${label} ${Math.round(length)} cm`.trim()}</text>
+      <text transform={isUpright && !hasLevelLabel ? `${middle} rotate(-90)` : middle}>
+        {`${label} ${Math.round(length)} cm`.trim()}
+      </text>
     </g>
   );
 }

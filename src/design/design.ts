@@ -40,6 +40,11 @@ export interface RoomWindow {
 export interface Hanging {
   /** From the rail of the cot to the underside of the gallery wall. */
   readonly clearance: number;
+  /**
+   * From the top of the gallery wall to the ceiling, or null to leave it to the tool, which hangs the middle near eye
+   * level. Like a pin it is a wish: the layout comes as close to it as the frames allow.
+   */
+  readonly headroom: number | null;
   readonly gap: number;
   readonly rim: number;
   readonly formats: readonly FormatId[];
@@ -80,6 +85,7 @@ export const EXAMPLE_DESIGN: Design = {
   },
   hanging: {
     clearance: 50,
+    headroom: null,
     gap: 5,
     rim: 3,
     formats: DEFAULT_FORMATS,
@@ -105,10 +111,20 @@ export function centreOf({ from, to }: Room): number {
 
 /** The cot decides where the underside hangs, so only the height of the block can bring its middle near eye level. */
 export function layoutRequestFor(room: Room, hanging: Hanging): LayoutRequest {
-  const { gap, rim, formats, owned, pins, seed } = hanging;
-  const underside = undersideOf(room, hanging);
-  const maxHeight = Math.min(room.ceiling - CEILING_MARGIN - underside, TALLEST_BLOCK);
-  const aroundEyeLevel = 2 * (eyeLevelFor(room.ceiling) - underside);
-  const idealHeight = Math.min(Math.max(aroundEyeLevel, LEAST_IDEAL_BLOCK), maxHeight);
-  return { maxWidth: room.to - room.from, maxHeight, idealHeight, gap, rim, formats, owned, pins, seed };
+  const { headroom, gap, rim, formats, owned, pins, seed } = hanging;
+  const spaceAbove = room.ceiling - undersideOf(room, hanging);
+  const maxHeight = Math.min(spaceAbove - CEILING_MARGIN, TALLEST_BLOCK);
+  const aroundEyeLevel = Math.max(2 * (eyeLevelFor(room.ceiling) - undersideOf(room, hanging)), LEAST_IDEAL_BLOCK);
+  return {
+    maxWidth: room.to - room.from,
+    maxHeight,
+    idealHeight: Math.min(aroundEyeLevel, maxHeight),
+    height: headroom === null ? null : spaceAbove - headroom,
+    gap,
+    rim,
+    formats,
+    owned,
+    pins,
+    seed,
+  };
 }
