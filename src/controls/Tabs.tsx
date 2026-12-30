@@ -20,6 +20,7 @@ export function Tabs<Id extends string>({ label, tabs, selected, onSelect, contr
   const at = tabs.findIndex((tab) => tab.id === selected);
 
   function onKeyDown(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const last = tabs.length - 1;
     const targets: Partial<Record<string, number>> = {
       ArrowRight: at === last ? 0 : at + 1,
