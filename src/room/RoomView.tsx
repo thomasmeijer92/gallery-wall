@@ -11,6 +11,7 @@ import { newSurroundings } from "./finishes";
 import { HangingFrame } from "./HangingFrame";
 import { Outdoors } from "./Outdoors";
 import { paintTextures } from "./paint";
+import { sharpnessOn } from "./photo";
 import { PhotoCamera } from "./PhotoCamera";
 import { StillRoom } from "./StillRoom";
 import { useLitRoom } from "./useLitRoom";
@@ -58,7 +59,7 @@ export default function RoomView({ design, layout, outfits, pictures, isShown }:
         data-lit={isLit || undefined}
         frameloop={isShown ? "demand" : "never"}
         shadows={{ type: PCFShadowMap }}
-        dpr={[1.5, 2]}
+        dpr={sharpnessOn(screen)}
         camera={{ manual: true, position: [0, 0, 100], rotation: [0, 0, 0] }}
         gl={{ toneMapping: NeutralToneMapping }}
         role="img"

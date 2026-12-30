@@ -33,3 +33,13 @@ export function composePhoto({ wallWidth, ceiling }: Room, aspect: number): Phot
     top: bottom + height,
   };
 }
+
+/** Lets a large screen draw the room softer, because the memory of the graphics card grows with every pixel. */
+const MOST_PIXELS = 12e6;
+const SHARPNESS = { least: 1.5, most: 2 };
+
+/** How many pixels the photo may get per CSS pixel on a screen of this size: the least and the most. */
+export function sharpnessOn({ width, height }: { readonly width: number; readonly height: number }): [number, number] {
+  const affordable = Math.sqrt(MOST_PIXELS / (width * height));
+  return [Math.min(SHARPNESS.least, affordable), Math.min(SHARPNESS.most, affordable)];
+}
