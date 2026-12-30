@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type SetStateAction } from "r
 import { EXAMPLE_DESIGN, type Design } from "../design/design";
 import { settleWishes } from "../design/wishes";
 import { decodeDesign, encodeDesign } from "./designLink";
+import { replaceAddress } from "./replaceAddress";
 
 /** Long enough to hold back a slider that is still moving, short enough that the address keeps up with the page. */
 const WRITE_AFTER = 250;
@@ -43,7 +44,7 @@ export function useLinkedDesign(): LinkedDesign {
     if (text === written.current) return;
     const timer = window.setTimeout(() => {
       written.current = text;
-      window.history.replaceState(null, "", `#${text}`);
+      replaceAddress(`#${text}`);
     }, WRITE_AFTER);
     return () => window.clearTimeout(timer);
   }, [text]);
@@ -70,8 +71,10 @@ export function useLinkedDesign(): LinkedDesign {
   };
 }
 
+/** Leaves out which tab and view are open. The device that opens the link knows best what to start with. */
 function addressWith(text: string): string {
   const address = new URL(window.location.href);
+  address.search = "";
   address.hash = text;
   return address.href;
 }

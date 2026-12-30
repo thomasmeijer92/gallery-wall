@@ -17,6 +17,7 @@ import { useFileDrop } from "./pictures/useFileDrop";
 import { usePictures } from "./pictures/usePictures";
 import { CopyLinkButton } from "./share/CopyLinkButton";
 import { useLinkedDesign } from "./share/useLinkedDesign";
+import { usePlace } from "./share/usePlace";
 import { Stage } from "./Stage";
 import { Warning } from "./Warning";
 
@@ -31,7 +32,7 @@ const PANEL_TABS = [
 
 export function App() {
   const { design, wished, link, setDesign, wasBroken, forget } = useLinkedDesign();
-  const [tab, setTab] = useState<PanelTab>("layout");
+  const [tab, setTab] = usePlace<PanelTab>("tab", PANEL_TABS, () => "layout");
   const { panel, bar, content } = useTabStart(tab);
   const [undo, setUndo] = useState<Design | null>(null);
   const { shown, layout, isUpToDate } = useSolvedDesign(design);
