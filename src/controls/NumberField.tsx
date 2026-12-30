@@ -34,6 +34,7 @@ export function NumberField({ label, value, wished, limit, onChange }: NumberFie
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const steps = event.shiftKey ? SHIFT_STEPS : 1;
     if (event.key === "ArrowUp") stepBy(steps);
     else if (event.key === "ArrowDown") stepBy(-steps);
