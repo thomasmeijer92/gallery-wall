@@ -20,6 +20,7 @@ Vite prints a local address. Open it in your browser.
 ## Checks
 
 - `npm run typecheck` checks the types.
+- `npm test` runs the unit tests.
 - `npm run build` checks that the site builds.
 
 ## Licence

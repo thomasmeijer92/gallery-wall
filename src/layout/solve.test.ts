@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_FORMATS, FORMATS } from "./formats";
+import { solveLayout, type Layout, type LayoutRequest, type Pin, type PlacedFrame } from "./solve";
+
+const wall: LayoutRequest = {
+  maxWidth: 280,
+  maxHeight: 110,
+  gap: 5,
+  rim: 3,
+  formats: DEFAULT_FORMATS,
+  owned: { format: "50x70", count: 2 },
+  pins: [],
+  seed: 1,
+};
+
+function solve(change: Partial<LayoutRequest> = {}): Layout {
+  const layout = solveLayout({ ...wall, ...change });
+  if (!layout) throw new Error("Expected a layout");
+  return layout;
+}
+
+const total = (count: number): Pin => ({ of: "total", count });
+
+describe("a straight, aligned block", () => {
+  for (const gap of [0, 2, 5, 9, 15]) {
+    it(`fills its rectangle without holes or overlaps for every number of frames at a gap of ${gap} cm`, () => {
+      const { min, max } = solve({ gap }).limits.total;
+      expect(max).toBeGreaterThan(min + 8);
+      for (let count = min; count <= max; count++) {
+        const layout = solve({ gap, pins: [total(count)] });
+        const play = Math.max(1, gap / 5) + 0.001;
+        expect(layout.width).toBeLessThanOrEqual(wall.maxWidth + 0.001);
+        expect(layout.height).toBeLessThanOrEqual(wall.maxHeight + 0.001);
+        expect(layout.gaps.min).toBeGreaterThanOrEqual(Math.max(0, gap - play));
+        expect(layout.gaps.max).toBeLessThanOrEqual(gap + play);
+        expect(closestPair(layout.frames)).toBeGreaterThanOrEqual(layout.gaps.min - 0.001);
+        expect(widestHole(layout)).toBeLessThanOrEqual(layout.gaps.max + 0.001);
+      }
+    });
+  }
+
+  it("keeps every frame at its outer size, upright or on its side", () => {
+    for (const frame of solve().frames) {
+      const { short, long } = FORMATS[frame.format];
+      const sides = [frame.width - wall.rim, frame.height - wall.rim].sort((a, b) => a - b);
+      expect(sides[0]).toBeCloseTo(short);
+      expect(sides[1]).toBeCloseTo(long);
+    }
+  });
+});
+
+describe("the frames the user already has", () => {
+  it("are in every layout, one on each half of the wall", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { frames, width } = solve({ seed });
+      const owned = frames.filter((frame) => frame.owned);
+      expect(owned.map((frame) => frame.format)).toEqual(["50x70", "50x70"]);
+      const centres = owned.map((frame) => frame.x + frame.width / 2);
+      expect(Math.min(...centres)).toBeLessThan(width / 2);
+      expect(Math.max(...centres)).toBeGreaterThan(width / 2);
+    }
+  });
+
+  it("stay in when their size is switched off for new frames", () => {
+    const formats = DEFAULT_FORMATS.filter((format) => format !== "50x70");
+    expect(solve({ formats }).frames.filter((frame) => frame.owned)).toHaveLength(2);
+  });
+
+  it("leave no layout when they do not fit on the wall", () => {
+    expect(solveLayout({ ...wall, maxHeight: 40 })).toBeNull();
+    expect(solveLayout({ ...wall, maxWidth: 90 })).toBeNull();
+  });
+});
+
+describe("the numbers the user sets", () => {
+  it("are met while the other sizes fill the wall", () => {
+    for (const pin of [{ of: "small", count: 3 }, { of: "large", count: 3 }, { of: "medium", count: 5 }] as const) {
+      const layout = solve({ pins: [pin] });
+      expect(layout.mix[pin.of]).toBe(pin.count);
+      expect(layout.pins).toEqual([pin]);
+    }
+  });
+
+  it("are met together when a mix exists", () => {
+    const pins: Pin[] = [total(14), { of: "large", count: 3 }];
+    const layout = solve({ pins });
+    expect(layout.frames).toHaveLength(14);
+    expect(layout.mix.large).toBe(3);
+    expect(layout.pins).toEqual(pins);
+  });
+
+  it("give way from old to new when they contradict each other", () => {
+    const layout = solve({ pins: [total(8), { of: "small", count: 12 }] });
+    expect(layout.mix.small).toBe(12);
+    expect(layout.pins).toEqual([{ of: "small", count: 12 }]);
+  });
+
+  it("move to the nearest number that fits", () => {
+    const { limits } = solve();
+    expect(solve({ pins: [total(99)] }).frames).toHaveLength(limits.total.max);
+    expect(solve({ pins: [{ of: "large", count: 0 }] }).mix.large).toBe(2);
+  });
+});
+
+describe("the seed", () => {
+  it("gives the same layout every time, so a shared link shows the same wall", () => {
+    expect(solve({ seed: 7 })).toEqual(solve({ seed: 7 }));
+  });
+
+  it("gives another layout when it changes", () => {
+    const layouts = Array.from({ length: 10 }, (_, seed) => JSON.stringify(solve({ seed }).frames));
+    expect(new Set(layouts).size).toBeGreaterThan(8);
+  });
+});
+
+function closestPair(frames: readonly PlacedFrame[]): number {
+  return Math.min(...frames.flatMap((a, i) => frames.slice(i + 1).map((b) => distance(a, b))));
+}
+
+/** Twice the distance from the emptiest point in the block to its nearest frame. */
+function widestHole({ frames, width, height }: Layout): number {
+  let widest = 0;
+  for (let x = 0; x <= width; x += 1) {
+    for (let y = 0; y <= height; y += 1) {
+      const point = { x, y, width: 0, height: 0 };
+      widest = Math.max(widest, 2 * Math.min(...frames.map((frame) => Math.max(0, distance(frame, point)))));
+    }
+  }
+  return widest;
+}
+
+function distance(a: Pick<PlacedFrame, "x" | "y" | "width" | "height">, b: typeof a): number {
+  return Math.max(a.x - b.x - b.width, b.x - a.x - a.width, a.y - b.y - b.height, b.y - a.y - a.height);
+}

@@ -1,0 +1,206 @@
+import { appeal, mixCost, tasteFrom, type Wall } from "./appeal";
+import { buildBlocks, countFrames, overlap, type Block, type Flex, type Mix, type Range } from "./blocks";
+import { optionsPerHeight, type HeightOption } from "./columns";
+import { FORMAT_IDS, type FormatId, type SizeClass } from "./formats";
+import { place, type Placement, type Rect } from "./place";
+import { seededRandom, type Random } from "./random";
+
+export type Counted = "total" | SizeClass;
+
+/** A number of frames that the user has set. */
+export interface Pin {
+  readonly of: Counted;
+  readonly count: number;
+}
+
+export interface LayoutRequest {
+  readonly maxWidth: number;
+  readonly maxHeight: number;
+  readonly gap: number;
+  /** How much wider and higher a frame is than the picture size it is sold by. */
+  readonly rim: number;
+  readonly formats: readonly FormatId[];
+  /** Frames that must be in every layout, because the user already has them. */
+  readonly owned: { readonly format: FormatId; readonly count: number };
+  /** Oldest first. When pins cannot all be met, the newest wins. */
+  readonly pins: readonly Pin[];
+  readonly seed: number;
+}
+
+/** Measured from the bottom left corner of the block. */
+export interface PlacedFrame extends Rect {
+  readonly id: string;
+  readonly format: FormatId;
+  readonly owned: boolean;
+}
+
+export interface Layout {
+  readonly width: number;
+  readonly height: number;
+  readonly frames: readonly PlacedFrame[];
+  readonly mix: Mix;
+  readonly gaps: Range;
+  /** The pins that this layout meets, each moved to the nearest count that fits. */
+  readonly pins: readonly Pin[];
+  readonly limits: Readonly<Record<Counted, Range>>;
+}
+
+interface Candidate {
+  readonly mix: Mix;
+  readonly option: HeightOption;
+}
+
+const TRIES = 260;
+const GOOD_MIXES = 24;
+const MIXES_PER_SEED = 5;
+const REMEMBERED_WALLS = 6;
+const SLIM_COLUMN = 40;
+const LEAST_PLAY = 1;
+const MOST_PLAY = 3;
+const HARD_TO_SEE_SHARE = 0.2;
+
+export function solveLayout(request: LayoutRequest): Layout | null {
+  const gap = flexGap(request.gap);
+  const candidates = candidatesFor(request, gap);
+  if (candidates.length === 0) return null;
+
+  const random = seededRandom(request.seed);
+  const taste = tasteFrom(random);
+  const { pins, matching } = honour(request.pins, candidates);
+  const totalIsFree = !pins.some((pin) => pin.of === "total");
+  const shortlist = random
+    .shuffle(rankMixes(matching, (mix) => mixCost(mix, request, taste, totalIsFree)).slice(0, GOOD_MIXES))
+    .slice(0, MIXES_PER_SEED);
+
+  let best: { placement: Placement; mix: Mix; score: number } | null = null;
+  for (let i = 0; i < TRIES; i++) {
+    const { mix, options, cost } = random.pick(shortlist);
+    const placement = arrange(random.pick(options).draw(mix, random), request, gap, random);
+    const score = appeal(placement, request, taste) - cost;
+    if (!best || score > best.score) best = { placement, mix, score };
+  }
+  if (!best) return null;
+
+  const { placement, mix } = best;
+  return {
+    width: placement.width,
+    height: placement.height,
+    frames: nameFrames(placement, request.owned),
+    mix,
+    gaps: spread(placement.gaps),
+    pins,
+    limits: limitsOf(candidates),
+  };
+}
+
+export function countOf(mix: Mix, counted: Counted): number {
+  return counted === "total" ? countFrames(mix) : mix[counted];
+}
+
+function flexGap(gap: number): Flex {
+  const play = Math.min(MOST_PLAY, Math.max(LEAST_PLAY, gap * HARD_TO_SEE_SHARE));
+  return { min: Math.max(0, gap - play), ideal: gap, max: gap + play };
+}
+
+const remembered = new Map<string, readonly Candidate[]>();
+
+function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] {
+  const { maxWidth, maxHeight, rim, owned } = request;
+  const formats = FORMAT_IDS.filter((id) => request.formats.includes(id) || (owned.count > 0 && id === owned.format));
+  const key = JSON.stringify([maxWidth, maxHeight, gap, rim, formats, owned.count > 0 && owned]);
+  const known = remembered.get(key);
+  if (known) return known;
+  const blocks = buildBlocks({ formats, rim, gap, maxHeight, owned: owned.count > 0 ? owned.format : null });
+  const candidates = optionsPerHeight(blocks, { maxWidth, gap, owned: owned.count }).flatMap((option) =>
+    option.mixes.map((mix) => ({ mix, option })),
+  );
+  remembered.set(key, candidates);
+  const [oldest] = remembered.keys();
+  if (remembered.size > REMEMBERED_WALLS && oldest !== undefined) remembered.delete(oldest);
+  return candidates;
+}
+
+interface RankedMix {
+  readonly mix: Mix;
+  readonly options: readonly HeightOption[];
+  readonly cost: number;
+}
+
+function rankMixes(candidates: readonly Candidate[], costOf: (mix: Mix) => number): RankedMix[] {
+  const byMix = Map.groupBy(candidates, ({ mix }) => `${mix.small},${mix.medium},${mix.large}`);
+  return [...byMix.values()]
+    .flatMap((same) => {
+      const [first] = same;
+      return first ? { mix: first.mix, options: same.map(({ option }) => option), cost: costOf(first.mix) } : [];
+    })
+    .sort((a, b) => a.cost - b.cost);
+}
+
+function honour(pins: readonly Pin[], candidates: readonly Candidate[]) {
+  let matching = candidates;
+  const met: Pin[] = [];
+  for (const pin of pins.toReversed()) {
+    const count = met.length === 0 ? nearest(candidates.map(({ mix }) => countOf(mix, pin.of)), pin.count) : pin.count;
+    const narrowed = matching.filter(({ mix }) => countOf(mix, pin.of) === count);
+    if (narrowed.length === 0) continue;
+    matching = narrowed;
+    met.unshift({ of: pin.of, count });
+  }
+  return { pins: met, matching };
+}
+
+function nearest(counts: readonly number[], wanted: number): number {
+  return counts.reduce((best, count) => (Math.abs(count - wanted) < Math.abs(best - wanted) ? count : best));
+}
+
+function arrange(columns: readonly Block[], wall: Wall, gap: Flex, random: Random): Placement {
+  const ordered = ownedToTheEnds(columns, random);
+  const height = overlap(...ordered.map((column) => column.height));
+  if (!height) throw new Error("Columns of one height option must share a height");
+  const gapCount = ordered.length - 1;
+  const width = ordered.reduce((sum, column) => sum + column.width.ideal, gap.ideal * gapCount);
+  const size = { width: Math.min(width, wall.maxWidth), height: Math.min(height.ideal, wall.maxHeight) };
+  return place(ordered, size, gap);
+}
+
+function ownedToTheEnds(columns: readonly Block[], random: Random): Block[] {
+  const mixed = random.shuffle(columns);
+  const others = mixed.filter((column) => column.owned === 0);
+  const [first, ...rest] = mixed.filter((column) => column.owned > 0);
+  if (!first) return others;
+  const slim = others.filter((column) => column.width.ideal < SLIM_COLUMN);
+  const flanked = slim.length >= 2 && random.next() < 0.35;
+  const [left, right] = flanked ? [slim.slice(0, 1), slim.slice(1, 2)] : [[], []];
+  for (const column of [...left, ...right]) others.splice(others.indexOf(column), 1);
+  const order = [...left, first];
+  for (const [i, column] of rest.entries()) {
+    order.push(...others.splice(0, Math.ceil(others.length / (rest.length - i))), column);
+  }
+  return [...order, ...others, ...right];
+}
+
+function nameFrames({ spots }: Placement, owned: LayoutRequest["owned"]): PlacedFrame[] {
+  const byPlace = [...spots].sort((a, b) => a.x - b.x || a.y - b.y);
+  const candidates = byPlace.filter((spot) => spot.format === owned.format);
+  const half = Math.ceil(owned.count / 2);
+  const mine = new Set([...candidates.slice(0, half), ...candidates.slice(candidates.length - (owned.count - half))]);
+  const seen = new Map<string, number>();
+  return byPlace.map((spot) => {
+    const kind = `${spot.format}-${spot.width > spot.height ? "wide" : "tall"}`;
+    const nth = (seen.get(kind) ?? 0) + 1;
+    seen.set(kind, nth);
+    return { ...spot, id: `${kind}-${nth}`, owned: mine.has(spot) };
+  });
+}
+
+function limitsOf(candidates: readonly Candidate[]): Layout["limits"] {
+  const limit = (counted: Counted) => spread(candidates.map(({ mix }) => countOf(mix, counted)));
+  return { total: limit("total"), small: limit("small"), medium: limit("medium"), large: limit("large") };
+}
+
+function spread(values: readonly number[]): Range {
+  return values.reduce<Range>(
+    (range, value) => ({ min: Math.min(range.min, value), max: Math.max(range.max, value) }),
+    { min: values[0] ?? 0, max: values[0] ?? 0 },
+  );
+}
