@@ -85,12 +85,14 @@
 .pill-rail {
   position: absolute;
   inset: 0 calc(var(--inset) + var(--grip-inset)) 0 calc(var(--inset) + var(--fill-least) - var(--grip-inset));
+  container-type: inline-size;
   pointer-events: none;
 }
 
 .pill-grip {
+  width: 0;
   height: 100%;
-  transform: translateX(calc(var(--share) * 100%));
+  transform: translateX(calc(var(--share) * 100cqw));
 }
 
 .pill-grip::before {
