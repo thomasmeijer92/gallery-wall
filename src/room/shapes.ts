@@ -10,6 +10,8 @@ interface Softness {
 }
 
 const HALFWAY_ROUND = 0.55;
+/** An edge that is rounded off by less than this is a pixel or two wide. One slanted strip is enough for it. */
+const SMALL = 1;
 
 /** A box with rounded edges. Its texture runs along the longest side and is measured in centimetres. */
 export function softBox({ min, max }: Solid, { radius = 0, step = 16 }: Softness = {}): BufferGeometry {
@@ -144,8 +146,10 @@ export function evenly(from: number, to: number, step: number): readonly number[
 function linesAcross(half: number, round: number, step: number): readonly number[] {
   if (round === 0) return evenly(-half, half, step);
   const flat = half - round;
+  const straight = evenly(-flat, flat, step);
+  if (round < SMALL) return [-half, ...straight, half];
   const bend = flat + round * HALFWAY_ROUND;
-  return [-half, -bend, ...evenly(-flat, flat, step), bend, half];
+  return [-half, -bend, ...straight, bend, half];
 }
 
 function next(axis: Axis): Axis {
