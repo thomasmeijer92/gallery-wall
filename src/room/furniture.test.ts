@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, type Room } from "../design/design";
-import { cabinetParts, cabinetPlaces, cotParts } from "./furniture";
+import { knobs } from "./decor";
+import { CABINET, cabinetParts, cabinetPlaces, cotParts, cotPlace } from "./furniture";
+import { sizeOf } from "./testGeometry";
 
 const { room } = EXAMPLE_DESIGN;
 
@@ -26,5 +28,16 @@ describe("cabinetPlaces", () => {
     const front = Math.max(...cotParts(corner).map(({ max }) => max[2]));
     const cabinets = cabinetPlaces(corner).flatMap((from) => cabinetParts(wallWidth, from));
     expect(Math.min(...cabinets.map(({ min }) => min[2]))).toBeGreaterThan(front);
+  });
+
+  it("keeps the knobs out of a deep cot that ends just in front of the cabinets", () => {
+    const right = room.wallWidth - CABINET.depth - 1;
+    const beside = { ...room, from: right - 70, to: right, cot: { ...room.cot, width: 70, depth: 140 } };
+    const { front } = cotPlace(beside);
+    const reached = cabinetPlaces(beside)
+      .flatMap((from) => knobs(room.wallWidth, from))
+      .map(({ geometry }) => sizeOf(geometry).min)
+      .filter(([x = 0, , z = 0]) => x < right && z < front);
+    expect(reached).toEqual([]);
   });
 });
