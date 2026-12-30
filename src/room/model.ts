@@ -40,7 +40,7 @@ export function modelRoom(room: Room): RoomModel {
     ...cabinets.flat(),
     ...books(room.wallWidth, places),
     ...windowParts(opening),
-    ...skirting(room),
+    ...skirting(room, opening),
     ...plates,
   ];
   const surfaces = [

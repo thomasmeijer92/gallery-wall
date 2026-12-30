@@ -53,7 +53,7 @@ export function windowParts(opening: WindowOpening): readonly Part[] {
     bar(glass.rail[0], glass.rail[1], glass.post[1], glass.far),
     {
       min: [-REVEAL, bottom - SILL.thick, near - SILL.wider],
-      max: [SILL.nose, bottom, far + SILL.wider],
+      max: [bottom > 0 ? SILL.nose : 0, bottom, far + SILL.wider],
       finish: "paint",
       radius: 0.5,
     },

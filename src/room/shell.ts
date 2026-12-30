@@ -56,12 +56,14 @@ function mirrored(places: readonly number[]): readonly number[] {
   return places.map((place) => -place).reverse();
 }
 
-export function skirting({ wallWidth, depth }: Room): readonly Part[] {
+/** The boards along the floor. A window that comes down to the floor leaves a gap between them. */
+export function skirting({ wallWidth, depth }: Room, { near, far, bottom }: WindowOpening): readonly Part[] {
   const { height, depth: thick } = SKIRTING;
   const board = (min: Part["min"], max: Part["max"]): Part => ({ min, max, finish: "paint", radius: 0.3 });
+  const besideWindow = bottom < height ? ([[0, near], [far, depth]] as const) : ([[0, depth]] as const);
   return [
     board([0, 0, 0], [wallWidth, height, thick]),
-    board([0, 0, 0], [thick, height, depth]),
+    ...besideWindow.filter(([from, to]) => to > from).map(([from, to]) => board([0, 0, from], [thick, height, to])),
     board([wallWidth - thick, 0, 0], [wallWidth, height, depth]),
   ];
 }
