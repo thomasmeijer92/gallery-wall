@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { RollingNumber } from "./RollingNumber";
 import { stepTo, type Scale } from "./scale";
 import { unitFor, withUnit, type Unit } from "./unit";
@@ -18,6 +18,8 @@ interface PillSliderProps {
 export function PillSlider({ label, value, scale, unit, onChange, children }: PillSliderProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  /** A slider that switches off while it has the focus takes the keyboard off the page. */
+  const [hasFocus, setHasFocus] = useState(false);
   const { min, max, step } = scale;
   const { pill, rail, mostLabel, pillProps, onKeyDown, onBlur } = usePillDrag({
     value,
@@ -54,10 +56,14 @@ export function PillSlider({ label, value, scale, unit, onChange, children }: Pi
           max={max}
           step={step}
           value={value}
-          disabled={min === max}
+          disabled={min === max && !hasFocus}
           aria-valuetext={withUnit(value, unit)}
           onKeyDown={onKeyDown}
-          onBlur={onBlur}
+          onFocus={() => setHasFocus(true)}
+          onBlur={() => {
+            setHasFocus(false);
+            onBlur();
+          }}
           onChange={(event) => onChange(stepTo(event.target.valueAsNumber, value, scale))}
         />
       </div>
