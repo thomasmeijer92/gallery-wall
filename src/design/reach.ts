@@ -12,7 +12,7 @@ export function reachNote(underside: number, mattress: number): string {
   const three = mattress + GRIP_REACH.three;
   const height = `De onderkant hangt op ${withUnit(underside)}.`;
   if (underside > three) {
-    return `${height} Een kind van 3 reikt vanaf de matras gemiddeld tot ${withUnit(three)}. Sommige kinderen reiken hoger.`;
+    return `${height} Een kind van 3 reikt vanaf de matras gemiddeld tot ${withUnit(three)}. Ongeveer de helft reikt hoger.`;
   }
   const [alsoTwo, alsoThree] = underside > two ? ["", "al "] : ["al ", ""];
   return `${height} Een kind van 2 reikt vanaf de matras gemiddeld ${alsoTwo}tot ${withUnit(two)}, een kind van 3 ${alsoThree}tot ${withUnit(three)}.`;

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { solveLayout, type Layout, type LayoutRequest } from "../layout/solve";
 import { EXAMPLE_DESIGN, layoutRequestFor, type Hanging } from "./design";
-import { startSolver } from "./useSolvedDesign";
+import { shownFor, startSolver } from "./useSolvedDesign";
 
 const { room, hanging } = EXAMPLE_DESIGN;
 
@@ -23,6 +23,28 @@ class FakeWorker {
 
 const withGap = (gap: number): Hanging => ({ ...hanging, gap });
 const layoutWithGap = (gap: number) => solveLayout(layoutRequestFor(room, withGap(gap)));
+
+describe("shownFor", () => {
+  const other: Hanging = {
+    clearance: 60,
+    headroom: { cm: 40, seed: 2 },
+    gap: 9,
+    rim: 5,
+    hook: 12,
+    formats: ["30x40", "50x70"],
+    owned: { format: "30x40", count: 1 },
+    pins: [{ of: "large", count: 3, seed: 2 }],
+    seed: 7,
+  };
+  const keys = Object.keys(other) as (keyof Hanging)[];
+
+  it.each(keys)("holds %s back until the layout for it is there, or shows it at once when no layout depends on it", (key) => {
+    const next: Hanging = { ...hanging, [key]: other[key] };
+    const waits = JSON.stringify(layoutRequestFor(room, next)) !== JSON.stringify(layoutRequestFor(room, hanging));
+    const shown = shownFor({ room, hanging }, { ...EXAMPLE_DESIGN, hanging: next });
+    expect(shown.hanging[key]).toEqual((waits ? hanging : next)[key]);
+  });
+});
 
 describe("startSolver", () => {
   beforeEach(() => {

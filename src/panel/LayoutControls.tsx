@@ -68,7 +68,7 @@ export function LayoutControls({ design, shown, layout, onChange }: LayoutContro
           unit="cm"
           onChange={(value) => onChange({ clearance: value })}
         />
-        <p className="note">{reachNote(undersideOf(room, hanging), room.cot.mattress)}</p>
+        <p className="note note-reach">{reachNote(undersideOf(room, hanging), room.cot.mattress)}</p>
         {layout && (
           <>
             <HeadroomSlider

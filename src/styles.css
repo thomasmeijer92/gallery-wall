@@ -263,6 +263,19 @@ button {
   text-wrap: pretty;
 }
 
+/* Holds the lines that its longest text needs, so the slider under it stays in place while the numbers change. */
+@media (max-width: 50rem) {
+  .note-reach {
+    min-height: 3em;
+  }
+}
+
+@media (max-width: 26.25rem) {
+  .note-reach {
+    min-height: 4.5em;
+  }
+}
+
 .choices {
   min-width: 0;
   margin: 0;

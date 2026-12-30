@@ -94,12 +94,7 @@ export function App() {
         </div>
         <div ref={content} className="settings" id="settings" role="tabpanel" aria-label={labelOf(PANEL_TABS, tab)}>
           {tab === "layout" && (
-            <LayoutControls
-              design={design}
-              shown={shown}
-              layout={layout}
-              onChange={changeHanging}
-            />
+            <LayoutControls design={design} shown={shown} layout={layout} onChange={changeHanging} />
           )}
           {tab === "style" && (
             <>
@@ -130,7 +125,6 @@ export function App() {
           design={shown}
           layout={layout}
           outfits={outfits}
-          hook={design.hanging.hook}
           wishedHook={wished.hanging.hook}
           onHook={(hook) => setDesign((old) => setMeasurement(old, "hook", hook))}
         />
