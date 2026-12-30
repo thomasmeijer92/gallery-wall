@@ -26,6 +26,7 @@ const CLEARANCE_STEP = 5;
 
 export function LayoutControls({ room, hanging, layout, isUpToDate, onChange }: LayoutControlsProps) {
   const highest = Math.floor(mostClearance(room, hanging) / CLEARANCE_STEP) * CLEARANCE_STEP;
+  const pins = layout && isUpToDate ? layout.pins : hanging.pins;
   return (
     <>
       {layout && (
@@ -37,8 +38,8 @@ export function LayoutControls({ room, hanging, layout, isUpToDate, onChange }: 
               label={label}
               unit={unit}
               layout={layout}
-              wish={isUpToDate ? undefined : hanging.pins.find((pin) => pin.of === of)}
-              onPin={(pins) => onChange({ pins })}
+              pins={pins}
+              onPin={(changed) => onChange({ pins: changed })}
             />
           ))}
         </div>
@@ -72,15 +73,16 @@ interface CountSliderProps {
   readonly label: string;
   readonly unit: string;
   readonly layout: Layout;
-  readonly wish: Pin | undefined;
+  readonly pins: readonly Pin[];
   readonly onPin: (pins: readonly Pin[]) => void;
 }
 
-function CountSlider({ of, label, unit, layout, wish, onPin }: CountSliderProps) {
+function CountSlider({ of, label, unit, layout, pins, onPin }: CountSliderProps) {
   const { min, max } = layout.limits[of];
-  const value = wish?.count ?? countOf(layout.mix, of);
-  const others = layout.pins.filter((pin) => pin.of !== of);
-  const isLocked = wish !== undefined || others.length < layout.pins.length;
+  const own = pins.find((pin) => pin.of === of);
+  const others = pins.filter((pin) => pin !== own);
+  const value = own?.count ?? countOf(layout.mix, of);
+  const isLocked = own !== undefined;
   const pin = (count: number) => onPin([...others, { of, count }]);
   return (
     <PillSlider label={label} value={value} min={min} max={max} unit={unit} onChange={pin}>

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout, PlacedFrame } from "../layout/solve";
 import { CotFront } from "./CotFront";
@@ -18,7 +18,7 @@ const SOCKET = { size: 8, height: 30 };
 const SIZE_LABEL_WIDTH_PX = 32;
 
 /** The wall seen straight from the front, to scale. One unit in the drawing is one centimetre. */
-export function FrontView({ design, layout }: FrontViewProps) {
+export const FrontView = memo(function FrontView({ design, layout }: FrontViewProps) {
   const { room, hanging, look } = design;
   const width = room.wallWidth + 2 * MARGIN.side;
   const height = room.ceiling + MARGIN.top + MARGIN.floor;
@@ -70,7 +70,7 @@ export function FrontView({ design, layout }: FrontViewProps) {
       )}
     </svg>
   );
-}
+});
 
 interface FrameFrontProps {
   readonly frame: PlacedFrame;
