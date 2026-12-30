@@ -1,0 +1,104 @@
+:root {
+  --ink: #262626;
+  --ink-soft: #666666;
+  --paper: #ffffff;
+  --track: #f1f1f1;
+  --line: #e4e4e4;
+  --radius-stage: 28px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter Variable", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24.5rem;
+  height: 100dvh;
+}
+
+.stage {
+  position: relative;
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-stage);
+  background: #e6dccb;
+}
+
+.panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem;
+}
+
+.panel-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+@media (max-width: 56rem) {
+  .app {
+    display: block;
+    height: auto;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 46svh;
+    margin: 0;
+    border-radius: 0 0 var(--radius-stage) var(--radius-stage);
+  }
+
+  .panel {
+    padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom, 0px));
+    overflow: visible;
+  }
+}
