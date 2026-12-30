@@ -13,6 +13,16 @@
   outline-color: var(--ink);
 }
 
+.pictures-drag {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pictures-drag {
+    display: inline;
+  }
+}
+
 .pictures-add {
   justify-content: center;
   position: relative;

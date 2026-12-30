@@ -66,6 +66,9 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
       </div>
       <p className="note" role="status">
         {isReading ? "Bezig met inlezen." : countNote(pictures.pictures.length, hanging)}
+        {!isReading && pictures.pictures.length === 0 && (
+          <span className="pictures-drag"> Je kunt ze ook hierheen slepen.</span>
+        )}
       </p>
       {unreadable.length > 0 && (
         <div className="pictures-message" role="alert">
@@ -174,7 +177,7 @@ function AddPictures({ onAdd, control }: AddPicturesProps) {
 }
 
 function countNote(total: number, hanging: number): string {
-  if (total === 0) return "Voeg je eigen foto's toe en de muur vult zich ermee. Je kunt ze ook hierheen slepen.";
+  if (total === 0) return "Voeg je eigen foto's toe en de muur vult zich ermee.";
   const waiting = total - hanging;
   const hangs = hanging === 1 ? "1 foto hangt" : `${hanging} foto's hangen`;
   if (waiting === 0) return `${hangs} aan de muur.`;
