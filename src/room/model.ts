@@ -5,6 +5,9 @@ import type { Solid } from "../light/solids";
 import { mapTriple, plus } from "../light/triple";
 import type { WindowOpening } from "../light/windowOpening";
 import { curtainSurface } from "./curtain";
+import { books, knobs, ornaments, rug, sockets } from "./decor";
+import { footprintsIn, type Footprint } from "./footprints";
+import { cabinetParts, cabinetPlaces, cotParts } from "./furniture";
 import { softBox } from "./shapes";
 import { shellSurfaces, skirting } from "./shell";
 import type { Part, Surface } from "./surface";
@@ -18,22 +21,40 @@ export interface RoomModel {
   readonly sheets: readonly Sheet[];
   /** Things that keep light from what is behind them. Each group is one piece. */
   readonly furniture: readonly (readonly Solid[])[];
+  readonly footprints: readonly Footprint[];
 }
 
 const THIN = 0.3;
 
 export function modelRoom(room: Room): RoomModel {
   const opening = openingOf(room.window);
+  const cot = cotParts(room);
+  const places = cabinetPlaces(room);
+  const cabinets = places.map((from) => cabinetParts(room.wallWidth, from));
   const curtain = curtainSurface(room, opening.near);
+  const { plates, holes } = sockets(room);
+  const parts = [
+    ...cot,
+    ...cabinets.flat(),
+    ...books(room.wallWidth, places),
+    ...windowParts(opening),
+    ...skirting(room),
+    ...plates,
+  ];
   const surfaces = [
     ...shellSurfaces(room, opening),
     ...(curtain ? [curtain.surface] : []),
-    ...[...windowParts(opening), ...skirting(room)].map(asSurface),
+    ...parts.map(asSurface),
+    ...holes,
+    ...places.flatMap((from) => knobs(room.wallWidth, from)),
+    ...ornaments(room.wallWidth, places),
+    rug(room),
   ];
   return {
     opening,
     ...joinByFinish(surfaces),
-    furniture: curtain ? [[coreOf(curtain.solid)]] : [],
+    footprints: footprintsIn(room, places),
+    furniture: [cot, ...cabinets, ...(curtain ? [[curtain.solid]] : [])].map((piece) => piece.map(coreOf)),
   };
 }
 
