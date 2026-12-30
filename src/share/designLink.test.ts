@@ -57,6 +57,13 @@ describe("a link with a design in it", () => {
     expect(decodeDesign(encodeDesign(own))).toEqual(own);
   });
 
+  it("still works after the button for another layout has counted past the largest measurement", () => {
+    const seed = 100001;
+    const { hanging, look } = EXAMPLE_DESIGN;
+    const far = { ...EXAMPLE_DESIGN, hanging: { ...hanging, seed }, look: { ...look, frames: { ...look.frames, seed } } };
+    expect(decodeDesign(encodeDesign(far))).toEqual(far);
+  });
+
   it("stays short enough for an address", () => {
     expect(encodeDesign(EXAMPLE_DESIGN).length).toBeLessThan(1000);
   });

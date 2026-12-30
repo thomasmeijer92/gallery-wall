@@ -172,9 +172,10 @@ function numberFrom(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= MOST ? value : null;
 }
 
+/** Any whole number is a seed. The buttons count on from it, so it may be higher than a measurement. */
 function seedFrom(value: unknown): number | null {
-  const seed = numberFrom(value);
-  return seed === null ? null : Math.abs(Math.round(seed)) % MOST_SEED;
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  return Math.abs(Math.round(value)) % MOST_SEED;
 }
 
 function isCounted(value: unknown): value is Counted {
