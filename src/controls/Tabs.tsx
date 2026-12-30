@@ -15,6 +15,10 @@ interface TabsProps<Id extends string> {
   readonly controls: string;
 }
 
+export function labelOf<Id extends string>(tabs: readonly Tab<Id>[], id: Id): string {
+  return tabs.find((tab) => tab.id === id)?.label ?? "";
+}
+
 export function Tabs<Id extends string>({ label, tabs, selected, onSelect, controls }: TabsProps<Id>) {
   const list = useRef<HTMLDivElement>(null);
   const at = tabs.findIndex((tab) => tab.id === selected);

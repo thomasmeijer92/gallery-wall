@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { Boundary } from "./Boundary";
-import { Tabs } from "./controls/Tabs";
+import { labelOf, Tabs } from "./controls/Tabs";
 import type { Design } from "./design/design";
 import { FrontView } from "./front/FrontView";
 import type { Layout } from "./layout/solve";
@@ -41,7 +41,7 @@ export function Stage({ design, layout, outfits, pictures, onShuffle }: StagePro
   return (
     <main className="stage">
       <div className="stage-view" data-view={view}>
-        <div id="view">
+        <div id="view" role={hasRoom ? "tabpanel" : undefined} aria-label={hasRoom ? labelOf(VIEWS, view) : undefined}>
           {hasRoom && hasSeenRoom && (
             <div className="stage-picture" hidden={view !== "room"}>
               <Boundary onFail={() => setHasRoom(false)}>

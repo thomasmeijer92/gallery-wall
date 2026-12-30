@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Tabs } from "./controls/Tabs";
+import { labelOf, Tabs } from "./controls/Tabs";
 import type { Hanging, Look } from "./design/design";
 import { setMeasurement } from "./design/limits";
 import { useSolvedDesign } from "./design/useSolvedDesign";
@@ -75,7 +75,7 @@ export function App() {
         <div className="panel-tabs">
           <Tabs label="Instellingen" tabs={PANEL_TABS} selected={tab} onSelect={setTab} controls="settings" />
         </div>
-        <div className="settings" id="settings" role="tabpanel" aria-label={labelOf(tab)}>
+        <div className="settings" id="settings" role="tabpanel" aria-label={labelOf(PANEL_TABS, tab)}>
           {tab === "layout" && (
             <LayoutControls
               design={design}
@@ -108,8 +108,4 @@ export function App() {
       </aside>
     </div>
   );
-}
-
-function labelOf(tab: PanelTab): string {
-  return PANEL_TABS.find(({ id }) => id === tab)?.label ?? "";
 }
