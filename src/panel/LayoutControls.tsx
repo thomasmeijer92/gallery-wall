@@ -6,6 +6,7 @@ import { undersideOf, type Design, type Hanging } from "../design/design";
 import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
+import { pinsInForce } from "../layout/pins";
 import { countOf, type Counted, type Layout, type Pin } from "../layout/solve";
 import { nearest } from "../nearest";
 
@@ -26,7 +27,6 @@ const COUNTS = [
 
 export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutControlsProps) {
   const { room, hanging } = design;
-  const pins = layout && isUpToDate ? layout.pins : hanging.pins;
   const underside = undersideOf(room, hanging);
   return (
     <>
@@ -39,8 +39,9 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
               label={label}
               unit={unit}
               layout={layout}
-              pins={pins}
-              onPin={(changed) => onChange({ pins: changed })}
+              pins={hanging.pins}
+              isUpToDate={isUpToDate}
+              onPin={(pins) => onChange({ pins })}
             />
           ))}
         </div>
@@ -83,13 +84,15 @@ interface CountSliderProps {
   readonly label: string;
   readonly unit: Unit;
   readonly layout: Layout;
+  /** Everything that the user has set, also what had to give way to a newer choice. */
   readonly pins: readonly Pin[];
+  readonly isUpToDate: boolean;
   readonly onPin: (pins: readonly Pin[]) => void;
 }
 
-function CountSlider({ of, label, unit, layout, pins, onPin }: CountSliderProps) {
-  const own = pins.find((pin) => pin.of === of);
-  const others = pins.filter((pin) => pin !== own);
+function CountSlider({ of, label, unit, layout, pins, isUpToDate, onPin }: CountSliderProps) {
+  const own = (isUpToDate ? layout.pins : pinsInForce(pins, layout.pins)).find((pin) => pin.of === of);
+  const others = pins.filter((pin) => pin.of !== of);
   const value = own?.count ?? countOf(layout.mix, of);
   const isLocked = own !== undefined;
   const pin = (count: number) => onPin([...others, { of, count }]);
