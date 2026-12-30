@@ -15,7 +15,7 @@
   width: min(56rem, 100vw);
   max-width: none;
   max-height: min(90dvh, 56rem);
-  padding: 0;
+  padding: 0 var(--notch-right) 0 var(--notch-left);
   border: 0;
   border-radius: 1.5rem;
   background: var(--paper);
@@ -273,7 +273,7 @@
   }
 
   .plan-body {
-    padding: 1.25rem;
+    padding: 1.25rem 1.25rem calc(1.25rem + var(--home-bar));
   }
 
   .plan-drawing {
