@@ -35,6 +35,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
           <RoomNumber design={design} of="wallWidth" label="Breedte" onChange={onChange} />
           <RoomNumber design={design} of="depth" label="Diepte" onChange={onChange} />
           <RoomNumber design={design} of="ceiling" label="Plafond" onChange={onChange} />
+          <p className="note room-wide">Meet de breedte langs de muur waar de lijsten komen.</p>
         </div>
       </Group>
       <Group legend="Plek voor de lijsten">
