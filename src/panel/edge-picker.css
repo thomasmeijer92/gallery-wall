@@ -70,6 +70,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .edge {
+    transition: none;
+  }
+}
+
 @media (forced-colors: active) {
   .edge {
     border: 2px solid Canvas;
