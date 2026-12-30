@@ -32,6 +32,8 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
   const heightLabel = block.left - 6 * scale;
   const [width, height] = [block.right - block.left, block.top - block.bottom];
   const bed = placeInCot(room.cot, LINE * scale);
+  /** Close above the cot the words for the level line go to the side where the wall has the most room beside it. */
+  const isLevelRight = levelLine - room.cot.height < LINE * scale && centreOf(room) < room.wallWidth / 2;
 
   return (
     <svg
@@ -60,7 +62,11 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
       </g>
       <g className="plan-level" aria-hidden="true">
         <line x1={0} y1={up(levelLine)} x2={room.wallWidth} y2={up(levelLine)} />
-        <text x={2 * scale} y={up(levelLine) + 3 * scale}>
+        <text
+          x={isLevelRight ? room.wallWidth - 2 * scale : 2 * scale}
+          y={up(levelLine) + 3 * scale}
+          style={{ textAnchor: isLevelRight ? "end" : "start" }}
+        >
           {`streep op ${withUnit(levelLine)}`}
         </text>
       </g>

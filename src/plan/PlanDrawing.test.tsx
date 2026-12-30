@@ -38,3 +38,9 @@ it("names the cot under a mattress that lies too close to the rail for the word"
   const { markup } = drawn({ cot: { ...room.cot, mattress: 70 } });
   expect(numberAt(markup, /bedje/, " y")).toBeGreaterThan(room.ceiling - 70);
 });
+
+it("keeps the words for the level line clear of a cot right under it", () => {
+  const wallWidth = 1000;
+  const { markup } = drawn({ wallWidth, from: 0, to: 320 }, 20);
+  expect(numberAt(markup, /^streep/, " x")).toBeGreaterThan(wallWidth / 2);
+});
