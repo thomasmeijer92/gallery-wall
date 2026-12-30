@@ -84,7 +84,7 @@ export function solveLayout(request: LayoutRequest): Layout | null {
 
   const heights = heightsOf(everything);
   const height = request.height === null ? null : nearest(heights, request.height);
-  const candidates = height === null ? everything : everything.filter(({ option }) => isSameHeight(option.height, height));
+  const candidates = height === null ? everything : everything.filter(({ option }) => option.height === height);
   const wall: Wall = { ...request, idealHeight: height ?? request.idealHeight };
   const { pins, matching } = honour(request.pins, candidates);
   const totalIsFree = !pins.some((pin) => pin.of === "total");
@@ -183,7 +183,8 @@ function arrange(columns: readonly Block[], request: LayoutRequest, gap: Flex, r
   if (!height) throw new Error("Columns of one height option must share a height");
   const gapCount = ordered.length - 1;
   const width = ordered.reduce((sum, column) => sum + column.width.ideal, gap.ideal * gapCount);
-  const size = { width: Math.min(width, request.maxWidth), height: Math.min(height.ideal, request.maxHeight) };
+  const wished = Math.min(Math.max(request.height ?? height.ideal, height.min), height.max);
+  const size = { width: Math.min(width, request.maxWidth), height: Math.min(wished, request.maxHeight) };
   return place(ordered, size, gap);
 }
 
@@ -217,18 +218,21 @@ function nameFrames({ spots }: Placement, owned: LayoutRequest["owned"]): Placed
   });
 }
 
-/** Heights that look the same count as one, so every step to the next height is worth taking. */
+/** Of heights that look the same only the one with the most mixes counts, so every step to the next is worth taking. */
 function heightsOf(candidates: readonly Candidate[]): readonly number[] {
-  const heights: number[] = [];
-  for (const height of candidates.map(({ option }) => option.height).sort((a, b) => a - b)) {
-    const step = heights.at(-1);
-    if (step === undefined || !isSameHeight(height, step)) heights.push(height);
+  const options = [...new Set(candidates.map(({ option }) => option))].sort((a, b) => a.height - b.height);
+  const steps: HeightOption[] = [];
+  let lowest = -Infinity;
+  for (const option of options) {
+    const step = steps.at(-1);
+    if (!step || option.height >= lowest + SAME_HEIGHT) {
+      steps.push(option);
+      lowest = option.height;
+    } else if (option.mixes.length > step.mixes.length) {
+      steps[steps.length - 1] = option;
+    }
   }
-  return heights;
-}
-
-function isSameHeight(height: number, step: number): boolean {
-  return height >= step && height < step + SAME_HEIGHT;
+  return steps.map(({ height }) => height);
 }
 
 function countsOf(candidates: readonly Candidate[]): Layout["counts"] {

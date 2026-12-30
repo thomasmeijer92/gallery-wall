@@ -92,6 +92,7 @@ export function App() {
           {tab === "layout" && (
             <LayoutControls
               design={design}
+              shown={shown}
               layout={layout}
               isUpToDate={isUpToDate}
               onChange={changeHanging}

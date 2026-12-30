@@ -12,6 +12,8 @@ import { nearest } from "../nearest";
 
 interface LayoutControlsProps {
   readonly design: Design;
+  /** The design that the layout belongs to. It stays behind while the next layout is on its way. */
+  readonly shown: Design;
   readonly layout: Layout | null;
   /** False while the layout still belongs to earlier choices. */
   readonly isUpToDate: boolean;
@@ -25,9 +27,9 @@ const COUNTS = [
   { of: "large", label: "Grote lijsten", unit: "groot" },
 ] as const satisfies readonly { of: Counted; label: string; unit: Unit }[];
 
-export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutControlsProps) {
+export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: LayoutControlsProps) {
   const { room, hanging } = design;
-  const underside = undersideOf(room, hanging);
+  const hangsFrom = undersideOf(shown.room, shown.hanging);
   return (
     <>
       {layout && (
@@ -62,17 +64,17 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
           unit="cm"
           onChange={(value) => onChange({ clearance: value })}
         />
-        <p className="note">{reachNote(underside, room.cot.mattress)}</p>
+        <p className="note">{reachNote(undersideOf(room, hanging), room.cot.mattress)}</p>
         {layout && (
           <>
             <HeadroomSlider
               layout={layout}
-              spaceAbove={room.ceiling - underside}
+              spaceAbove={shown.room.ceiling - hangsFrom}
               headroom={hanging.headroom}
-              isUpToDate={isUpToDate}
+              hungFor={shown.hanging.headroom}
               onChange={(headroom) => onChange({ headroom })}
             />
-            <p className="note">{middleNote(underside + layout.height / 2, room.ceiling)}</p>
+            <p className="note">{middleNote(hangsFrom + layout.height / 2, shown.room.ceiling)}</p>
           </>
         )}
       </div>
@@ -108,16 +110,20 @@ interface HeadroomSliderProps {
   readonly layout: Layout;
   /** From the underside of the gallery wall to the ceiling. */
   readonly spaceAbove: number;
+  /** The space that the user has set, and the one that was set when this layout was made. */
   readonly headroom: number | null;
-  readonly isUpToDate: boolean;
+  readonly hungFor: number | null;
   readonly onChange: (headroom: number | null) => void;
 }
 
-/** Stops only at the heights that a block of these frames can have, so the number always matches the wall. */
-function HeadroomSlider({ layout, spaceAbove, headroom, isUpToDate, onChange }: HeadroomSliderProps) {
+/**
+ * Shows the space on the wall, and stops at the heights that a block of these frames can have. The number can lie
+ * between two stops, because the gaps in a block give a little.
+ */
+function HeadroomSlider({ layout, spaceAbove, headroom, hungFor, onChange }: HeadroomSliderProps) {
   const spaces = layout.heights.map((height) => Math.round(spaceAbove - height)).reverse();
-  const wanted = headroom === null || isUpToDate ? spaceAbove - layout.height : headroom;
-  const space = nearest(spaces, wanted);
+  const isOnTheWall = headroom === null || headroom === hungFor;
+  const space = isOnTheWall ? Math.round(spaceAbove - layout.height) : nearest(spaces, headroom);
   const isLocked = headroom !== null;
   return (
     <PillSlider label="Ruimte tot het plafond" value={space} scale={scaleOf(spaces)} unit="cm" onChange={onChange}>
