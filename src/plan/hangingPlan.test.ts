@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { centreOf, undersideOf } from "../design/design";
 import { hangingPlan, type PlannedFrame } from "./hangingPlan";
 import { wallOf } from "./wall.fixture";
 
@@ -66,6 +67,26 @@ describe("the hanging plan", () => {
       if (!plan) throw new Error(`Frame ${frame.id} is missing from the plan`);
       expect(Math.abs(plan.right - plan.left - frame.width)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(plan.top - plan.bottom - frame.height)).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it("gives a sheet of paper the size of its frame, also when a side ends a hair under a quarter", () => {
+    const { design, layout } = wallOf({ count: 5 });
+    const blockLeft = centreOf(design.room) - layout.width / 2;
+    const [frame] = layout.frames;
+    if (!frame) throw new Error("The wall must have a frame");
+    for (let place = 60; place < 130; place++) {
+      const x = place + 0.25 - blockLeft - 32 * Number.EPSILON;
+      const { frames } = hangingPlan(design, { ...layout, frames: [{ ...frame, x, width: 74 }] });
+      expect(frames.map(({ left, right }) => right - left)).toEqual([74]);
+    }
+  });
+
+  it("gives the same height for the middle as the panel and the front view", () => {
+    const { design, layout } = wallOf({ count: 5 });
+    const underside = undersideOf(design.room, design.hanging);
+    for (const height of [96.4, 96.8, 97, 97.2]) {
+      expect(hangingPlan(design, { ...layout, height }).middle).toBe(Math.round(underside + height / 2));
     }
   });
 

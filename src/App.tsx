@@ -131,6 +131,7 @@ export function App() {
           design={shown}
           layout={layout}
           outfits={outfits}
+          hook={design.hanging.hook}
           wishedHook={wished.hanging.hook}
           onHook={(hook) => setDesign((old) => setMeasurement(old, "hook", hook))}
         />

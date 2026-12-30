@@ -18,7 +18,7 @@ export function middleNote(middle: number, ceiling: number): string {
   if (middle < eyeLevel - HARD_TO_SEE) return `${height}. Dat is onder ooghoogte, die ligt rond ${withUnit(eyeLevel)}.`;
   if (middle <= eyeLevel + HARD_TO_SEE) return `${height}, op ooghoogte.`;
   if (middle <= RATHER_NOT_ABOVE) {
-    return `${height}. Dat is iets boven ooghoogte, omdat de ruimte boven het bedje voorgaat.`;
+    return `${height}. Dat is iets boven ooghoogte. De ruimte boven het bedje gaat voor.`;
   }
   return `${height}. Ooghoogte ligt rond ${withUnit(eyeLevel)}. Hang het midden liever niet boven ${withUnit(RATHER_NOT_ABOVE)}.`;
 }

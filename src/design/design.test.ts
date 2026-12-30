@@ -36,9 +36,15 @@ describe("the sockets", () => {
 });
 
 describe("the note about reach", () => {
-  it("names the age up to which the underside stays out of reach", () => {
-    expect(reachNote(128, 30)).toContain("2 reikt vanaf de matras gemiddeld al tot 129\u00a0cm");
-    expect(reachNote(130, 30)).toContain("buiten bereik tot ongeveer 2\u00a0jaar");
-    expect(reachNote(140, 30)).toContain("ook dan buiten bereik");
+  it("names the ages that reach the underside", () => {
+    for (const underside of [120, 129]) expect(reachNote(underside, 30)).toContain("van 2 reikt vanaf de matras gemiddeld al");
+    for (const underside of [130, 140]) expect(reachNote(underside, 30)).toContain("van 3 al tot 140\u00a0cm");
+    expect(reachNote(141, 30)).toContain("Sommige kinderen reiken hoger");
+  });
+
+  it("never promises that the frames stay out of reach", () => {
+    for (let underside = 60; underside <= 220; underside++) {
+      expect(reachNote(underside, 30)).not.toMatch(/buiten bereik|veilig/);
+    }
   });
 });
