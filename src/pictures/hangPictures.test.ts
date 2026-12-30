@@ -90,15 +90,18 @@ describe("hangPictures", () => {
     }
   });
 
-  it("changes something on every press, for any number of pictures", () => {
+  it("changes something on every press, for any number of pictures and frames but one of each", () => {
     const many = Array.from({ length: 9 }, (_, i) => picture(`p${i}`, i % 2 ? 1200 : 1600, 1500));
-    for (let count = 1; count <= many.length; count++) {
-      const some = many.slice(0, count);
-      let division = FIRST_DIVISION;
-      for (let press = 0; press < 20; press++) {
-        const next = nextDivision(ROW, some, division);
-        expect(hangPictures(ROW, some, next)).not.toEqual(hangPictures(ROW, some, division));
-        division = next;
+    for (let size = 1; size <= ROW.length; size++) {
+      const frames = ROW.slice(0, size);
+      for (let count = size === 1 ? 2 : 1; count <= many.length; count++) {
+        const some = many.slice(0, count);
+        let division = FIRST_DIVISION;
+        for (let press = 0; press < 20; press++) {
+          const next = nextDivision(frames, some, division);
+          expect(hangPictures(frames, some, next)).not.toEqual(hangPictures(frames, some, division));
+          division = next;
+        }
       }
     }
   });
