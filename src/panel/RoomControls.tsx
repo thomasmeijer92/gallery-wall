@@ -3,7 +3,7 @@ import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
-import { FORMATS, FORMAT_IDS, type FormatId } from "../layout/formats";
+import { FORMATS, FORMAT_IDS, nameOf, type FormatId } from "../layout/formats";
 import "./room-controls.css";
 
 interface RoomControlsProps {
@@ -87,7 +87,7 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
                   checked={format === hanging.owned.format}
                   onChange={() => changeHanging({ owned: { ...hanging.owned, format } })}
                 />
-                {format}
+                {nameOf(format)}
               </label>
             ))}
           </div>
@@ -98,7 +98,7 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
           {FORMAT_IDS.map((format) => (
             <label key={format} className="format">
               <input type="checkbox" checked={hanging.formats.includes(format)} onChange={() => toggleFormat(format)} />
-              {format}
+              {nameOf(format)}
             </label>
           ))}
         </div>
@@ -142,7 +142,7 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
 
 function outsideNote({ owned: { format }, rim }: Hanging): string {
   const { short, long } = FORMATS[format];
-  return `Een lijst van ${format.replace("x", "×")} is aan de buitenkant ${short + rim} bij ${long + rim} cm.`;
+  return `Een lijst van ${nameOf(format)} is aan de buitenkant ${short + rim} bij ${long + rim} cm.`;
 }
 
 interface GroupProps {

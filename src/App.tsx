@@ -24,7 +24,7 @@ type PanelTab = "layout" | "style" | "pictures" | "room";
 const PANEL_TABS = [
   { id: "layout", label: "Indeling" },
   { id: "style", label: "Stijl" },
-  { id: "pictures", label: "Foto's" },
+  { id: "pictures", label: "Foto’s" },
   { id: "room", label: "Maten" },
 ] as const satisfies readonly { id: PanelTab; label: string }[];
 

@@ -1,4 +1,5 @@
 import { useRef, type MouseEvent, type RefObject } from "react";
+import { CloseIcon } from "../CloseIcon";
 import { cropFor } from "../pictures/crop";
 import type { Picture } from "../pictures/picture";
 import type { Pictures } from "../pictures/usePictures";
@@ -38,12 +39,12 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames 
         <AddPictures onAdd={pictures.add} control={addControl} />
         <p className="note" role="status">
           {areKept
-            ? "Je foto's blijven op dit apparaat en gaan niet mee in de link."
-            : "Je browser kan niet al je foto's bewaren. Na dit bezoek kunnen ze weg zijn."}
+            ? "Je foto’s blijven op dit apparaat en gaan niet mee in de link."
+            : "Je browser kan niet al je foto’s bewaren. Na dit bezoek kunnen ze weg zijn."}
         </p>
       </div>
       <p className="note">
-        <span role="status">{reading.total > 0 ? "Foto's inlezen…" : countNote(all.length, hanging)}</span>
+        <span role="status">{reading.total > 0 ? "Foto’s inlezen…" : countNote(all.length, hanging)}</span>
         {reading.total > 0 && ` ${reading.done} van ${reading.total}`}
         {reading.total === 0 && all.length === 0 && (
           <span className="pictures-drag"> Je kunt ze ook op de muur slepen.</span>
@@ -62,7 +63,7 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames 
         </div>
       )}
       {all.length > 0 && (
-        <ul className="thumbs" aria-label="Je foto's">
+        <ul className="thumbs" aria-label="Je foto’s">
           {all.map((picture) => (
             <li key={picture.id} className="thumb">
               <img
@@ -77,9 +78,7 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames 
                 aria-label={`${picture.name} verwijderen`}
                 onClick={(event) => removeAndStay(event, picture)}
               >
-                <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M6 6l8 8M14 6l-8 8" />
-                </svg>
+                <CloseIcon />
               </button>
             </li>
           ))}
@@ -89,7 +88,7 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames 
         {all.length > 0 && (
           <div className="button-row">
             <button ref={divideControl} className="button button-quiet" type="button" onClick={pictures.divideAgain}>
-              Wissel foto's
+              Wissel foto’s
             </button>
             {betterCount !== null && (
               <button
@@ -97,7 +96,7 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames 
                 type="button"
                 onClick={() => handOver(divideControl, onMatchFrames)}
               >
-                {betterCount === all.length ? "Evenveel lijsten als foto's" : "Meer lijsten"}
+                {betterCount === all.length ? "Evenveel lijsten als foto’s" : "Meer lijsten"}
               </button>
             )}
           </div>
@@ -135,7 +134,7 @@ interface AddPicturesProps {
 function AddPictures({ onAdd, control }: AddPicturesProps) {
   return (
     <label className="button pictures-add">
-      Foto's toevoegen
+      Foto’s toevoegen
       <input
         ref={control}
         type="file"
@@ -158,9 +157,9 @@ function squareOf(picture: Picture): string {
 }
 
 function countNote(total: number, hanging: number): string {
-  if (total === 0) return "Voeg je eigen foto's toe en de muur vult zich ermee.";
+  if (total === 0) return "Voeg je eigen foto’s toe en de muur vult zich ermee.";
   const waiting = total - hanging;
-  const hangs = hanging === 1 ? "1 foto hangt" : `${hanging} foto's hangen`;
+  const hangs = hanging === 1 ? "1 foto hangt" : `${hanging} foto’s hangen`;
   if (waiting === 0) return `${hangs} aan de muur.`;
   const waits = waiting === 1 ? "1 wacht" : `${waiting} wachten`;
   return `${hangs} aan de muur, ${waits} op een lijst.`;

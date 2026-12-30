@@ -77,7 +77,7 @@ export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFa
             Je lijsten passen hier niet. Geef ze meer plek bij Maten of hang ze lager boven het bedje.
           </p>
         )}
-        {isReceiving && <p className="stage-drop">Laat los om je foto's op te hangen</p>}
+        {isReceiving && <p className="stage-drop">Laat los om je foto’s op te hangen</p>}
         <div className="stage-bar">
           {hasRoom && <Tabs label="Weergave" tabs={VIEWS} selected={view} onSelect={show} controls="view" />}
           {layout && (
