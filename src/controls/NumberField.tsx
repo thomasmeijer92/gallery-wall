@@ -37,6 +37,7 @@ export function NumberField({ label, value, wished, limit, onChange }: NumberFie
     if (event.key === "ArrowUp") stepBy(steps);
     else if (event.key === "ArrowDown") stepBy(-steps);
     else if (event.key === "Enter") commit();
+    else if (event.key === "Escape" && draft !== null) setDraft(null);
     else return;
     event.preventDefault();
   }

@@ -20,9 +20,10 @@ export function ColourField({ label, value, onChange }: ColourFieldProps) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== "Enter") return;
+    if (event.key === "Enter") commit(draft ?? value);
+    else if (event.key === "Escape" && draft !== null) setDraft(null);
+    else return;
     event.preventDefault();
-    commit(draft ?? value);
   }
 
   return (
