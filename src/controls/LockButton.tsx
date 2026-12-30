@@ -1,0 +1,27 @@
+import "./lock-button.css";
+
+interface LockButtonProps {
+  readonly subject: string;
+  readonly isLocked: boolean;
+  readonly onToggle: () => void;
+}
+
+/** Shows who chooses a number: the user (locked) or the tool (free). */
+export function LockButton({ subject, isLocked, onToggle }: LockButtonProps) {
+  return (
+    <button
+      type="button"
+      className="lock"
+      aria-pressed={isLocked}
+      aria-label={`${subject} vastzetten`}
+      title={isLocked ? "Laat de tool dit aantal kiezen" : "Zet dit aantal vast"}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path className="lock-shackle" d="M5 7.5V5a3 3 0 0 1 6 0v2.5" />
+        <rect className="lock-body" x="3" y="7" width="10" height="7" rx="2" />
+      </svg>
+      <span aria-hidden="true">{isLocked ? "vast" : "vrij"}</span>
+    </button>
+  );
+}

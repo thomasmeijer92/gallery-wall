@@ -1,0 +1,30 @@
+import { centreOf, undersideOf, type Design } from "../design/design";
+import type { Layout } from "../layout/solve";
+import { Measure } from "./Measure";
+
+interface FrontMeasuresProps {
+  readonly design: Design;
+  readonly layout: Layout;
+  readonly cmPerPixel: number;
+}
+
+const OFFSET_PX = 15;
+
+export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }: FrontMeasuresProps) {
+  const underside = undersideOf(room, hanging);
+  const centre = centreOf(room);
+  const offset = OFFSET_PX * cmPerPixel;
+  const [left, right] = [centre - layout.width / 2, centre + layout.width / 2];
+  const bottomY = room.ceiling - underside;
+  const topY = bottomY - layout.height;
+  const railY = room.ceiling - room.cot.height;
+  const beside = left - offset;
+  return (
+    <g className="measures">
+      <Measure from={{ x: left, y: topY - offset }} to={{ x: right, y: topY - offset }} cmPerPixel={cmPerPixel} />
+      <Measure from={{ x: beside, y: topY }} to={{ x: beside, y: bottomY }} cmPerPixel={cmPerPixel} />
+      <Measure from={{ x: beside, y: 0 }} to={{ x: beside, y: topY }} cmPerPixel={cmPerPixel} />
+      <Measure from={{ x: centre, y: bottomY }} to={{ x: centre, y: railY }} cmPerPixel={cmPerPixel} hasLevelLabel />
+    </g>
+  );
+}

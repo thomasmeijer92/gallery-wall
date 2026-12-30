@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { solveLayout } from "../layout/solve";
+import { EXAMPLE_DESIGN, layoutRequestFor, mostClearance } from "./design";
+import { reachNote } from "./reach";
+
+const { room, hanging } = EXAMPLE_DESIGN;
+
+describe("the space for the gallery wall", () => {
+  it("starts at the clearance above the cot and stays 20 cm under the ceiling", () => {
+    const { maxWidth, maxHeight } = layoutRequestFor(room, hanging);
+    expect(maxWidth).toBe(310);
+    expect(85 + 50 + maxHeight + 20).toBe(270);
+  });
+
+  it("still holds the owned frames at the highest clearance, and no longer above it", () => {
+    const clearance = mostClearance(room, hanging);
+    expect(solveLayout(layoutRequestFor(room, { ...hanging, clearance }))).not.toBeNull();
+    expect(solveLayout(layoutRequestFor(room, { ...hanging, clearance: clearance + 1 }))).toBeNull();
+  });
+});
+
+describe("the note about reach", () => {
+  it("names the age up to which the underside stays out of reach", () => {
+    expect(reachNote(128, 30)).toContain("2 reikt vanaf de matras gemiddeld al tot 129 cm");
+    expect(reachNote(130, 30)).toContain("buiten bereik tot ongeveer 2 jaar");
+    expect(reachNote(140, 30)).toContain("ook dan buiten bereik");
+  });
+});

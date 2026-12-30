@@ -1,0 +1,57 @@
+.lock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out);
+}
+
+.lock::before {
+  content: "";
+  position: absolute;
+  inset: -0.625rem -0.75rem;
+}
+
+.lock svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.lock-shackle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transform-origin: 11px 7px;
+  transform: translateY(-1.5px) rotate(14deg);
+  transition: transform 160ms var(--ease-out);
+}
+
+.lock-body {
+  fill: currentColor;
+}
+
+.lock[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.lock[aria-pressed="true"] .lock-shackle {
+  transform: none;
+}
+
+.lock:active {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lock:hover {
+    color: var(--ink);
+  }
+}

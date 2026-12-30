@@ -1,0 +1,105 @@
+.front-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wall {
+  fill: var(--wall);
+}
+
+.side-wall {
+  fill: color-mix(in oklab, var(--wall) 92%, #3c2814);
+}
+
+.ceiling {
+  fill: color-mix(in oklab, var(--wall) 30%, #ffffff);
+}
+
+.floor {
+  fill: #cdb491;
+}
+
+.skirting {
+  fill: #fbfaf8;
+}
+
+.socket {
+  fill: #fbfaf8;
+  stroke: rgb(60 40 20 / 0.3);
+  stroke-width: calc(var(--cm-per-px) * 1px);
+}
+
+.cot {
+  fill: #b98f62;
+}
+
+.cot .slat {
+  fill: #c9a77d;
+}
+
+.cot .mattress {
+  fill: #fbfaf8;
+}
+
+.frame {
+  transition: transform 320ms var(--ease-out);
+}
+
+.frame > * {
+  transition: opacity 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.frame-shadow {
+  opacity: 0.14;
+  fill: #3c2814;
+}
+
+.frame-edge {
+  fill: #ffffff;
+}
+
+.frame[data-owned] .frame-edge {
+  fill: #c39a6b;
+}
+
+.frame-paper {
+  fill: #f3efe8;
+}
+
+.frame-size,
+.measure text {
+  fill: var(--ink);
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.frame-size {
+  font-size: calc(var(--cm-per-px) * 11px);
+}
+
+.measure path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: calc(var(--cm-per-px) * 1.25px);
+  opacity: 0.5;
+}
+
+.measure text {
+  font-size: calc(var(--cm-per-px) * 13px);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--wall);
+  stroke-linejoin: round;
+  stroke-width: calc(var(--cm-per-px) * 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}
