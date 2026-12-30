@@ -164,17 +164,17 @@
 }
 
 .plan-cot {
-  opacity: 0.45;
+  stroke: #9d9d9d;
   stroke-width: 0.8;
-}
-
-.plan-cot text {
-  dominant-baseline: central;
 }
 
 .plan-level {
-  opacity: 0.6;
+  stroke: #7d7d7d;
   stroke-width: 0.8;
+}
+
+:is(.plan-cot, .plan-level) text {
+  fill: var(--ink-soft);
 }
 
 .plan-level line {
