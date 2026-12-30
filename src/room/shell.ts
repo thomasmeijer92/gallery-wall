@@ -10,6 +10,8 @@ const FINE = 5;
 const COARSE = 9;
 /** Past the wall across the room the light stays the same, so there a few points will do. */
 const SPARSE = 60;
+/** The wall ends inside the sill. Level with its top, the edge of the wall would show through. */
+const UNDER_SILL = 1;
 const SKIRTING = { height: 7, depth: 1.3 };
 
 /**
@@ -39,7 +41,7 @@ export function shellSurfaces(room: Room, { near, far, bottom, top }: WindowOpen
     { finish: "wall", ...panel([0, 0, 0], x, y, evenly(0, wallWidth, FINE), evenly(0, ceiling, FINE)) },
     { finish: "wall", ...panel([wallWidth, 0, 0], z, y, onwards(0, COARSE), evenly(0, ceiling, COARSE)) },
     besideWindow(0, ceiling, evenly(0, near, COARSE)),
-    besideWindow(0, bottom, evenly(near, far, COARSE)),
+    besideWindow(0, Math.max(0, bottom - UNDER_SILL), evenly(near, far, COARSE)),
     besideWindow(top, ceiling, evenly(near, far, COARSE)),
     besideWindow(0, ceiling, onwards(far, COARSE)),
     { finish: "floor", ...panel([0, 0, 0], x, [0, 0, -1], evenly(0, wallWidth, FINE), mirrored(onwards(0, FINE))) },
