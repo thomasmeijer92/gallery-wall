@@ -136,6 +136,7 @@ void main() {
 }`;
 
 const FRAGMENT = /* glsl */ `
+#define SHADOW_LOOKS 24
 #include <common>
 #include <bsdfs>
 #include <lights_pars_begin>
@@ -188,18 +189,17 @@ float throughWindow(vec3 from, vec3 ray, float spread) {
   return open * mix(1.0, slats, smoothstep(blind - soft, blind + soft, at.y));
 }
 
-/** Looks at the shadow map a few times around the point, because one look gives a jagged edge. */
+/** Looks at the shadow map around the point, in the same places for every pixel. Places that differ leave grain. */
 float sunShadow() {
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
   DirectionalLightShadow map = directionalLightShadows[0];
-  vec4 at = vDirectionalShadowCoord[0];
+  vec3 at = vDirectionalShadowCoord[0].xyz + vec3(0.0, 0.0, map.shadowBias);
   float open = 0.0;
-  for (int i = 0; i < 6; i++) {
-    float turn = float(i) * 1.0472 + 0.4;
-    vec2 off = vec2(cos(turn), sin(turn)) * (i % 2 == 0 ? 1.9 : 0.9) / map.shadowMapSize;
-    open += getShadow(directionalShadowMap[0], map.shadowMapSize, map.shadowIntensity, map.shadowBias, map.shadowRadius, at + vec4(off * at.w, 0.0, 0.0));
+  for (int i = 0; i < SHADOW_LOOKS; i++) {
+    vec2 off = vogelDiskSample(i, SHADOW_LOOKS, 0.0) * map.shadowRadius / map.shadowMapSize;
+    open += texture(directionalShadowMap[0], at + vec3(off, 0.0));
   }
-  return open / 6.0;
+  return open / float(SHADOW_LOOKS);
   #else
   return 1.0;
   #endif

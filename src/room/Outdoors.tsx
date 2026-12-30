@@ -41,7 +41,7 @@ export function Outdoors({ room, surroundings }: OutdoorsProps) {
         ref={sun}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-radius={2.4}
+        shadow-radius={3.8}
         shadow-bias={-0.0006}
         shadow-normalBias={0.35}
       >
