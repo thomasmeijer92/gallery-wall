@@ -134,7 +134,7 @@ interface RemoveAllProps {
 function RemoveAll({ onRemoveAll }: RemoveAllProps) {
   const [isAsking, setIsAsking] = useState(false);
   return (
-    <div className="button-row">
+    <div className="button-row" onClickCapture={ignoreSecondClick}>
       {isAsking ? (
         <>
           <button className="button button-quiet" type="button" onClick={() => setIsAsking(false)}>
@@ -151,6 +151,11 @@ function RemoveAll({ onRemoveAll }: RemoveAllProps) {
       )}
     </div>
   );
+}
+
+/** The second click of a double click lands on the answer, before anyone has read the question. */
+function ignoreSecondClick(event: MouseEvent) {
+  if (event.detail > 1) event.stopPropagation();
 }
 
 interface AddPicturesProps {
