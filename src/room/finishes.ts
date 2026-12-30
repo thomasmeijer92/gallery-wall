@@ -115,10 +115,10 @@ const VERTEX = /* glsl */ `
 #include <shadowmap_pars_vertex>
 #ifdef BAKED
 attribute vec3 light;
-varying vec3 vLight;
+centroid varying vec3 vLight;
 #endif
 varying vec3 vPlace;
-varying vec3 vFacing;
+centroid varying vec3 vFacing;
 varying vec2 vUv;
 void main() {
   #include <beginnormal_vertex>
@@ -160,10 +160,10 @@ uniform float blind;
 uniform vec2 wallSize;
 uniform sampler2DArray wallLight;
 #ifdef BAKED
-varying vec3 vLight;
+centroid varying vec3 vLight;
 #endif
 varying vec3 vPlace;
-varying vec3 vFacing;
+centroid varying vec3 vFacing;
 varying vec2 vUv;
 
 float band(float from, float to, float at, float soft) {
