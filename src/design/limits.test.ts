@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { EXAMPLE_DESIGN } from "./design";
-import { clampDesign, clampTo, limitOf, setMeasurement } from "./limits";
+import { EXAMPLE_DESIGN, type Design } from "./design";
+import { clampDesign, clampTo, limitOf, setMeasurement, type Measurement } from "./limits";
 
 const example = EXAMPLE_DESIGN;
+
+const settledWith = (design: Design, measurement: Measurement, value: number) =>
+  clampDesign(setMeasurement(design, measurement, value));
 
 describe("the limits of a measurement", () => {
   it("keeps the cot between the ends of the gallery wall", () => {
     expect(limitOf(example, "to").min).toBe(example.room.from + example.room.cot.width);
     expect(limitOf(example, "from").max).toBe(example.room.to - example.room.cot.width);
-    expect(limitOf(setMeasurement(example, "to", 200), "cotWidth").max).toBe(200 - example.room.from);
+    expect(limitOf(settledWith(example, "to", 200), "cotWidth").max).toBe(200 - example.room.from);
   });
 
   it("keeps the ends of the gallery wall on the wall", () => {
-    const narrow = setMeasurement(example, "wallWidth", 160);
+    const narrow = settledWith(example, "wallWidth", 160);
     expect(limitOf(narrow, "to").max).toBe(160);
     expect(narrow.room.to).toBeLessThanOrEqual(160);
     expect(narrow.room.from).toBeLessThan(narrow.room.to);
@@ -20,21 +23,21 @@ describe("the limits of a measurement", () => {
 
   it("keeps the mattress under the rail", () => {
     expect(limitOf(example, "mattress").max).toBe(example.room.cot.height - 5);
-    const low = setMeasurement(example, "cotHeight", 40);
+    const low = settledWith(example, "cotHeight", 40);
     expect(low.room.cot.mattress).toBeLessThanOrEqual(35);
   });
 
   it("keeps the window in the room and under the ceiling", () => {
     expect(limitOf(example, "windowFrom").max).toBe(example.room.depth - example.room.window.width);
     expect(limitOf(example, "sill").max).toBe(example.room.ceiling - example.room.window.height);
-    const shallow = setMeasurement(example, "depth", 100);
+    const shallow = settledWith(example, "depth", 100);
     expect(shallow.room.window.from + shallow.room.window.width).toBeLessThanOrEqual(100);
-    const low = setMeasurement(example, "ceiling", 200);
+    const low = settledWith(example, "ceiling", 200);
     expect(low.room.window.sill + low.room.window.height).toBeLessThanOrEqual(200);
   });
 
   it("leaves room above the cot however low the ceiling is", () => {
-    const low = setMeasurement(example, "ceiling", 200);
+    const low = settledWith(example, "ceiling", 200);
     const { min, max } = limitOf(low, "clearance");
     expect(min).toBe(20);
     expect(max).toBeGreaterThanOrEqual(min);
@@ -44,7 +47,7 @@ describe("the limits of a measurement", () => {
 
   it("climbs higher above the cot when the user owns no frames", () => {
     const owned = limitOf(example, "clearance").max;
-    const none = setMeasurement(example, "ownedCount", 0);
+    const none = settledWith(example, "ownedCount", 0);
     expect(limitOf(none, "clearance").max).toBeGreaterThan(owned);
   });
 });
@@ -109,13 +112,12 @@ describe("settling a design", () => {
 
   it("gives back the design itself when a measurement is set to what it already is", () => {
     expect(setMeasurement(example, "wallWidth", example.room.wallWidth)).toBe(example);
-    expect(setMeasurement(example, "rim", example.hanging.rim + 0.2)).toBe(example);
     expect(setMeasurement(example, "wallWidth", 400)).not.toBe(example);
   });
 
   it("rounds a measurement to whole centimetres and the clearance to five", () => {
-    expect(setMeasurement(example, "cotWidth", 120.4).room.cot.width).toBe(120);
-    expect(setMeasurement(example, "clearance", 52).hanging.clearance).toBe(50);
+    expect(settledWith(example, "cotWidth", 120.4).room.cot.width).toBe(120);
+    expect(settledWith(example, "clearance", 52).hanging.clearance).toBe(50);
   });
 
   it("measures the room above the cot against the formats it keeps, not against the ones it drops", () => {

@@ -28,7 +28,7 @@ const PANEL_TABS = [
 ] as const satisfies readonly { id: PanelTab; label: string }[];
 
 export function App() {
-  const { design, link, setDesign, wasBroken, forget } = useLinkedDesign();
+  const { design, wished, link, setDesign, wasBroken, forget } = useLinkedDesign();
   const [tab, setTab] = useState<PanelTab>("layout");
   const [undo, setUndo] = useState<Design | null>(null);
   const { shown, layout, isUpToDate } = useSolvedDesign(design);
@@ -110,13 +110,14 @@ export function App() {
             />
           )}
           {tab === "room" && (
-            <RoomControls design={design} onChange={setDesign} undo={undo} onUndoChange={setUndo} />
+            <RoomControls design={design} wished={wished} onChange={setDesign} undo={undo} onUndoChange={setUndo} />
           )}
         </div>
         <PlanDialog
           design={shown}
           layout={layout}
           outfits={outfits}
+          wishedHook={wished.hanging.hook}
           onHook={(hook) => setDesign((old) => setMeasurement(old, "hook", hook))}
         />
       </aside>

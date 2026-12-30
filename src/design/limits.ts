@@ -160,11 +160,10 @@ export function valueOf(design: Design, measurement: Measurement): number {
   return MEASURES[measurement].read(design);
 }
 
-/** Sets one measurement and settles the rest of the design around it. A value that does not move it changes nothing. */
+/** Asks for one measurement. Whether it fits is up to clampDesign. The number that is already there changes nothing. */
 export function setMeasurement(design: Design, measurement: Measurement, value: number): Design {
-  const { read, set, limit } = MEASURES[measurement];
-  const settled = clampTo(value, limit(design));
-  return settled === read(design) ? design : clampDesign(set(design, settled));
+  const { read, set } = MEASURES[measurement];
+  return value === read(design) ? design : set(design, value);
 }
 
 /**

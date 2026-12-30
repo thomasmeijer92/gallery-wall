@@ -6,6 +6,8 @@ import "./number-field.css";
 interface NumberFieldProps {
   readonly label: string;
   readonly value: number;
+  /** What the user asked for. The field shows its limit next to the label while that does not fit. */
+  readonly wished: number;
   readonly limit: Limit;
   readonly onChange: (value: number) => void;
 }
@@ -13,14 +15,15 @@ interface NumberFieldProps {
 const SHIFT_STEPS = 10;
 
 /** A measurement in whole centimetres. It takes what you type when you press enter or leave, never while you type. */
-export function NumberField({ label, value, limit, onChange }: NumberFieldProps) {
+export function NumberField({ label, value, wished, limit, onChange }: NumberFieldProps) {
   const id = useId();
+  const limitId = useId();
   const [draft, setDraft] = useState<string | null>(null);
 
-  function commit(text: string) {
+  function commit() {
     setDraft(null);
-    const typed = readCm(text);
-    if (typed !== null) onChange(clampTo(typed, limit));
+    const typed = draft === null ? null : readCm(draft);
+    if (typed !== null) onChange(Math.round(typed));
   }
 
   function stepBy(steps: number) {
@@ -33,14 +36,21 @@ export function NumberField({ label, value, limit, onChange }: NumberFieldProps)
     const steps = event.shiftKey ? SHIFT_STEPS : 1;
     if (event.key === "ArrowUp") stepBy(steps);
     else if (event.key === "ArrowDown") stepBy(-steps);
-    else if (event.key === "Enter") commit(draft ?? String(value));
+    else if (event.key === "Enter") commit();
     else return;
     event.preventDefault();
   }
 
   return (
     <div className="number-field">
-      <label htmlFor={id}>{label}</label>
+      <div className="number-head">
+        <label htmlFor={id}>{label}</label>
+        {wished !== value && (
+          <span className="number-limit" id={limitId}>
+            {wished > value ? `max ${value}` : `min ${value}`}
+          </span>
+        )}
+      </div>
       <div className="number-box">
         <input
           id={id}
@@ -53,10 +63,11 @@ export function NumberField({ label, value, limit, onChange }: NumberFieldProps)
           aria-valuemax={limit.max}
           aria-valuenow={value}
           aria-valuetext={`${value} cm`}
+          aria-describedby={wished === value ? undefined : limitId}
           value={draft ?? String(value)}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
-          onBlur={(event) => commit(event.target.value)}
+          onBlur={commit}
         />
         <span className="number-unit" aria-hidden="true">
           cm

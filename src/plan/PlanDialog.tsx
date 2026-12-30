@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { NumberField } from "../controls/NumberField";
 import { withUnit } from "../design/centimetres";
 import type { Design } from "../design/design";
@@ -16,6 +16,8 @@ interface PlanDialogProps {
   readonly design: Design;
   readonly layout: Layout | null;
   readonly outfits: ReadonlyMap<string, Outfit>;
+  /** The place of the hooks as the user asked for it, also when it lies outside the limit. */
+  readonly wishedHook: number;
   /** Takes the place of the hooks on the frames, in centimetres under the top edge. */
   readonly onHook: (hook: number) => void;
 }
@@ -26,7 +28,7 @@ const TITLE = "Boodschappenlijst en ophangplan";
  * The button under the settings, with the shopping list and the hanging plan behind it. The plan is in the page
  * a second time for the printer, because a browser cuts a modal dialog off at the end of the first sheet.
  */
-export function PlanDialog({ design, layout, outfits, onHook }: PlanDialogProps) {
+export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: PlanDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -77,7 +79,20 @@ export function PlanDialog({ design, layout, outfits, onHook }: PlanDialogProps)
                 </svg>
               </button>
             </div>
-            <PlanBody design={design} layout={layout} outfits={outfits} onHook={onHook} />
+            <PlanBody
+              design={design}
+              layout={layout}
+              outfits={outfits}
+              hookField={
+                <NumberField
+                  label="Van bovenrand tot haakje"
+                  value={design.hanging.hook}
+                  wished={wishedHook}
+                  limit={limitOf(design, "hook")}
+                  onChange={onHook}
+                />
+              }
+            />
           </div>
         )}
       </dialog>
@@ -101,10 +116,10 @@ interface PlanBodyProps {
   readonly layout: Layout;
   readonly outfits: ReadonlyMap<string, Outfit>;
   /** Left out on paper, where there is nothing to fill in. */
-  readonly onHook?: (hook: number) => void;
+  readonly hookField?: ReactNode;
 }
 
-function PlanBody({ design, layout, outfits, onHook }: PlanBodyProps) {
+function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
   const { toBuy, owned } = shoppingList(layout, outfits);
   const plan = hangingPlan(design, layout);
   const { block, levelLine } = plan;
@@ -167,16 +182,7 @@ function PlanBody({ design, layout, outfits, onHook }: PlanBodyProps) {
 
       <section className="plan-section plan-section-wide">
         <h3>Maten per lijst</h3>
-        {onHook && (
-          <div className="plan-hook">
-            <NumberField
-              label="Van bovenrand tot haakje"
-              value={hook}
-              limit={limitOf(design, "hook")}
-              onChange={onHook}
-            />
-          </div>
-        )}
+        {hookField && <div className="plan-hook">{hookField}</div>}
         <p className="note">
           {`Breed en hoog zijn de buitenmaten van de lijst. Meet naar rechts vanaf de linkerhoek van de muur en omhoog ` +
             `vanaf de streep. De schroefmaten gaan uit van twee haakjes per lijst, op een kwart en driekwart van de ` +
