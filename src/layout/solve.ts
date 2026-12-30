@@ -52,6 +52,8 @@ export interface Layout {
   readonly counts: Readonly<Record<Counted, readonly number[]>>;
   /** Every height that a block on this wall can have, lowest first, whatever height the user has set. */
   readonly heights: readonly number[];
+  /** False when this is the only good layout for these wishes, whatever the seed. */
+  readonly hasOthers: boolean;
 }
 
 interface Candidate {
@@ -59,18 +61,24 @@ interface Candidate {
   readonly option: HeightOption;
 }
 
-/** The frames that the user owns stand apart when they can. On a tight wall they may share a column, or hang alone. */
+/**
+ * The frames that the user owns stand apart when they can. On a tight wall they may share a column, or hang alone. The
+ * same goes for small ones, which only fill a column together with more of their size.
+ */
 const HANGING_RULES = [
   { ownedPerBlock: 1, fewestFrames: 3 },
   { ownedPerBlock: 4, fewestFrames: 1 },
 ] as const;
+/** A block that is lower than both looks like a strip. */
+const STRIP = { height: 50, shareOfWall: 0.6 };
 const TRIES = 260;
 const MOST_GOOD_MIXES = 24;
 const WORSE_AT_MOST = 3;
 const CLOSE_CALL = 0.3;
 /** Lets a layout win that is almost as good as the best, so a mix does not hang the same way every time. */
 const WHIM = 2;
-const SAME_HEIGHT = 3;
+/** Two heights of a block look the same when they are closer than this, and so do two places of a frame. */
+const LOOKS_THE_SAME = 3;
 const REMEMBERED_WALLS = 6;
 const SLIM_COLUMN = 40;
 const LEAST_PLAY = 1;
@@ -93,13 +101,16 @@ export function solveLayout(request: LayoutRequest): Layout | null {
   if (!turn) return null;
 
   const { mix, options } = turn;
-  const random = seededRandom(request.seed);
+  const isOnlyMix = mixes.length === 1;
+  const random = seededRandom(isOnlyMix ? 0 : request.seed);
   const landscapeShare = 0.3 + random.next() * 0.3;
   const tries = Array.from({ length: TRIES }, () => {
     const placement = arrange(random.pick(options).draw(mix, random), request, gap, random);
     return { placement, score: appeal(placement, wall, landscapeShare) + random.next() * WHIM };
   });
-  const { placement } = tries.reduce((best, next) => (next.score > best.score ? next : best));
+  const ways = goodWays(tries);
+  const placement = ways[isOnlyMix ? request.seed % ways.length : 0];
+  if (!placement) return null;
   return {
     width: placement.width,
     height: placement.height,
@@ -109,6 +120,7 @@ export function solveLayout(request: LayoutRequest): Layout | null {
     pins,
     counts: countsOf(candidates),
     heights,
+    hasOthers: !isOnlyMix || ways.length > 1,
   };
 }
 
@@ -132,11 +144,12 @@ function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] 
   if (known) return known;
   let candidates: readonly Candidate[] = [];
   for (const { ownedPerBlock, fewestFrames } of HANGING_RULES) {
-    if (candidates.length > 0) break;
+    if (tallestOf(candidates) >= Math.min(STRIP.height, STRIP.shareOfWall * maxHeight)) break;
     const ownedFormat = owned.count > 0 ? owned.format : null;
     const blocks = buildBlocks({ formats, rim, gap, maxHeight, owned: ownedFormat, ownedPerBlock });
     const space = { maxWidth, gap, owned: owned.count, mayAddOwned, fewestFrames };
-    candidates = optionsPerHeight(blocks, space).flatMap((option) => option.mixes.map((mix) => ({ mix, option })));
+    const found = optionsPerHeight(blocks, space).flatMap((option) => option.mixes.map((mix) => ({ mix, option })));
+    if (tallestOf(found) > tallestOf(candidates)) candidates = found;
   }
   remembered.set(key, candidates);
   const [oldest] = remembered.keys();
@@ -144,12 +157,16 @@ function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] 
   return candidates;
 }
 
+function tallestOf(candidates: readonly Candidate[]): number {
+  return Math.max(0, ...new Set(candidates.map(({ option }) => option.height)));
+}
+
 interface GoodMix {
   readonly mix: Mix;
   readonly options: readonly HeightOption[];
 }
 
-/** The mixes worth hanging, best first. Seeds take turns with them, so the next seed always brings another mix. */
+/** The mixes worth hanging, best first. The seeds take turns with them, so the next seed brings another one if it can. */
 function goodMixes(candidates: readonly Candidate[], costOf: (candidate: Candidate) => number): readonly GoodMix[] {
   const priced = candidates.map((candidate) => ({ ...candidate, cost: costOf(candidate) }));
   const byMix = groupBy(priced, ({ mix }) => `${mix.small},${mix.medium},${mix.large}`);
@@ -162,6 +179,27 @@ function goodMixes(candidates: readonly Candidate[], costOf: (candidate: Candida
     if (!first || cost > lowest + WORSE_AT_MOST) return [];
     return { mix: first.mix, options: same.filter((one) => one.cost < cost + CLOSE_CALL).map(({ option }) => option) };
   });
+}
+
+/**
+ * The ways to hang one mix that come close to the best and look different, best first. When no other mix is left, the
+ * seeds take turns with these.
+ */
+function goodWays(tries: readonly { readonly placement: Placement; readonly score: number }[]): readonly Placement[] {
+  const ranked = [...tries].sort((a, b) => b.score - a.score);
+  const least = (ranked[0]?.score ?? 0) - WHIM;
+  const ways: Placement[] = [];
+  for (const { placement, score } of ranked) {
+    if (score >= least && !ways.some((way) => looksTheSame(way, placement))) ways.push(placement);
+  }
+  return ways;
+}
+
+function looksTheSame(one: Placement, other: Placement): boolean {
+  const isNear = (a: number, b: number) => Math.abs(a - b) < LOOKS_THE_SAME;
+  return one.spots.every((a) =>
+    other.spots.some((b) => a.format === b.format && isNear(a.width, b.width) && isNear(a.x, b.x) && isNear(a.y, b.y)),
+  );
 }
 
 function honour(pins: readonly Pin[], candidates: readonly Candidate[]) {
@@ -194,7 +232,8 @@ function ownedToTheEnds(columns: readonly Block[], random: Random): Block[] {
   const [first, ...rest] = mixed.filter((column) => column.owned > 0);
   if (!first) return others;
   const slim = others.filter((column) => column.width.ideal < SLIM_COLUMN);
-  const flanked = slim.length >= 2 && random.next() < 0.35;
+  const canFlank = slim.length >= 2 && others.length >= rest.length + 2;
+  const flanked = canFlank && random.next() < 0.35;
   const [left, right] = flanked ? [slim.slice(0, 1), slim.slice(1, 2)] : [[], []];
   for (const column of [...left, ...right]) others.splice(others.indexOf(column), 1);
   const order = [...left, first];
@@ -225,7 +264,7 @@ function heightsOf(candidates: readonly Candidate[]): readonly number[] {
   let lowest = -Infinity;
   for (const option of options) {
     const step = steps.at(-1);
-    if (!step || option.height >= lowest + SAME_HEIGHT) {
+    if (!step || option.height >= lowest + LOOKS_THE_SAME) {
       steps.push(option);
       lowest = option.height;
     } else if (option.mixes.length > step.mixes.length) {

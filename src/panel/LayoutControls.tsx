@@ -46,7 +46,11 @@ export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: 
               onPin={(pins) => onChange({ pins })}
             />
           ))}
-          <p className="note">Zet een aantal vast en de rest past zich aan.</p>
+          <p className="note">
+            {layout.hasOthers
+              ? "Zet een aantal vast en de rest past zich aan."
+              : "Dit is de enige indeling die hier goed past."}
+          </p>
         </div>
       )}
       <div className="control-group">
