@@ -302,7 +302,7 @@ button {
   }
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 41.5rem), (max-width: 56rem) and (min-height: 30rem) {
   html {
     --stage-height: min(52svh, 90vw);
     scroll-padding-top: calc(var(--stage-height) + var(--tabs-height));
@@ -325,16 +325,6 @@ button {
     border-radius: 0 0 var(--radius-stage) var(--radius-stage);
   }
 
-  .stage-shuffle {
-    justify-content: center;
-    width: 2.75rem;
-    padding: 0;
-  }
-
-  .stage-shuffle span {
-    display: none;
-  }
-
   .panel-tabs {
     top: var(--stage-height);
     margin-inline: -1.25rem;
@@ -347,8 +337,24 @@ button {
   }
 }
 
+@media (max-width: 56rem) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+
+  .stage-shuffle {
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .stage-shuffle span {
+    display: none;
+  }
+}
+
 /* A keyboard on the screen leaves half a phone. The picture and the field you type in both have to fit. */
-@media (max-width: 56rem) and (max-height: 30rem) {
+@media (max-width: 41.5rem) and (max-height: 30rem) {
   html {
     scroll-padding-top: calc(var(--stage-height) + 2.5rem);
   }
