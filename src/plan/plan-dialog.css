@@ -1,0 +1,426 @@
+.plan-open {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.plan-open-button {
+  width: 100%;
+  justify-content: center;
+  padding-inline: 1rem;
+}
+
+.plan-dialog[open] {
+  display: flex;
+  width: min(56rem, 100vw);
+  max-width: none;
+  max-height: min(90dvh, 56rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  animation: plan-appear 200ms var(--ease-out);
+}
+
+.plan-dialog::backdrop {
+  background: rgb(20 20 20 / 0.45);
+}
+
+@keyframes plan-appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.plan-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.plan-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.plan-title {
+  flex: 1 1 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.plan-save {
+  flex-shrink: 0;
+}
+
+.plan-close {
+  width: 2.75rem;
+  flex-shrink: 0;
+  padding-inline: 0;
+}
+
+.plan-body {
+  display: grid;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+.plan-section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.plan-section h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.plan-section h4 {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.plan-list,
+.plan-steps,
+.plan-safety {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.plan-list {
+  padding: 0;
+  list-style: none;
+}
+
+.plan-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.plan-steps,
+.plan-safety {
+  padding-left: 1.25rem;
+}
+
+.plan-count {
+  min-width: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.plan-swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  border-radius: 0.25rem;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+.plan-drawing {
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--ink);
+}
+
+.plan-drawing text {
+  fill: var(--ink);
+  stroke: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.plan-wall {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.plan-cot {
+  opacity: 0.45;
+  stroke-width: 0.8;
+}
+
+.plan-cot text {
+  dominant-baseline: central;
+}
+
+.plan-level {
+  opacity: 0.6;
+  stroke-width: 0.8;
+}
+
+.plan-level line {
+  stroke-dasharray: 5 3;
+}
+
+.plan-level text {
+  text-anchor: start;
+  dominant-baseline: auto;
+}
+
+.plan-frame rect {
+  fill: var(--paper);
+  stroke-width: 1;
+}
+
+.plan-frame text {
+  font-weight: 600;
+}
+
+.plan-measure {
+  opacity: 0.65;
+  stroke-width: 0.8;
+}
+
+.plan-measure text {
+  dominant-baseline: auto;
+}
+
+.plan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-table :is(th, td) {
+  padding: 0.5rem;
+  text-align: right;
+}
+
+.plan-table :is(th, td):nth-child(-n + 2) {
+  text-align: left;
+}
+
+.plan-table thead th {
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.plan-table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-table .plan-step {
+  font-weight: 600;
+}
+
+@media screen and (max-width: 40rem) {
+  .plan-dialog[open] {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .plan-bar {
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+  }
+
+  .plan-title {
+    font-size: 1rem;
+  }
+
+  .plan-save {
+    order: 1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .plan-body {
+    padding: 1.25rem;
+  }
+
+  .plan-drawing {
+    width: calc(100% + 2.5rem);
+    margin-inline: -1.25rem;
+  }
+
+  .plan-table,
+  .plan-table tbody {
+    display: block;
+  }
+
+  .plan-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .plan-table tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.125rem 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+
+  .plan-table .plan-step {
+    grid-column: 1 / -1;
+    padding: 0 0 0.375rem;
+    font-size: 1rem;
+  }
+
+  .plan-table .plan-step::before {
+    color: var(--ink-soft);
+    content: "Nr ";
+    font-weight: 400;
+  }
+
+  .plan-table td {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding: 0;
+    text-align: left;
+  }
+
+  .plan-table td::before {
+    color: var(--ink-soft);
+    content: attr(data-label);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-dialog[open] {
+    animation: none;
+  }
+}
+
+.plan-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body:has(.plan-dialog[open]) {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  body:has(.plan-dialog[open]) .app {
+    display: block;
+    height: auto;
+  }
+
+  body:has(.plan-dialog[open]) .stage,
+  body:has(.plan-dialog[open]) .panel > :not(.plan-print) {
+    display: none;
+  }
+
+  body:has(.plan-dialog[open]) .panel {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .plan-print {
+    display: block;
+  }
+
+  .plan-print-title {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #000000;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .plan-body,
+  .plan-section,
+  .plan-list,
+  .plan-steps,
+  .plan-safety {
+    display: block;
+  }
+
+  .plan-body {
+    padding: 0;
+  }
+
+  .plan-body > * {
+    margin-top: 1.25rem;
+  }
+
+  .plan-section > * {
+    margin-top: 0.75rem;
+  }
+
+  .plan-body > :first-child,
+  .plan-section > :first-child {
+    margin-top: 0;
+  }
+
+  .plan-list li + li,
+  .plan-steps li + li,
+  .plan-safety li + li {
+    margin-top: 0.375rem;
+  }
+
+  .plan-section {
+    break-inside: avoid;
+  }
+
+  .plan-section-wide {
+    break-inside: auto;
+  }
+
+  .plan-swatch {
+    display: none;
+  }
+
+  .plan-drawing {
+    max-height: 11cm;
+  }
+
+  .plan-wall,
+  .plan-cot,
+  .plan-level,
+  .plan-measure,
+  .plan-frame rect {
+    opacity: 1;
+    stroke: #000000;
+  }
+
+  .plan-drawing text {
+    fill: #000000;
+  }
+
+  .plan-table thead {
+    display: table-header-group;
+  }
+
+  .plan-table tbody tr {
+    break-inside: avoid;
+  }
+}
