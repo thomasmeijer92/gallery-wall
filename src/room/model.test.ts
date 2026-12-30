@@ -47,6 +47,18 @@ describe.each([
     expect(end).toBeLessThanOrEqual(points);
   });
 
+  it("starts no light inside the mattress, not even at its rounded edges", () => {
+    const places = surfaces.find(({ finish }) => finish === "sheet")?.geometry.getAttribute("position");
+    const inside = Array.from({ length: places?.count ?? 0 }, (_, i) => places?.getX(i) ?? 0).filter((x, i) => {
+      const [y, z] = [places?.getY(i) ?? 0, places?.getZ(i) ?? 0];
+      return furniture
+        .flat()
+        .some(({ min, max }) => x > min[0] && x < max[0] && y > min[1] && y < max[1] && z > min[2] && z < max[2]);
+    });
+    expect(places?.count).toBeGreaterThan(0);
+    expect(inside).toEqual([]);
+  });
+
   it("keeps the furniture inside the room", () => {
     for (const { min, max } of furniture.flat()) {
       expect(Math.min(...min)).toBeGreaterThanOrEqual(0);

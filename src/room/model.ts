@@ -25,6 +25,8 @@ export interface RoomModel {
 }
 
 const THIN = 0.3;
+/** How deep the corner of a box lies under its rounding, as a part of the radius. */
+const ROUNDED_OFF = 0.45;
 
 export function modelRoom(room: Room): RoomModel {
   const opening = openingOf(room.window);
@@ -62,9 +64,10 @@ function asSurface({ finish, radius = 0, min, max }: Part): Surface {
   return { finish, geometry: softBox({ min, max }, { radius }) };
 }
 
-/** A solid without its skin, so that light on its own surface does not start inside it. */
-function coreOf({ min, max }: Solid): Solid {
-  const skin = mapTriple(min, (value, axis) => Math.min(THIN, (max[axis] - value) / 4));
+/** A solid without its skin and its corners, so that light on its own surface does not start inside it. */
+function coreOf({ min, max, radius = 0 }: Solid & Pick<Part, "radius">): Solid {
+  const deep = Math.max(THIN, radius * ROUNDED_OFF);
+  const skin = mapTriple(min, (value, axis) => Math.min(deep, (max[axis] - value) / 4));
   return { min: plus(min, skin), max: plus(max, skin, -1) };
 }
 
