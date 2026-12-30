@@ -1,4 +1,5 @@
 import { memo, useMemo, type CSSProperties } from "react";
+import { describeWall } from "../design/describeWall";
 import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout, PlacedFrame } from "../layout/solve";
 import { contour, FACE_WIDTH, toPath } from "../look/contour";
@@ -42,7 +43,7 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
       preserveAspectRatio="xMidYMin"
       style={{ "--cm-per-px": cmPerPixel, "--wall": look.wall, "--on-wall": readableOn(look.wall) } as CSSProperties}
       role="img"
-      aria-label={describe(layout, underside)}
+      aria-label={`Vooraanzicht van de muur ${describeWall(layout, underside, pictures.size)}`}
     >
       <rect className="wall" width={room.wallWidth} height={room.ceiling} />
       <rect className="side-wall" x={-FAR} width={FAR} height={room.ceiling} />
@@ -141,10 +142,4 @@ function FrameFront({ frame, outfit: { colour, edge, motif, paper }, picture, cm
       </g>
     </g>
   );
-}
-
-function describe(layout: Layout | null, underside: number): string {
-  if (!layout) return "Vooraanzicht van de muur zonder lijsten";
-  const size = `${Math.round(layout.width)} bij ${Math.round(layout.height)} cm`;
-  return `Vooraanzicht van de muur met ${layout.frames.length} lijsten in een blok van ${size}, onderkant op ${underside} cm`;
 }
