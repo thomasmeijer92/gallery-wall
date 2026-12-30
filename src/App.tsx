@@ -9,6 +9,7 @@ import { PictureControls } from "./panel/PictureControls";
 import { RoomColours } from "./panel/RoomColours";
 import { RoomControls } from "./panel/RoomControls";
 import { StyleControls } from "./panel/StyleControls";
+import { useShuffle } from "./panel/useShuffle";
 import { useTabStart } from "./panel/useTabStart";
 import { PlanDialog } from "./plan/PlanDialog";
 import { hangPictures } from "./pictures/hangPictures";
@@ -57,6 +58,9 @@ export function App() {
 
   const changeHanging = (change: Partial<Hanging>) =>
     setDesign((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
+  const shuffle = useShuffle(layout, isUpToDate, () =>
+    setDesign((old) => ({ ...old, hanging: { ...old.hanging, seed: old.hanging.seed + 1 } })),
+  );
   const changeLook = (change: Partial<Look>) => setDesign((old) => ({ ...old, look: { ...old.look, ...change } }));
 
   return (
@@ -68,7 +72,7 @@ export function App() {
         pictures={hung}
         isReceiving={isReceiving}
         onRoomFail={() => setRoomFailed(true)}
-        onShuffle={() => changeHanging({ seed: design.hanging.seed + 1 })}
+        onShuffle={shuffle}
       />
       <aside className="panel" ref={panel}>
         <div className="panel-head">
