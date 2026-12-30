@@ -1,4 +1,4 @@
-import { DEFAULT_FORMATS, FORMATS, type FormatId } from "../layout/formats";
+import { DEFAULT_FORMATS, type FormatId } from "../layout/formats";
 import type { LayoutRequest, Pin } from "../layout/solve";
 import { PALETTES } from "../look/colours";
 import type { FrameStyle } from "../look/dress";
@@ -104,10 +104,4 @@ export function layoutRequestFor(room: Room, hanging: Hanging): LayoutRequest {
   const { gap, rim, formats, owned, pins, seed } = hanging;
   const maxHeight = Math.min(room.ceiling - CEILING_MARGIN - undersideOf(room, hanging), TALLEST_BLOCK);
   return { maxWidth: room.to - room.from, maxHeight, gap, rim, formats, owned, pins, seed };
-}
-
-/** The highest the underside can go while the frames that the user already has still fit under the ceiling. */
-export function mostClearance({ ceiling, cot }: Room, { owned, rim }: Hanging): number {
-  const lowestBlock = FORMATS[owned.format].short + rim;
-  return Math.max(0, ceiling - CEILING_MARGIN - lowestBlock - cot.height);
 }

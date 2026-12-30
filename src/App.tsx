@@ -52,8 +52,7 @@ export function App() {
         <div className="settings" id="settings" role="tabpanel" aria-label={labelOf(tab)}>
           {tab === "layout" && (
             <LayoutControls
-              room={design.room}
-              hanging={design.hanging}
+              design={design}
               layout={layout}
               isUpToDate={isUpToDate}
               onChange={changeHanging}
