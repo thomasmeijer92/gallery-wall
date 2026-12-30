@@ -58,7 +58,7 @@ export function simulateDaylight(room: DaylitRoom): Daylight {
       if (facing <= 0) continue;
       const away = dx * dx + dy * dy + dz * dz;
       const open = opennessTowards(window, y, dy / -dx);
-      const share = (open * facing * -dx * spots.area) / (away * away);
+      const share = (open * facing * -dx * spots.area) / (away * (away + spots.nearby));
       if (share < 1e-5 || isBlocked(groups, point, [dx, dy, dz], 1)) continue;
       const height = Math.min(1, Math.max(0, 0.5 + (dy / Math.sqrt(away)) * 5));
       red += share * (GARDEN[0] + (SKY[0] - GARDEN[0]) * height);
@@ -127,6 +127,10 @@ export function simulateDaylight(room: DaylitRoom): Daylight {
   };
 }
 
+/**
+ * Divides the window in spots that each count as one point. `nearby` is added to the square of the distance, so that a
+ * spot does not blind a point that nearly touches it.
+ */
 function windowSpots({ near, far, bottom, top }: WindowOpening) {
   const [width, height] = [(far - near) / WINDOW_COLUMNS, (top - bottom) / WINDOW_ROWS];
   const places = Array.from({ length: WINDOW_ROWS * WINDOW_COLUMNS }, (_, i) => {
@@ -134,7 +138,8 @@ function windowSpots({ near, far, bottom, top }: WindowOpening) {
     const column = i % WINDOW_COLUMNS;
     return [bottom + (row + 0.5) * height, near + (column + 0.5) * width] as const;
   });
-  return { places, width, height, area: width * height };
+  const area = width * height;
+  return { places, width, height, area, nearby: area / Math.PI };
 }
 
 /** Directions around (0, 0, 1). Each one stands for an equal share of the light that a surface receives. */

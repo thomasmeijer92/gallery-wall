@@ -25,6 +25,12 @@ describe("simulateDaylight", () => {
     expect(far).toBeGreaterThan(0);
   });
 
+  it("spreads the light evenly next to a window in the corner", () => {
+    const cornered = simulateDaylight({ ...ROOM, window: { ...ROOM.window, near: 4, far: 144 } });
+    const column = Array.from({ length: 17 }, (_, i) => green(cornered.at([5, 40 + i * 5, 0], TOWARDS_ROOM)));
+    expect(Math.max(...column) / Math.min(...column)).toBeLessThan(2.5);
+  });
+
   it("reaches corners that see no window, because light bounces between the walls", () => {
     expect(green(daylight.at([0, 250, 300], [1, 0, 0]))).toBeGreaterThan(0.05);
   });
