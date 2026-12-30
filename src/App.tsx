@@ -65,7 +65,7 @@ export function App() {
         </div>
         {wasBroken && (
           <p className="panel-warning" role="status">
-            Deze link kon de tool niet lezen. Je ziet het voorbeeld.
+            Deze link werkt niet, misschien mist er een stuk. Je ziet nu het voorbeeld.
             <button className="panel-warning-close" type="button" onClick={closeWarning} aria-label="Melding sluiten">
               <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M6 6l8 8M14 6l-8 8" />
