@@ -60,12 +60,16 @@ export const CABINET = { width: 80, height: 83, depth: 30, door: 1.8, gap: 0.35,
 const BEHIND_COT = 74;
 /** Further from the gallery wall they would be out of the picture. */
 const MOST_FROM_WALL = 100;
+/** Between a cot in the corner on the right and the first cabinet. */
+const CLEAR = 5;
 
 /** Where the cabinets start along the wall on the right: two side by side, or one in a small room. */
-export function cabinetPlaces({ depth }: Room): readonly number[] {
-  const count = depth >= 2 * CABINET.width + 60 ? 2 : 1;
-  const middle = Math.min(MOST_FROM_WALL, (depth - count * CABINET.width) / 2);
-  const first = Math.max(COT.fromWall + BEHIND_COT, middle);
+export function cabinetPlaces(room: Room): readonly number[] {
+  const cot = cotPlace(room);
+  const count = room.depth >= 2 * CABINET.width + 60 ? 2 : 1;
+  const middle = Math.min(MOST_FROM_WALL, (room.depth - count * CABINET.width) / 2);
+  const isInCorner = cot.right > room.wallWidth - CABINET.depth;
+  const first = Math.max(COT.fromWall + BEHIND_COT, middle, isInCorner ? cot.front + CLEAR : 0);
   return Array.from({ length: count }, (_, i) => first + i * CABINET.width);
 }
 
