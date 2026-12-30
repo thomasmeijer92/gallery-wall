@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
 import { shareOf, valueAt, type Scale } from "./scale";
+import { isSideways, isTap, type Travel } from "./touchIntent";
 
 interface PillDragOptions {
   readonly value: number;
@@ -10,8 +11,11 @@ interface PillDragOptions {
 
 interface Drag {
   readonly pointerId: number;
+  readonly startX: number;
+  readonly startY: number;
   readonly gripOffset: number;
   readonly startValue: number;
+  /** A finger that may still be on its way to scroll the page. It changes nothing until it goes sideways. */
   readonly isUndecidedTouch: boolean;
 }
 
@@ -64,6 +68,12 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
     if (reached !== value) onChange(reached);
   }
 
+  function startCatchUp() {
+    setMotion("catch-up");
+    clearTimeout(catchUp.current);
+    catchUp.current = setTimeout(() => setMotion("track"), CATCH_UP_MS);
+  }
+
   function release() {
     clearTimeout(catchUp.current);
     drag.current = null;
@@ -97,24 +107,30 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
         const isUndecidedTouch = event.pointerType === "touch";
         drag.current = {
           pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
           gripOffset: isOnGrip ? distance : 0,
           startValue: value,
           isUndecidedTouch,
         };
         setIsDragging(true);
-        setMotion(isOnGrip ? "track" : "catch-up");
-        clearTimeout(catchUp.current);
-        catchUp.current = setTimeout(() => setMotion("track"), CATCH_UP_MS);
-        if (!isUndecidedTouch) follow(event.clientX, drag.current);
+        if (isUndecidedTouch) return;
+        if (isOnGrip) setMotion("track");
+        else startCatchUp();
+        follow(event.clientX, drag.current);
       },
       onPointerMove(event: PointerEvent<HTMLDivElement>) {
         if (drag.current?.pointerId !== event.pointerId) return;
-        drag.current = { ...drag.current, isUndecidedTouch: false };
+        if (drag.current.isUndecidedTouch) {
+          if (!isSideways(travelOf(event, drag.current))) return;
+          drag.current = { ...drag.current, isUndecidedTouch: false };
+          startCatchUp();
+        }
         follow(event.clientX, drag.current);
       },
       onPointerUp(event: PointerEvent<HTMLDivElement>) {
         if (drag.current?.pointerId !== event.pointerId) return;
-        if (drag.current.isUndecidedTouch) follow(event.clientX, drag.current);
+        if (drag.current.isUndecidedTouch && isTap(travelOf(event, drag.current))) follow(event.clientX, drag.current);
         release();
       },
       onPointerCancel(event: PointerEvent<HTMLDivElement>) {
@@ -126,4 +142,8 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
       },
     },
   };
+}
+
+function travelOf({ clientX, clientY }: PointerEvent, { startX, startY }: Drag): Travel {
+  return { x: clientX - startX, y: clientY - startY };
 }
