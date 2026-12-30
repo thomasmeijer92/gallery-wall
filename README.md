@@ -32,6 +32,9 @@ for every pull request.
 `npm run gate -- --since main` is quicker while you work. It runs only the tests that your changes since `main` can reach,
 or all of them after a change in the settings or in a shared test helper.
 
+Every night GitHub also runs `npm run gate:time`. It compares the gate with that of an earlier commit on the same machine
+and fails when the gate has become more than a fifth slower.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

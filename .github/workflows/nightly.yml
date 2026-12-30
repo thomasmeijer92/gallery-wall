@@ -1,0 +1,27 @@
+name: Nightly
+
+# Checks that take too long for every pull request. GitHub sends a mail when one of them fails.
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  pull_request:
+    paths:
+      - .github/workflows/nightly.yml
+      - scripts/gate-time.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  gate-time:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run gate:time
