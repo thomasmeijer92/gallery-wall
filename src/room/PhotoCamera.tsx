@@ -4,7 +4,8 @@ import type { Room } from "../design/design";
 import { composePhoto } from "./photo";
 
 const NEAR = 20;
-const BEHIND_WALL = 200;
+/** The garden outside the window goes on this far behind the gallery wall. */
+const BEHIND_WALL = 600;
 
 /** Looks straight at the gallery wall, so that the frames keep their shape while the rest of the room gets depth. */
 export function PhotoCamera({ room }: { readonly room: Room }) {
