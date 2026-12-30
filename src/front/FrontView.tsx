@@ -4,6 +4,7 @@ import type { Layout, PlacedFrame } from "../layout/solve";
 import { contour, FACE_WIDTH, toPath } from "../look/contour";
 import type { Outfit } from "../look/dress";
 import { drawMotif } from "../look/motifs";
+import { readableOn } from "../look/readable";
 import { cropFor } from "../pictures/crop";
 import type { Picture } from "../pictures/picture";
 import { CotFront } from "./CotFront";
@@ -39,7 +40,7 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
       className="front-view"
       viewBox={`${-MARGIN.side} ${-MARGIN.top} ${width} ${height}`}
       preserveAspectRatio="xMidYMin"
-      style={{ "--cm-per-px": cmPerPixel, "--wall": look.wall } as CSSProperties}
+      style={{ "--cm-per-px": cmPerPixel, "--wall": look.wall, "--on-wall": readableOn(look.wall) } as CSSProperties}
       role="img"
       aria-label={describe(layout, underside)}
     >
