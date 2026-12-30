@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, layoutRequestFor, type Hanging } from "../design/design";
 import { pinsInForce, setCount, setHeadroom, toggleCount, toggleHeadroom } from "./pins";
-import { countOf, solveLayout, type Counted, type Layout, type Pin } from "./solve";
+import { countOf, isLocked, solveLayout, type Counted, type Layout, type Pin } from "./solve";
 
 const total: Pin = { of: "total", count: 17, seed: 1 };
 const large: Pin = { of: "large", count: 4, seed: 1 };
@@ -23,14 +23,18 @@ function press(lock: Counted | "headroom", hanging: Hanging): Hanging {
   if (lock !== "headroom") {
     return { ...hanging, ...toggleCount(hanging, layout.pins, { of: lock, count: countOf(layout.mix, lock), seed }) };
   }
-  const { room } = EXAMPLE_DESIGN;
-  const cm = Math.round(room.ceiling - room.cot.height - hanging.clearance - layout.height);
-  return { ...hanging, ...toggleHeadroom(hanging, { cm, seed }) };
+  return { ...hanging, ...toggleHeadroom(hanging, { cm: Math.round(spaceAbove(hanging) - layout.height), seed }) };
+}
+
+/** From the underside of the wall to the ceiling. */
+function spaceAbove({ clearance }: Hanging): number {
+  const { ceiling, cot } = EXAMPLE_DESIGN.room;
+  return ceiling - cot.height - clearance;
 }
 
 const later = (hanging: Hanging, presses = 1): Hanging => ({ ...hanging, seed: hanging.seed + presses });
 
-describe("the pins to show", () => {
+describe("the pins in force", () => {
   it("are the ones that the layout meets for as long as the user sets no other", () => {
     const pins = [total, large, small];
     const met = [large, { ...small, count: 9 }];
@@ -38,12 +42,12 @@ describe("the pins to show", () => {
   });
 });
 
-describe("the pins to show while a layout for other pins is on its way", () => {
+describe("the pins in force while a layout for other pins is on its way", () => {
   it("are the newest one and the ones that the last layout met", () => {
     expect(pinsInForce([total, large, small], [total, large], [large])).toEqual([large, small]);
   });
 
-  it("show the count that the user has just set, also when the last layout met another", () => {
+  it("have the count that the user has just set, also when the last layout met another", () => {
     expect(pinsInForce([large, small], [large], [large, { ...small, count: 9 }])).toEqual([large, small]);
   });
 
@@ -56,7 +60,11 @@ describe("the pins to show while a layout for other pins is on its way", () => {
   it("lose a pin as soon as the user lets go of it", () => {
     expect(pinsInForce([large], [large, small], [large, small])).toEqual([large]);
     expect(pinsInForce([], [large], [large])).toEqual([]);
-    expect(pinsInForce([large, { ...small, openAt: 1 }], [large, small], [large, small])).toEqual([large]);
+  });
+
+  it("know that a lock was opened just now, so that a second press closes it", () => {
+    const open = { ...small, openAt: 1 };
+    expect(pinsInForce([large, open], [large, small], [large, small])).toEqual([large, open]);
   });
 });
 
@@ -92,10 +100,10 @@ describe("setting a number", () => {
 });
 
 describe.each([...COUNTED, "headroom"] as const)("the lock on %s", (lock) => {
-  const isShut = (hanging: Hanging) =>
-    lock === "headroom"
-      ? hanging.headroom !== null && hanging.headroom.openAt === undefined
-      : hang(hanging).pins.some(({ of }) => of === lock);
+  const isShut = (hanging: Hanging) => {
+    const wish = lock === "headroom" ? hanging.headroom : hang(hanging).pins.find(({ of }) => of === lock);
+    return wish ? isLocked(wish) : false;
+  };
 
   it("leaves the wall as it is when it closes, when it opens, and when it closes again", () => {
     for (const seed of [1, 2, 3, 4]) {
@@ -112,6 +120,19 @@ describe.each([...COUNTED, "headroom"] as const)("the lock on %s", (lock) => {
     }
   });
 
+  it("closes on what hangs now when its number had to give way after it opened", () => {
+    if (lock === "headroom") return;
+    const others = COUNTED.filter((of) => of !== lock);
+    for (const newer of others) {
+      const tooMany = { of: lock, count: 60, seed: 1, openAt: 1 };
+      const crowded = { ...start, pins: [tooMany, { of: newer, count: 1, seed: 1 }] };
+      const wall = hang(crowded);
+      const shut = press(lock, crowded);
+      expect(isShut(shut), newer).toBe(true);
+      expect(hang(shut).frames, newer).toEqual(wall.frames);
+    }
+  });
+
   it("leaves the next wall free once it is open", () => {
     for (const seed of [1, 2, 3, 4]) {
       const open = press(lock, later(press(lock, { ...start, seed })));
@@ -122,6 +143,16 @@ describe.each([...COUNTED, "headroom"] as const)("the lock on %s", (lock) => {
 });
 
 describe("two locks", () => {
+  it("leave the wall as it is, also when a wall without the first has the same height by chance", () => {
+    for (const seed of [2, 3]) {
+      for (const height of hang({ ...start, seed }).heights) {
+        const lower = { ...start, seed, ...setHeadroom(start, { cm: Math.round(spaceAbove(start) - height), seed }) };
+        const { frames } = hang(lower);
+        for (const of of COUNTED) expect(hang(press(of, lower)).frames, `${seed} ${height} ${of}`).toEqual(frames);
+      }
+    }
+  });
+
   it("leave the wall as it is, in whichever order they open and close", () => {
     for (const seed of [1, 2, 3]) {
       const locked = later(press("headroom", press("large", press("small", { ...start, seed }))), 2);

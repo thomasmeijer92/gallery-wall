@@ -64,7 +64,7 @@ describe("a link with a design in it", () => {
       ...EXAMPLE_DESIGN,
       hanging: {
         ...hanging,
-        headroom: { cm: 40, seed: 2, openAt: 5 },
+        headroom: { cm: 40, seed: 2, openAt: 5, olderThan: ["small", "large"] },
         pins: [{ of: "small", count: 3, seed: 1, openAt: 5 }, { of: "large", count: 2, seed: 4 }],
         seed: 5,
       },
