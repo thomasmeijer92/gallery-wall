@@ -62,7 +62,7 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
     >
       <div className="control-group">
         <AddPictures onAdd={add} control={addControl} />
-        <p className="note">Je foto's blijven op dit apparaat.</p>
+        <p className="note">Je foto's blijven op dit apparaat en gaan niet mee in de link.</p>
       </div>
       <p className="note" role="status">
         {isReading ? "Bezig met inlezen." : countNote(pictures.pictures.length, hanging)}
