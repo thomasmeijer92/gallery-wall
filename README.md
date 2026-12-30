@@ -26,9 +26,11 @@ Vite prints a local address. Open it in your browser.
 
 ## Checks
 
-- `npm run typecheck` checks the types.
-- `npm test` runs the unit tests.
-- `npm run build` checks that the site builds.
+`npm run gate` runs all checks at the same time: the types, the unit tests, and the build. GitHub runs the same command
+for every pull request.
+
+`npm run gate -- --since main` is quicker while you work. It runs only the tests that your changes since `main` can reach,
+or all of them after a change in the settings or in a shared test helper.
 
 ## Licence
 
