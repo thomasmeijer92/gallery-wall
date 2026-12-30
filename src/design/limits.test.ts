@@ -116,6 +116,24 @@ describe("settling a design", () => {
     expect(dropped.hanging.clearance).toBe(kept.hanging.clearance);
   });
 
+  it("settles decimals to whole centimetres that still fit together", () => {
+    const { room } = clampDesign({
+      ...example,
+      room: {
+        ...example.room,
+        to: 345.6,
+        from: 300.2,
+        cot: { ...example.room.cot, width: 94.4 },
+        window: { from: 200.3, width: 119.5, sill: 87.5, height: 210.5 },
+      },
+    });
+    const { cot, window, ...sides } = room;
+    for (const cm of Object.values({ ...sides, ...cot, ...window })) expect(Number.isInteger(cm)).toBe(true);
+    expect(cot.width).toBeLessThanOrEqual(room.to - room.from);
+    expect(window.from + window.width).toBeLessThanOrEqual(room.depth);
+    expect(window.sill + window.height).toBeLessThanOrEqual(room.ceiling);
+  });
+
   it("keeps at least one format and one colour", () => {
     const bare = clampDesign({
       ...example,

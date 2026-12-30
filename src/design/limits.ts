@@ -42,7 +42,11 @@ const LEAST_COT_WIDTH = 40;
 const LEAST_WINDOW = 30;
 const MATTRESS_UNDER_RAIL = 5;
 
-const whole = (min: number, max: number): Limit => ({ min, max: Math.max(min, max), step: 1 });
+/** A limit can lean on a measurement that is not settled yet and still has decimals, so both ends move inwards. */
+const whole = (min: number, max: number): Limit => {
+  const least = Math.ceil(min);
+  return { min: least, max: Math.max(least, Math.floor(max)), step: 1 };
+};
 
 /**
  * Every measurement, in the order in which clampDesign settles them, so each one comes after the measurements its
