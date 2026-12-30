@@ -1,5 +1,5 @@
 .copy-link {
-  min-width: 9.25rem;
+  min-width: min(9.25rem, 100%);
 }
 
 .copy-link-status {

@@ -35,7 +35,7 @@
   display: grid;
   gap: 0.75rem;
   padding: 0.875rem 1rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: var(--track);
 }
 
@@ -111,7 +111,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .thumb-remove:hover::before {
-    background: #f2f2f2;
+    background: var(--track);
   }
 }
 

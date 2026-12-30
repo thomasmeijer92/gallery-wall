@@ -4,7 +4,12 @@
   --paper: #ffffff;
   --track: #f1f1f1;
   --line: #e4e4e4;
+  /** The track under the mouse. */
+  --hover: #e6e6e6;
+  /** Keeps the edge of a light colour visible on white. */
+  --hairline: rgb(0 0 0 / 0.14);
   --radius-stage: 28px;
+  --radius-card: 1rem;
   --tabs-height: 5rem;
   --notch-left: env(safe-area-inset-left, 0px);
   --notch-right: env(safe-area-inset-right, 0px);
@@ -51,8 +56,12 @@ select {
   color: inherit;
 }
 
-button {
+button,
+label {
   touch-action: manipulation;
+}
+
+button {
   user-select: none;
   -webkit-user-select: none;
 }
@@ -105,7 +114,7 @@ button {
 
 .stage-bar .tabs {
   --track: #ffffff;
-  --paper: #ededed;
+  --paper: var(--hover);
   box-shadow: 0 2px 12px rgb(0 0 0 / 0.1);
 }
 
@@ -175,8 +184,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  height: 2.75rem;
-  padding: 0 1.125rem 0 1rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1.125rem 0.25rem 1rem;
   border: 0;
   border-radius: 999px;
   background: var(--ink);
@@ -184,7 +193,8 @@ button {
   font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
   transition:
     scale 160ms var(--ease-out),
@@ -208,8 +218,10 @@ button {
   gap: 0.5rem;
 }
 
+/** Buttons share a row while their text fits on one line. With large text a button gets a row, and wraps, of its own. */
 .button-row .button {
   flex: 1 1 0;
+  min-width: fit-content;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -218,7 +230,7 @@ button {
   }
 
   .button-quiet:hover {
-    background: #e6e6e6;
+    background: var(--hover);
   }
 }
 
@@ -259,6 +271,7 @@ button {
 
 .panel {
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   scroll-padding-top: var(--tabs-height);
   padding: 1.5rem calc(1.5rem + var(--notch-right)) calc(1.5rem + var(--home-bar)) 1.5rem;
@@ -300,7 +313,7 @@ button {
   gap: 0.5rem;
   margin-top: 0.875rem;
   padding: 0.5rem 0.5rem 0.5rem 0.875rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: var(--track);
   font-size: 0.8125rem;
   text-wrap: pretty;
@@ -393,7 +406,8 @@ button {
 
   .stage-shuffle {
     justify-content: center;
-    width: 2.75rem;
+    width: min(2.75rem, 14vw);
+    min-height: min(2.75rem, 14vw);
     padding: 0;
   }
 

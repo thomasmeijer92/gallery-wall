@@ -29,7 +29,7 @@
   height: 1.75rem;
   border-radius: 50%;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  box-shadow: inset 0 0 0 1px var(--hairline);
   transition: transform 160ms var(--ease-out);
 }
 
@@ -50,6 +50,12 @@
 .swatch:has(:checked)::after {
   opacity: 1;
   transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .swatch:hover::before {
+    transform: scale(1.08);
+  }
 }
 
 .swatch:active::before {
