@@ -245,14 +245,14 @@ button {
   top: -1.5rem;
   z-index: 1;
   margin-inline: -1.5rem;
-  padding: 1.25rem 1.5rem 1rem;
+  padding: 1.25rem 1.5rem 0.6875rem;
   background: var(--paper);
 }
 
 .settings {
   display: grid;
   gap: 1.75rem;
-  padding-top: 0.5rem;
+  padding-top: 0.8125rem;
 }
 
 .panel-head {
