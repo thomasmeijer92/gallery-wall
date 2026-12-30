@@ -12,9 +12,10 @@ interface PictureControlsProps {
   /** The number of frames that suits the pictures better. Null when the wall already has it. */
   readonly betterCount: number | null;
   readonly onMatchFrames: () => void;
+  readonly onDivide: () => void;
 }
 
-export function PictureControls({ pictures, hanging, betterCount, onMatchFrames }: PictureControlsProps) {
+export function PictureControls({ pictures, hanging, betterCount, onMatchFrames, onDivide }: PictureControlsProps) {
   const { pictures: all, reading, unreadable, areKept, canRestore } = pictures;
   const addControl = useRef<HTMLInputElement>(null);
   const divideControl = useRef<HTMLButtonElement>(null);
@@ -87,7 +88,7 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames 
       <div className="control-group">
         {all.length > 0 && (
           <div className="button-row">
-            <button ref={divideControl} className="button button-quiet" type="button" onClick={pictures.divideAgain}>
+            <button ref={divideControl} className="button button-quiet" type="button" onClick={onDivide}>
               Wissel foto’s
             </button>
             {betterCount !== null && (
