@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Tabs } from "./controls/Tabs";
-import { EXAMPLE_DESIGN, type Hanging } from "./design/design";
+import type { Hanging } from "./design/design";
 import { useSolvedDesign } from "./design/useSolvedDesign";
 import { dressFrames, type FrameStyle } from "./look/dress";
 import { LayoutControls } from "./panel/LayoutControls";
@@ -9,6 +9,8 @@ import { StyleControls } from "./panel/StyleControls";
 import { hangPictures } from "./pictures/hangPictures";
 import { pinsForPictures } from "./pictures/matchFrames";
 import { usePictures } from "./pictures/usePictures";
+import { CopyLinkButton } from "./share/CopyLinkButton";
+import { useLinkedDesign } from "./share/useLinkedDesign";
 import { Stage } from "./Stage";
 
 type PanelTab = "layout" | "style" | "pictures";
@@ -20,7 +22,7 @@ const PANEL_TABS = [
 ] as const satisfies readonly { id: PanelTab; label: string }[];
 
 export function App() {
-  const [design, setDesign] = useState(EXAMPLE_DESIGN);
+  const { design, link, setDesign, wasBroken, forget } = useLinkedDesign();
   const [tab, setTab] = useState<PanelTab>("layout");
   const { shown, layout, isUpToDate } = useSolvedDesign(design);
   const outfits = useMemo(() => dressFrames(layout?.frames ?? [], shown.look.frames), [layout, shown.look.frames]);
@@ -45,7 +47,20 @@ export function App() {
         onShuffle={() => changeHanging({ seed: design.hanging.seed + 1 })}
       />
       <aside className="panel">
-        <h1 className="panel-title">Gallery wall</h1>
+        <div className="panel-head">
+          <h1 className="panel-title">Gallery wall</h1>
+          <CopyLinkButton link={link} />
+        </div>
+        {wasBroken && (
+          <p className="panel-warning" role="status">
+            Deze link kon de tool niet lezen. Je ziet het voorbeeld.
+            <button className="panel-warning-close" type="button" onClick={forget} aria-label="Melding sluiten">
+              <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M6 6l8 8M14 6l-8 8" />
+              </svg>
+            </button>
+          </p>
+        )}
         <div className="panel-tabs">
           <Tabs label="Instellingen" tabs={PANEL_TABS} selected={tab} onSelect={setTab} controls="settings" />
         </div>
