@@ -103,7 +103,14 @@ function shine({ light, sun, sky, room: indoors }: LightAnswer, model: RoomModel
   let at = 0;
   for (const { geometry } of model.surfaces) {
     const length = geometry.getAttribute("position").count * 3;
-    geometry.setAttribute("light", new BufferAttribute(light.subarray(at, at + length), 3));
+    const own = light.subarray(at, at + length);
+    const known = geometry.getAttribute("light");
+    if (known instanceof BufferAttribute) {
+      known.copyArray(own);
+      known.needsUpdate = true;
+    } else {
+      geometry.setAttribute("light", new BufferAttribute(own, 3));
+    }
     at += length;
   }
   const { near, far, bottom, top, blind } = model.opening;
