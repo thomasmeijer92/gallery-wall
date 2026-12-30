@@ -174,6 +174,6 @@ export function rug(room: Room): Surface {
   return {
     finish: "rug",
     geometry: turned(plus(centre, UP, top), UP, rings, RUG_SEGMENTS),
-    grid: { columns: RUG_SEGMENTS + 1, rows: rings.length },
+    grid: { columns: RUG_SEGMENTS + 1, rows: rings.length, isRound: true },
   };
 }

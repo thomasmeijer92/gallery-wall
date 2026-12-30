@@ -73,6 +73,22 @@ describe("bakeLight", () => {
     expect(Math.max(...steps)).toBeLessThan(0.03);
   });
 
+  it("closes the light on a round sheet, where its last column meets its first", () => {
+    const columns = 25;
+    const points = [60, 40, 20].flatMap((radius) =>
+      Array.from({ length: columns }, (_, column) => {
+        const angle = (column / (columns - 1)) * 2 * Math.PI;
+        const place: Triple = [90 + radius * Math.cos(angle), 1, 120 + radius * Math.sin(angle)];
+        return { place, normal: [0, 1, 0] as Triple };
+      }),
+    );
+    const { light } = bakeLight({ ...questionAbout(points), sheets: [{ first: 0, columns, rows: 3, isRound: true }] });
+    for (const row of [0, 1, 2]) {
+      const [first, last] = [row * columns, (row + 1) * columns - 1].map((point) => light.slice(point * 3, point * 3 + 3));
+      expect(last).toEqual(first);
+    }
+  });
+
   it("warms the sun", () => {
     const [red, , blue] = bakeLight(questionAbout([REFERENCE])).sun;
     expect(red).toBeGreaterThan(blue);
