@@ -47,6 +47,8 @@ export interface Hanging {
   readonly headroom: number | null;
   readonly gap: number;
   readonly rim: number;
+  /** From the top edge of a frame down to the hooks on its back. */
+  readonly hook: number;
   readonly formats: readonly FormatId[];
   readonly owned: { readonly format: FormatId; readonly count: number };
   readonly pins: readonly Pin[];
@@ -88,6 +90,7 @@ export const EXAMPLE_DESIGN: Design = {
     headroom: null,
     gap: 5,
     rim: 3,
+    hook: 3,
     formats: DEFAULT_FORMATS,
     owned: { format: "50x70", count: 2 },
     pins: [],

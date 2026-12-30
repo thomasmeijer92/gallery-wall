@@ -1,30 +1,33 @@
 import type { Outfit } from "../look/dress";
 import { centimetres } from "./centimetres";
-import type { PlannedFrame } from "./hangingPlan";
+import type { HangingPlan, PlannedFrame } from "./hangingPlan";
 import { lookName } from "./shoppingList";
 
 interface PlanTableProps {
-  readonly frames: readonly PlannedFrame[];
+  readonly plan: HangingPlan;
   readonly outfits: ReadonlyMap<string, Outfit>;
 }
 
 interface Column {
   readonly label: string;
-  readonly valueOf: (frame: PlannedFrame) => string;
+  readonly valueOf: (frame: PlannedFrame, levelLine: number) => number;
 }
 
 const COLUMNS = [
-  { label: "Links", valueOf: ({ left }) => centimetres(left) },
-  { label: "Rechts", valueOf: ({ right }) => centimetres(right) },
-  { label: "Onderkant", valueOf: ({ bottom }) => centimetres(bottom) },
-  { label: "Bovenkant", valueOf: ({ top }) => centimetres(top) },
-  { label: "Schroef links", valueOf: ({ screws }) => centimetres(screws[0].x) },
-  { label: "Schroef rechts", valueOf: ({ screws }) => centimetres(screws[1].x) },
-  { label: "Hoogte schroeven", valueOf: ({ screws }) => centimetres(screws[0].height) },
+  { label: "Breed", valueOf: ({ left, right }) => right - left },
+  { label: "Hoog", valueOf: ({ bottom, top }) => top - bottom },
+  { label: "Links", valueOf: ({ left }) => left },
+  { label: "Onderkant", valueOf: ({ bottom }, levelLine) => bottom - levelLine },
+  { label: "Schroef links", valueOf: ({ screws }) => screws[0].x },
+  { label: "Schroef rechts", valueOf: ({ screws }) => screws[1].x },
+  { label: "Hoogte schroeven", valueOf: ({ screws }, levelLine) => screws[0].height - levelLine },
 ] as const satisfies readonly Column[];
 
-/** The measurements per frame. On a narrow screen every row becomes a card, so the table never scrolls sideways. */
-export function PlanTable({ frames, outfits }: PlanTableProps) {
+/**
+ * The measurements per frame. Heights count from the level line, because a floor is rarely level itself. On a narrow
+ * screen every row becomes a card, so the table never scrolls sideways.
+ */
+export function PlanTable({ plan: { frames, levelLine }, outfits }: PlanTableProps) {
   return (
     <table className="plan-table" role="table">
       <thead role="rowgroup">
@@ -58,7 +61,7 @@ export function PlanTable({ frames, outfits }: PlanTableProps) {
               </td>
               {COLUMNS.map(({ label, valueOf }) => (
                 <td key={label} role="cell" data-label={label}>
-                  {valueOf(frame)}
+                  {centimetres(valueOf(frame, levelLine))}
                 </td>
               ))}
             </tr>

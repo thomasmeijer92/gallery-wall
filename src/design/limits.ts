@@ -31,6 +31,7 @@ export type Measurement =
   | "sill"
   | "windowHeight"
   | "rim"
+  | "hook"
   | "gap"
   | "clearance"
   | "ownedCount";
@@ -118,6 +119,11 @@ const MEASURES: Readonly<Record<Measurement, Measure>> = {
     read: ({ hanging }) => hanging.rim,
     set: (design, rim) => withHanging(design, { rim }),
     limit: () => whole(0, 7),
+  },
+  hook: {
+    read: ({ hanging }) => hanging.hook,
+    set: (design, hook) => withHanging(design, { hook }),
+    limit: () => whole(0, 10),
   },
   gap: {
     read: ({ hanging }) => hanging.gap,

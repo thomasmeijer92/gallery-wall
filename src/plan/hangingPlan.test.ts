@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hangingPlan, SCREW_UNDER_TOP, type PlannedFrame } from "./hangingPlan";
+import { hangingPlan, type PlannedFrame } from "./hangingPlan";
 import { wallOf } from "./wall.fixture";
 
 const WALLS = [
@@ -96,9 +96,16 @@ describe("the hanging plan", () => {
       expect(left.x - frame.left).toBe(frame.right - right.x);
       expect(Math.abs(right.x - left.x - (frame.right - frame.left) / 2)).toBeLessThanOrEqual(0.5);
       expect(left.height).toBe(right.height);
-      expect(frame.top - left.height).toBe(SCREW_UNDER_TOP);
+      expect(frame.top - left.height).toBe(design.hanging.hook);
       expect(left.height).toBeGreaterThan(frame.bottom);
     }
+  });
+
+  it("moves the screws along with the hooks of your own frames", () => {
+    const { design, layout } = wallOf({ count: 8 });
+    const lower = { ...design, hanging: { ...design.hanging, hook: 7 } };
+    const heights = (from: typeof design) => hangingPlan(from, layout).frames.map(({ screws }) => screws[0].height);
+    expect(heights(lower)).toEqual(heights(design).map((height) => height - 4));
   });
 });
 

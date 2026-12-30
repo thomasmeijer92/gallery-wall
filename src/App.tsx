@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Tabs } from "./controls/Tabs";
 import type { Hanging, Look } from "./design/design";
+import { setMeasurement } from "./design/limits";
 import { useSolvedDesign } from "./design/useSolvedDesign";
 import { dressFrames } from "./look/dress";
 import { LayoutControls } from "./panel/LayoutControls";
@@ -92,7 +93,12 @@ export function App() {
           )}
           {tab === "room" && <RoomControls design={design} onChange={setDesign} />}
         </div>
-        <PlanDialog design={shown} layout={layout} outfits={outfits} />
+        <PlanDialog
+          design={shown}
+          layout={layout}
+          outfits={outfits}
+          onHook={(hook) => setDesign((old) => setMeasurement(old, "hook", hook))}
+        />
       </aside>
     </div>
   );
