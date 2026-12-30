@@ -1,3 +1,4 @@
+import { groupBy } from "../groupBy";
 import { addMix, countFrames, EPSILON, type Block, type Flex, type Mix } from "./blocks";
 import type { Random } from "./random";
 
@@ -47,14 +48,7 @@ function heightsThatColumnsShare(columns: readonly Block[]): number[] {
 }
 
 function groupByMix(blocks: readonly Block[]): Column[] {
-  const groups = new Map<string, Block[]>();
-  for (const block of blocks) {
-    const { small, medium, large } = block.mix;
-    const key = `${small},${medium},${large},${block.owned}`;
-    const group = groups.get(key);
-    if (group) group.push(block);
-    else groups.set(key, [block]);
-  }
+  const groups = groupBy(blocks, ({ mix, owned }) => `${mix.small},${mix.medium},${mix.large},${owned}`);
   return [...groups.values()].flatMap((group) => {
     const [first] = group.sort((a, b) => a.width.min - b.width.min);
     return first ? { mix: first.mix, owned: first.owned, narrowest: first.width.min, blocks: group } : [];
