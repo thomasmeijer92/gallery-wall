@@ -86,7 +86,11 @@ export function App() {
           )}
           {tab === "style" && (
             <>
-              <StyleControls style={design.look.frames} onChange={(frames) => changeLook({ frames })} />
+              <StyleControls
+                style={design.look.frames}
+                hasOwned={design.hanging.owned.count > 0}
+                onChange={(frames) => changeLook({ frames })}
+              />
               <RoomColours look={design.look} onChange={changeLook} />
             </>
           )}
