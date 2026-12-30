@@ -44,6 +44,7 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
               onPin={(pins) => onChange({ pins })}
             />
           ))}
+          <p className="note">Zet een aantal vast en de rest past zich aan.</p>
         </div>
       )}
       <div className="control-group">

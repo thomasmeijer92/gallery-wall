@@ -107,7 +107,7 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
           <div className="control-group">
             <div className="button-row">
               <button ref={divideControl} className="button button-quiet" type="button" onClick={divideAgain}>
-                Anders verdelen
+                Wissel foto's
               </button>
               {onMatchFrames && (
                 <button className="button button-quiet" type="button" onClick={matchAndStay}>

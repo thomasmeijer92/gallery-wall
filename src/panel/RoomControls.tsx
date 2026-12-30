@@ -90,7 +90,7 @@ export function RoomControls({ design, onChange, undo, onUndoChange }: RoomContr
           </div>
         </fieldset>
       </Group>
-      <Group legend="Formaten die mee mogen doen">
+      <Group legend="Formaten om uit te kiezen">
         <div className="formats">
           {FORMAT_IDS.map((format) => (
             <label key={format} className="format">

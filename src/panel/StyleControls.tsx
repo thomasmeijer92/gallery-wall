@@ -24,7 +24,7 @@ export function StyleControls({ style, hasOwned, onChange }: StyleControlsProps)
       />
       <div className="button-row">
         <button className="button button-quiet" type="button" onClick={() => onChange({ ...style, seed: style.seed + 1 })}>
-          Anders verdelen
+          Wissel kleuren
         </button>
         <button className="button button-quiet" type="button" onClick={() => onChange(surprise(style))}>
           Verras me
