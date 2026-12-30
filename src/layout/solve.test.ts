@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FORMATS, FORMATS } from "./formats";
-import { countOf, solveLayout, type Layout, type LayoutRequest, type Pin, type PlacedFrame } from "./solve";
+import {
+  countOf,
+  looksTheSame,
+  solveLayout,
+  type Layout,
+  type LayoutRequest,
+  type Pin,
+  type PinnedLength,
+  type PlacedFrame,
+} from "./solve";
 
 const wall: LayoutRequest = {
   maxWidth: 280,
@@ -21,7 +30,9 @@ function solve(change: Partial<LayoutRequest> = {}): Layout {
   return layout;
 }
 
-const total = (count: number): Pin => ({ of: "total", count });
+const pin = (of: Pin["of"], count: number, seed = wall.seed): Pin => ({ of, count, seed });
+const total = (count: number) => pin("total", count);
+const high = (cm: number, seed = wall.seed): PinnedLength => ({ cm, seed });
 
 describe("a straight, aligned block", () => {
   for (const gap of [0, 2, 5, 9, 15]) {
@@ -81,7 +92,7 @@ describe("the frames the user already has", () => {
   it("stay in when their size is switched off for new frames, and no other frame gets that size", () => {
     const formats = DEFAULT_FORMATS.filter((format) => format !== "50x70");
     for (let seed = 1; seed <= 20; seed++) {
-      const { frames } = solve({ formats, seed, pins: [{ of: "large", count: 4 }] });
+      const { frames } = solve({ formats, seed, pins: [pin("large", 4)] });
       expect(frames.filter((frame) => frame.format === "50x70").map((frame) => frame.owned)).toEqual([true, true]);
     }
   });
@@ -109,15 +120,15 @@ describe("the frames the user already has", () => {
 
 describe("the numbers the user sets", () => {
   it("are met while the other sizes fill the wall", () => {
-    for (const pin of [{ of: "small", count: 3 }, { of: "large", count: 3 }, { of: "medium", count: 5 }] as const) {
-      const layout = solve({ pins: [pin] });
-      expect(layout.mix[pin.of]).toBe(pin.count);
-      expect(layout.pins).toEqual([pin]);
+    for (const [of, count] of [["small", 3], ["large", 3], ["medium", 5]] as const) {
+      const layout = solve({ pins: [pin(of, count)] });
+      expect(layout.mix[of]).toBe(count);
+      expect(layout.pins).toEqual([pin(of, count)]);
     }
   });
 
   it("are met together when a mix exists", () => {
-    const pins: Pin[] = [total(14), { of: "large", count: 3 }];
+    const pins = [total(14), pin("large", 3)];
     const layout = solve({ pins });
     expect(layout.frames).toHaveLength(14);
     expect(layout.mix.large).toBe(3);
@@ -125,9 +136,9 @@ describe("the numbers the user sets", () => {
   });
 
   it("give way from old to new when they contradict each other", () => {
-    const layout = solve({ pins: [total(8), { of: "small", count: 12 }] });
+    const layout = solve({ pins: [total(8), pin("small", 12)] });
     expect(layout.mix.small).toBe(12);
-    expect(layout.pins).toEqual([{ of: "small", count: 12 }]);
+    expect(layout.pins).toEqual([pin("small", 12)]);
   });
 
   it("leave the wall as it is when they are the numbers in view", () => {
@@ -135,10 +146,10 @@ describe("the numbers the user sets", () => {
       for (let seed = 1; seed <= 6; seed++) {
         const seen = { gap, seed, idealHeight: 75 };
         const { mix, frames, height } = solve(seen);
-        expect(solve({ ...seen, height: 140 - Math.round(140 - height) }).frames).toEqual(frames);
+        expect(solve({ ...seen, height: high(Math.round(height), seed) }).frames).toEqual(frames);
         const pins: Pin[] = [];
         for (const of of ["large", "total", "small", "medium"] as const) {
-          pins.push({ of, count: countOf(mix, of) });
+          pins.push(pin(of, countOf(mix, of), seed));
           const locked = solve({ ...seen, pins });
           expect(locked.frames).toEqual(frames);
           expect(locked.pins).toEqual(pins);
@@ -147,10 +158,26 @@ describe("the numbers the user sets", () => {
     }
   });
 
+  it("stay on their sliders when a lock keeps a wall of a height that no other wall gets", () => {
+    for (const seed of [1, 3, 4, 6]) {
+      const seen = { maxWidth: 180, idealHeight: 75, gap: 2, seed };
+      const { mix, counts } = solve({ ...seen, height: high(Math.round(solve(seen).height), seed) });
+      for (const of of ["total", "small", "medium", "large"] as const) expect(counts[of]).toContain(countOf(mix, of));
+    }
+  });
+
+  it("all move to the nearest number that fits when a newer wish leaves no room for them", () => {
+    const pins = [pin("small", 9), total(12)];
+    const { heights } = solve({ idealHeight: 75, pins });
+    const lowest = solve({ idealHeight: 75, pins, height: high(heights[0] ?? NaN) });
+    expect(lowest.pins.map(({ of }) => of)).toEqual(["small", "total"]);
+    expect(lowest.mix.small).toBe(lowest.pins[0]?.count);
+  });
+
   it("move to the nearest number that fits", () => {
     const { counts } = solve();
     expect(solve({ pins: [total(99)] }).frames).toHaveLength(Math.max(...counts.total));
-    expect(solve({ pins: [{ of: "large", count: 0 }] }).mix.large).toBe(2);
+    expect(solve({ pins: [pin("large", 0)] }).mix.large).toBe(2);
   });
 });
 
@@ -171,7 +198,7 @@ describe("the height of the block", () => {
       const { heights } = solve({ ...low, gap });
       expect(heights.length).toBeGreaterThan(4);
       for (const height of heights) {
-        const layout = solve({ ...low, gap, height });
+        const layout = solve({ ...low, gap, height: high(height) });
         expect(layout.height).toBeCloseTo(height);
         expect(layout.heights).toEqual(heights);
       }
@@ -180,9 +207,9 @@ describe("the height of the block", () => {
 
   it("is the nearest height that exists when the user asks for another, and the counts follow", () => {
     const { heights, counts } = solve(low);
-    expect(solve({ ...low, height: -1000 }).height).toBeCloseTo(heights[0] ?? NaN);
-    expect(solve({ ...low, height: 1000 }).height).toBeGreaterThanOrEqual(heights.at(-1) ?? NaN);
-    expect(solve({ ...low, height: 1000 }).counts.total[0]).toBeGreaterThan(counts.total[0] ?? NaN);
+    expect(solve({ ...low, height: high(-1000) }).height).toBeCloseTo(heights[0] ?? NaN);
+    expect(solve({ ...low, height: high(1000) }).height).toBeGreaterThanOrEqual(heights.at(-1) ?? NaN);
+    expect(solve({ ...low, height: high(1000) }).counts.total[0]).toBeGreaterThan(counts.total[0] ?? NaN);
   });
 
   it("does not trade the variety of the frames for a lower block", () => {
@@ -201,7 +228,7 @@ describe("the numbers that a slider offers", () => {
     expect(counts.total).not.toContain(5);
     for (const of of ["total", "small", "medium", "large"] as const) {
       for (let count = 0; count <= Math.max(...counts[of]); count++) {
-        const { mix } = solve({ ...narrow, pins: [{ of, count }] });
+        const { mix } = solve({ ...narrow, pins: [pin(of, count)] });
         expect(countOf(mix, of) === count).toBe(counts[of].includes(count));
       }
     }
@@ -222,6 +249,18 @@ describe("the seed", () => {
     for (const maxWidth of [180, 280, 600]) {
       const mixes = Array.from({ length: 10 }, (_, seed) => JSON.stringify(solve({ maxWidth, idealHeight: 75, seed }).mix));
       for (const [i, mix] of mixes.entries()) expect(mix).not.toBe(mixes[i + 1]);
+    }
+  });
+
+  it("brings another layout after a lock on what is in view", () => {
+    for (const seed of [1, 3, 5]) {
+      const seen = { maxWidth: 250, idealHeight: 75, gap: 3, seed };
+      const { frames, height, mix } = solve(seen);
+      for (const lock of [{ height: high(Math.round(height), seed) }, { pins: [pin("total", countOf(mix, "total"), seed)] }]) {
+        expect(looksTheSame(solve({ ...seen, ...lock }).frames, frames)).toBe(true);
+        const next = [1, 2].map((press) => solve({ ...seen, ...lock, seed: seed + press }));
+        expect(next.some((layout) => !looksTheSame(layout.frames, frames))).toBe(true);
+      }
     }
   });
 

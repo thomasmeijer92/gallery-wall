@@ -14,6 +14,14 @@ export type Counted = "total" | SizeClass;
 export interface Pin {
   readonly of: Counted;
   readonly count: number;
+  /** The seed of the wall that was in view at that moment. */
+  readonly seed: number;
+}
+
+/** A length that the user has set, with the seed of the wall that was in view at that moment. */
+export interface PinnedLength {
+  readonly cm: number;
+  readonly seed: number;
 }
 
 export interface LayoutRequest {
@@ -22,7 +30,7 @@ export interface LayoutRequest {
   /** The height the block aims for. More or larger frames than fit well in it push the block up, as far as maxHeight. */
   readonly idealHeight: number;
   /** The height that the user has set, or null to leave it to the tool. The block gets the nearest height that exists. */
-  readonly height: number | null;
+  readonly height: PinnedLength | null;
   readonly gap: number;
   /** How much wider and higher a frame is than the picture size it is sold by. */
   readonly rim: number;
@@ -48,7 +56,10 @@ export interface Layout {
   readonly gaps: Range;
   /** The pins that this layout meets, each moved to the nearest count that fits. */
   readonly pins: readonly Pin[];
-  /** The numbers of frames that a layout of this height can have, lowest first. A number between them can be missing. */
+  /**
+   * The numbers of frames that a layout of this height can have, and those of this layout, lowest first. A number
+   * between them can be missing.
+   */
   readonly counts: Readonly<Record<Counted, readonly number[]>>;
   /** Every height that a block on this wall can have, lowest first, whatever height the user has set. */
   readonly heights: readonly number[];
@@ -86,22 +97,33 @@ const LEAST_PLAY = 1;
 const MOST_PLAY = 3;
 const HARD_TO_SEE_SHARE = 0.2;
 
-/** Finds a layout for all the wishes. When the wall in view already meets the last one, it stays as it is. */
+/** Finds a layout for all the wishes. A wall stays as it is when the user locks what is already in view. */
 export function solveLayout(request: LayoutRequest): Layout | null {
   const fresh = wallOnce(request, () => hang(request));
   const inView = fresh && wallInView(request);
-  return inView ? { ...inView, counts: fresh.counts, hasOthers: fresh.hasOthers } : fresh;
+  if (!inView) return fresh;
+  const hasOthers = fresh.hasOthers || !looksTheSame(fresh.frames, inView.frames);
+  return { ...inView, counts: withInView(fresh.counts, inView.mix), hasOthers };
 }
 
-/** The layout without one of the wishes, when it meets that one too. So a visitor can lock any number in view. */
+/** The wall in view can have a height that no fresh wall gets, so its own numbers can be missing in the lists. */
+function withInView(counts: Layout["counts"], mix: Mix): Layout["counts"] {
+  const also = (of: Counted) => [...new Set([...counts[of], countOf(mix, of)])].sort((a, b) => a - b);
+  return { total: also("total"), small: also("small"), medium: also("medium"), large: also("large") };
+}
+
+/**
+ * The layout without one of the wishes, when the user made that wish with this layout in view and it is met already.
+ * Any later seed hangs a new wall, or the next one would often be this one again.
+ */
 function wallInView(request: LayoutRequest): Layout | null {
-  const { height, pins } = request;
-  if (height !== null) {
+  const { height, pins, seed } = request;
+  if (height?.seed === seed) {
     const free = solveLayout({ ...request, height: null });
-    if (free && Math.round(height - free.height) === 0) return free;
+    if (free && Math.round(height.cm - free.height) === 0) return free;
   }
   const newest = pins.at(-1);
-  if (newest) {
+  if (newest?.seed === seed) {
     const before = solveLayout({ ...request, pins: pins.slice(0, -1) });
     if (before && countOf(before.mix, newest.of) === newest.count) return { ...before, pins: [...before.pins, newest] };
   }
@@ -116,7 +138,7 @@ function hang(request: LayoutRequest): Layout | null {
   if (everything.length === 0) return null;
 
   const heights = heightsOf(everything);
-  const height = request.height === null ? null : nearest(heights, request.height);
+  const height = request.height === null ? null : nearest(heights, request.height.cm);
   const candidates = height === null ? everything : everything.filter(({ option }) => option.height === height);
   const wall: Wall = { ...request, idealHeight: height ?? request.idealHeight };
   const { pins, matching } = honour(request.pins, candidates);
@@ -228,11 +250,11 @@ function honour(pins: readonly Pin[], candidates: readonly Candidate[]) {
   let matching = candidates;
   const met: Pin[] = [];
   for (const pin of pins.toReversed()) {
-    const count = met.length === 0 ? nearest(candidates.map(({ mix }) => countOf(mix, pin.of)), pin.count) : pin.count;
+    const count = nearest(candidates.map(({ mix }) => countOf(mix, pin.of)), pin.count);
     const narrowed = matching.filter(({ mix }) => countOf(mix, pin.of) === count);
     if (narrowed.length === 0) continue;
     matching = narrowed;
-    met.unshift({ of: pin.of, count });
+    met.unshift({ ...pin, count });
   }
   return { pins: met, matching };
 }
@@ -243,7 +265,7 @@ function arrange(columns: readonly Block[], request: LayoutRequest, gap: Flex, r
   if (!height) throw new Error("Columns of one height option must share a height");
   const gapCount = ordered.length - 1;
   const width = ordered.reduce((sum, column) => sum + column.width.ideal, gap.ideal * gapCount);
-  const wished = Math.min(Math.max(request.height ?? height.ideal, height.min), height.max);
+  const wished = Math.min(Math.max(request.height?.cm ?? height.ideal, height.min), height.max);
   const size = { width: Math.min(width, request.maxWidth), height: Math.min(wished, request.maxHeight) };
   return place(ordered, size, gap);
 }

@@ -1,5 +1,5 @@
 import { DEFAULT_FORMATS, type FormatId } from "../layout/formats";
-import type { LayoutRequest, Pin } from "../layout/solve";
+import type { LayoutRequest, Pin, PinnedLength } from "../layout/solve";
 import { PALETTES } from "../look/colours";
 import type { FrameStyle } from "../look/dress";
 import { eyeLevelFor } from "./eyeLevel";
@@ -44,7 +44,7 @@ export interface Hanging {
    * From the top of the gallery wall to the ceiling, or null to leave it to the tool, which hangs the middle near eye
    * level. Like a pin it is a wish: the layout comes as close to it as the frames allow.
    */
-  readonly headroom: number | null;
+  readonly headroom: PinnedLength | null;
   readonly gap: number;
   readonly rim: number;
   /** From the top edge of a frame down to the hooks on its back. */
@@ -129,7 +129,7 @@ export function layoutRequestFor(room: Room, hanging: Hanging): LayoutRequest {
     maxWidth: room.to - room.from,
     maxHeight,
     idealHeight: Math.min(aroundEyeLevel, maxHeight),
-    height: headroom === null ? null : spaceAbove - headroom,
+    height: headroom && { cm: spaceAbove - headroom.cm, seed: headroom.seed },
     gap,
     rim,
     formats,

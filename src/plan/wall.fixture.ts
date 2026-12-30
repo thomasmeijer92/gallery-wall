@@ -10,9 +10,10 @@ interface Wall {
 
 /** A solved example wall, for the tests of the shopping list and the hanging plan. */
 export function wallOf({ count, gap = 5 }: { count: number; gap?: number }): Wall {
+  const { hanging } = EXAMPLE_DESIGN;
   const design: Design = {
     ...EXAMPLE_DESIGN,
-    hanging: { ...EXAMPLE_DESIGN.hanging, gap, pins: [{ of: "total", count }] },
+    hanging: { ...hanging, gap, pins: [{ of: "total", count, seed: hanging.seed }] },
   };
   const layout = solveLayout(layoutRequestFor(design.room, design.hanging));
   if (!layout) throw new Error(`The example room must hold ${count} frames`);

@@ -10,7 +10,7 @@ const style: FrameStyle = { edge: "mix", palette: ["#2f6db5", "#d9483b", "#f2b63
 
 function framesOf(seed: number): readonly PlacedFrame[] {
   const { room, hanging } = EXAMPLE_DESIGN;
-  const layout = solveLayout(layoutRequestFor(room, { ...hanging, seed, pins: [{ of: "total", count: 18 }] }));
+  const layout = solveLayout(layoutRequestFor(room, { ...hanging, seed, pins: [{ of: "total", count: 18, seed }] }));
   if (!layout) throw new Error("The example room must hold 18 frames");
   return layout.frames;
 }

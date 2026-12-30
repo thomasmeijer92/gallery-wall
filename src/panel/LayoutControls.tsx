@@ -43,6 +43,7 @@ export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: 
               unit={unit}
               layout={layout}
               pins={hanging.pins}
+              seed={hanging.seed}
               isUpToDate={isUpToDate}
               onPin={(pins) => onChange({ pins })}
             />
@@ -76,9 +77,9 @@ export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: 
             <HeadroomSlider
               layout={layout}
               spaceAbove={shown.room.ceiling - hangsFrom}
-              headroom={hanging.headroom}
-              hungFor={shown.hanging.headroom}
-              onChange={(headroom) => onChange({ headroom })}
+              headroom={hanging.headroom?.cm ?? null}
+              hungFor={shown.hanging.headroom?.cm ?? null}
+              onChange={(cm) => onChange({ headroom: cm === null ? null : { cm, seed: hanging.seed } })}
             />
             <p className="note">{middleNote(hangsFrom + layout.height / 2, shown.room.ceiling)}</p>
           </>
@@ -103,16 +104,17 @@ interface CountSliderProps {
   readonly layout: Layout;
   /** Everything that the user has set, also what had to give way to a newer choice. */
   readonly pins: readonly Pin[];
+  readonly seed: number;
   readonly isUpToDate: boolean;
   readonly onPin: (pins: readonly Pin[]) => void;
 }
 
-function CountSlider({ of, label, unit, layout, pins, isUpToDate, onPin }: CountSliderProps) {
+function CountSlider({ of, label, unit, layout, pins, seed, isUpToDate, onPin }: CountSliderProps) {
   const own = (isUpToDate ? layout.pins : pinsInForce(pins, layout.pins)).find((pin) => pin.of === of);
   const others = pins.filter((pin) => pin.of !== of);
   const value = own?.count ?? countOf(layout.mix, of);
   const isLocked = own !== undefined;
-  const pin = (count: number) => onPin([...others, { of, count }]);
+  const pin = (count: number) => onPin([...others, { of, count, seed }]);
   return (
     <PillSlider label={label} value={value} scale={scaleOf(layout.counts[of])} unit={unit} onChange={pin}>
       <LockButton subject={label} isLocked={isLocked} onToggle={() => (isLocked ? onPin(others) : pin(value))} />

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { pinsInForce } from "./pins";
 import type { Pin } from "./solve";
 
-const total: Pin = { of: "total", count: 17 };
-const large: Pin = { of: "large", count: 4 };
-const small: Pin = { of: "small", count: 12 };
+const total: Pin = { of: "total", count: 17, seed: 1 };
+const large: Pin = { of: "large", count: 4, seed: 1 };
+const small: Pin = { of: "small", count: 12, seed: 1 };
 
 describe("the pins to show while the next layout is on its way", () => {
   it("are the newest one and the ones that the last layout met", () => {
@@ -12,7 +12,7 @@ describe("the pins to show while the next layout is on its way", () => {
   });
 
   it("show the count that the user has just set, also when the last layout met another", () => {
-    expect(pinsInForce([large, small], [large, { of: "small", count: 9 }])).toEqual([large, small]);
+    expect(pinsInForce([large, small], [large, { ...small, count: 9 }])).toEqual([large, small]);
   });
 
   it("lose a pin as soon as the user lets go of it", () => {

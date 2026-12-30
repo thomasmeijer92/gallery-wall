@@ -1,3 +1,4 @@
+import type { Hanging } from "../design/design";
 import { countOf, type Layout, type Pin } from "../layout/solve";
 
 export interface Match {
@@ -10,12 +11,16 @@ export interface Match {
  * The pins that give every picture a frame: as many frames as pictures, or else the first number above that,
  * or as many as the wall holds. Null when that would not help.
  */
-export function matchFrames(layout: Layout | null, pins: readonly Pin[], pictures: number): Match | null {
+export function matchFrames(
+  layout: Layout | null,
+  { pins, seed }: Pick<Hanging, "pins" | "seed">,
+  pictures: number,
+): Match | null {
   if (!layout || pictures === 0) return null;
   const frames = countOf(layout.mix, "total");
   const counts = layout.counts.total;
   const count = counts.find((other) => other >= pictures) ?? counts.at(-1) ?? frames;
   const helps = count === pictures ? frames !== pictures : frames < Math.min(count, pictures);
   if (!helps) return null;
-  return { count, pins: [...pins.filter((pin) => pin.of !== "total"), { of: "total", count }] };
+  return { count, pins: [...pins.filter((pin) => pin.of !== "total"), { of: "total", count, seed }] };
 }

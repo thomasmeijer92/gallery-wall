@@ -34,13 +34,13 @@ describe("a link with a design in it", () => {
       },
       hanging: {
         clearance: 25,
-        headroom: 40,
+        headroom: { cm: 40, seed: 41 },
         gap: 0,
         rim: 7,
         hook: 9,
         formats: ["10x15", "61x91"],
         owned: { format: "30x40", count: 4 },
-        pins: [{ of: "large", count: 3 }],
+        pins: [{ of: "large", count: 3, seed: 12 }],
         seed: 42,
       },
       look: {
@@ -155,6 +155,16 @@ describe("a link that cannot be trusted", () => {
       }),
     );
     expect(design).toEqual(EXAMPLE_DESIGN);
+  });
+
+  it("keeps the numbers of a link from before a number remembered its wall, as if they were set in this one", () => {
+    const design = decodeDesign(
+      linkWith((raw) => {
+        raw["hanging"] = { ...EXAMPLE_DESIGN.hanging, headroom: 40, pins: [{ of: "large", count: 3 }], seed: 8 };
+      }),
+    );
+    expect(design?.hanging.headroom).toEqual({ cm: 40, seed: 8 });
+    expect(design?.hanging.pins).toEqual([{ of: "large", count: 3, seed: 8 }]);
   });
 
   it("falls back to the formats of the tool when it knows none of them", () => {

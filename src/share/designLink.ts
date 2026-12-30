@@ -1,7 +1,7 @@
 import { EXAMPLE_DESIGN, type Cot, type Design, type Hanging, type Look, type Room, type RoomWindow } from "../design/design";
 import { clampDesign, MOST_COLOURS } from "../design/limits";
 import { FORMAT_IDS, isFormatId, type FormatId } from "../layout/formats";
-import type { Counted, Pin } from "../layout/solve";
+import type { Counted, Pin, PinnedLength } from "../layout/solve";
 import type { EdgeChoice, FrameStyle } from "../look/dress";
 import { hexFrom } from "../look/hex";
 
@@ -95,20 +95,22 @@ function hangingFrom(value: unknown): Hanging | null {
   if (formats === null || owned === null) return null;
   return {
     clearance,
-    headroom: headroomFrom(value["headroom"]),
+    headroom: headroomFrom(value["headroom"], seed),
     gap,
     rim,
     hook: numberFrom(value["hook"]) ?? EXAMPLE_DESIGN.hanging.hook,
     formats,
     owned,
-    pins: pinsFrom(value["pins"]),
+    pins: pinsFrom(value["pins"], seed),
     seed,
   };
 }
 
-function headroomFrom(value: unknown): number | null {
-  const headroom = numberFrom(value);
-  return headroom === null ? null : Math.max(0, Math.round(headroom));
+/** An older link holds only the centimetres. */
+function headroomFrom(value: unknown, now: number): PinnedLength | null {
+  const { cm, seed } = isRecord(value) ? value : { cm: value };
+  const headroom = numberFrom(cm);
+  return headroom === null ? null : { cm: Math.max(0, Math.round(headroom)), seed: seedFrom(seed) ?? now };
 }
 
 function ownedFrom(value: unknown): Hanging["owned"] | null {
@@ -124,14 +126,14 @@ function formatsFrom(value: unknown): readonly FormatId[] | null {
   return [...new Set(value.filter(isFormatId))];
 }
 
-function pinsFrom(value: unknown): readonly Pin[] {
+function pinsFrom(value: unknown, now: number): readonly Pin[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, MOST_PINS).flatMap((entry) => {
     if (!isRecord(entry)) return [];
     const of = entry["of"];
     const count = numberFrom(entry["count"]);
     if (!isCounted(of) || count === null || count < 0 || count > MOST_COUNT) return [];
-    return { of, count: Math.round(count) };
+    return { of, count: Math.round(count), seed: seedFrom(entry["seed"]) ?? now };
   });
 }
 
