@@ -89,6 +89,7 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
                 <img
                   src={picture.url}
                   alt={picture.name}
+                  draggable={false}
                   style={{ objectPosition: `${picture.focus.x * 100}% ${picture.focus.y * 100}%` }}
                 />
                 <button
