@@ -3,38 +3,28 @@ import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
-import { FORMATS, FORMAT_IDS, nameOf, needsCompany, type FormatId } from "../layout/formats";
+import { fixedFormat, FORMATS, FORMAT_IDS, nameOf, needsCompany, switchFormat } from "../layout/formats";
 import "./room-controls.css";
 
 interface RoomControlsProps {
   readonly design: Design;
   /** The design as the user asked for it, also where the room has no space for it yet. */
   readonly wished: Design;
+  /** Whether nothing hangs on the wall but the frames that the user has already. */
+  readonly hasOnlyOwned: boolean;
   readonly onChange: (update: SetStateAction<Design>) => void;
   /** The design from before the example came back, until the user undoes that. */
   readonly undo: Design | null;
   readonly onUndoChange: (undo: Design | null) => void;
 }
 
-export function RoomControls({ design, wished, onChange, undo, onUndoChange }: RoomControlsProps) {
+export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onUndoChange }: RoomControlsProps) {
   const canUndo = undo !== null && wished === EXAMPLE_DESIGN;
   const { hanging } = design;
   const changeHanging = (change: Partial<Hanging>) =>
     onChange((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
 
-  function toggleFormat(format: FormatId) {
-    const kept = hanging.formats.filter((other) => other !== format);
-    if (kept.length === hanging.formats.length) {
-      changeHanging({
-        formats: FORMAT_IDS.filter((other) => other === format || kept.includes(other)),
-      });
-    } else if (kept.length > 0) {
-      changeHanging({ formats: kept });
-    }
-  }
-
-  /** A size that takes part whatever the user chooses, because the user already has frames of it. */
-  const needed = hanging.owned.count > 0 && needsCompany(hanging.owned.format) ? hanging.owned.format : null;
+  const fixed = fixedFormat(hanging.formats, hanging.owned);
 
   return (
     <>
@@ -102,17 +92,18 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
             <label key={format} className="format">
               <input
                 type="checkbox"
-                checked={hanging.formats.includes(format) || format === needed}
-                disabled={format === needed}
-                onChange={() => toggleFormat(format)}
+                checked={hanging.formats.includes(format) || format === fixed}
+                disabled={format === fixed}
+                onChange={() => changeHanging({ formats: switchFormat(hanging.formats, format, fixed) })}
               />
               {nameOf(format)}
             </label>
           ))}
         </div>
-        {needed && (
+        {fixed && <p className="note">{fixedNote(hanging)}</p>}
+        {hasOnlyOwned && (
           <p className="note">
-            {nameOf(needed)} doet altijd mee, want die heb je al. Zo klein hangt alleen mooi met meer van dezelfde maat.
+            Naast je eigen {hanging.owned.count === 1 ? "lijst" : "lijsten"} past er nu niets.
           </p>
         )}
         <PillSlider
@@ -151,6 +142,11 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
       </div>
     </>
   );
+}
+
+function fixedNote({ owned: { format, count } }: Hanging): string {
+  if (count === 0 || !needsCompany(format)) return "Minstens één formaat blijft aan.";
+  return `${nameOf(format)} doet altijd mee, want die heb je al. Zo klein hangt alleen mooi met meer van dezelfde maat.`;
 }
 
 function outsideNote({ owned: { format }, rim }: Hanging): string {
