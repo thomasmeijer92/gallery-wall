@@ -118,12 +118,13 @@ const remembered = new Map<string, readonly Candidate[]>();
 function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] {
   const { maxWidth, maxHeight, rim, owned } = request;
   const formats = FORMAT_IDS.filter((id) => request.formats.includes(id) || (owned.count > 0 && id === owned.format));
-  const key = JSON.stringify([maxWidth, maxHeight, gap, rim, formats, owned.count > 0 && owned]);
+  const mayAddOwned = request.formats.includes(owned.format);
+  const key = JSON.stringify([maxWidth, maxHeight, gap, rim, formats, owned.count > 0 && { ...owned, mayAddOwned }]);
   const known = remembered.get(key);
   if (known) return known;
   const blocks = buildBlocks({ formats, rim, gap, maxHeight, owned: owned.count > 0 ? owned.format : null });
-  const candidates = optionsPerHeight(blocks, { maxWidth, gap, owned: owned.count }).flatMap((option) =>
-    option.mixes.map((mix) => ({ mix, option })),
+  const candidates = optionsPerHeight(blocks, { maxWidth, gap, owned: owned.count, mayAddOwned }).flatMap(
+    (option) => option.mixes.map((mix) => ({ mix, option })),
   );
   remembered.set(key, candidates);
   const [oldest] = remembered.keys();

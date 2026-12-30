@@ -5,6 +5,8 @@ export interface WallSpace {
   readonly maxWidth: number;
   readonly gap: Flex;
   readonly owned: number;
+  /** False when the user has the only frames of the owned format, because it is switched off for new ones. */
+  readonly mayAddOwned: boolean;
 }
 
 /** All the ways to stand columns of one height next to each other. */
@@ -59,7 +61,8 @@ function groupByMix(blocks: readonly Block[]): Column[] {
   });
 }
 
-function heightOption(height: number, columns: readonly Column[], { maxWidth, gap, owned }: WallSpace): HeightOption {
+function heightOption(height: number, columns: readonly Column[], space: WallSpace): HeightOption {
+  const { maxWidth, gap, owned, mayAddOwned } = space;
   const narrowest = new Float64Array(stateIndex(MOST, MOST.owned) + 1).fill(Infinity);
   narrowest[0] = -gap.min;
   const byCount: { mix: Mix; owned: number }[][] = Array.from({ length: MOST_FRAMES + 1 }, () => []);
@@ -73,6 +76,7 @@ function heightOption(height: number, columns: readonly Column[], { maxWidth, ga
       for (const column of columns) {
         const next = width + gap.min + column.narrowest;
         if (next > maxWidth + EPSILON) continue;
+        if (!mayAddOwned && state.owned + column.owned > owned) continue;
         const mix = addMix(state.mix, column.mix);
         if (!withinMost(mix)) continue;
         const nextOwned = Math.min(owned, state.owned + column.owned);
@@ -111,8 +115,9 @@ function heightOption(height: number, columns: readonly Column[], { maxWidth, ga
   }
 
   function narrowestRest(rest: Mix, ownedAtLeast: number): number {
+    const ownedAtMost = mayAddOwned ? owned : ownedAtLeast;
     let width = Infinity;
-    for (let n = Math.max(0, ownedAtLeast); n <= owned; n++) width = Math.min(width, widthOf(rest, n));
+    for (let n = Math.max(0, ownedAtLeast); n <= ownedAtMost; n++) width = Math.min(width, widthOf(rest, n));
     return width;
   }
 

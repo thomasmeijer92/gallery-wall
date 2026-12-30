@@ -63,9 +63,12 @@ describe("the frames the user already has", () => {
     }
   });
 
-  it("stay in when their size is switched off for new frames", () => {
+  it("stay in when their size is switched off for new frames, and no other frame gets that size", () => {
     const formats = DEFAULT_FORMATS.filter((format) => format !== "50x70");
-    expect(solve({ formats }).frames.filter((frame) => frame.owned)).toHaveLength(2);
+    for (let seed = 1; seed <= 20; seed++) {
+      const { frames } = solve({ formats, seed, pins: [{ of: "large", count: 4 }] });
+      expect(frames.filter((frame) => frame.format === "50x70").map((frame) => frame.owned)).toEqual([true, true]);
+    }
   });
 
   it("leave no layout when they do not fit on the wall", () => {
