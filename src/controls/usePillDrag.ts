@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from "react";
-import { shareOf, valueAt, type Scale } from "./scale";
+import { isAt, shareOf, valueAt, type Scale } from "./scale";
 import { isSideways, isTap, type Travel } from "./touchIntent";
 
 interface PillDragOptions {
@@ -57,7 +57,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
   }
 
   useLayoutEffect(() => {
-    if (isDragging || valueAt(share.current, { min, max, step }) === value) return;
+    if (isDragging || isAt(share.current, value, { min, max, step })) return;
     draw(shareOf(value, { min, max, step }), pill.current?.dataset.motion === "at-once" ? "at-once" : "settle");
   }, [value, min, max, step, isDragging]);
 

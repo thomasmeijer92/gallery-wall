@@ -1,10 +1,12 @@
 import { LockButton } from "../controls/LockButton";
 import { PillSlider } from "../controls/PillSlider";
+import { scaleOf } from "../controls/scale";
 import { undersideOf, type Design, type Hanging } from "../design/design";
 import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
 import { countOf, type Counted, type Layout, type Pin } from "../layout/solve";
+import { nearest } from "../nearest";
 
 interface LayoutControlsProps {
   readonly design: Design;
@@ -23,8 +25,6 @@ const COUNTS = [
 
 export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutControlsProps) {
   const { room, hanging } = design;
-  const gap = limitOf(design, "gap");
-  const clearance = limitOf(design, "clearance");
   const pins = layout && isUpToDate ? layout.pins : hanging.pins;
   const underside = undersideOf(room, hanging);
   return (
@@ -48,17 +48,14 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
         <PillSlider
           label="Ruimte tussen de lijsten"
           value={hanging.gap}
-          min={gap.min}
-          max={gap.max}
+          scale={limitOf(design, "gap")}
           unit="cm"
           onChange={(value) => onChange({ gap: value })}
         />
         <PillSlider
           label="Ruimte boven het bedje"
           value={hanging.clearance}
-          min={clearance.min}
-          max={clearance.max}
-          step={clearance.step}
+          scale={limitOf(design, "clearance")}
           unit="cm"
           onChange={(value) => onChange({ clearance: value })}
         />
@@ -90,14 +87,13 @@ interface CountSliderProps {
 }
 
 function CountSlider({ of, label, unit, layout, pins, onPin }: CountSliderProps) {
-  const { min, max } = layout.limits[of];
   const own = pins.find((pin) => pin.of === of);
   const others = pins.filter((pin) => pin !== own);
   const value = own?.count ?? countOf(layout.mix, of);
   const isLocked = own !== undefined;
   const pin = (count: number) => onPin([...others, { of, count }]);
   return (
-    <PillSlider label={label} value={value} min={min} max={max} unit={unit} onChange={pin}>
+    <PillSlider label={label} value={value} scale={scaleOf(layout.counts[of])} unit={unit} onChange={pin}>
       <LockButton subject={label} isLocked={isLocked} onToggle={() => (isLocked ? onPin(others) : pin(value))} />
     </PillSlider>
   );
@@ -116,31 +112,15 @@ interface HeadroomSliderProps {
 function HeadroomSlider({ layout, spaceAbove, headroom, isUpToDate, onChange }: HeadroomSliderProps) {
   const spaces = layout.heights.map((height) => Math.round(spaceAbove - height)).reverse();
   const wanted = headroom === null || isUpToDate ? spaceAbove - layout.height : headroom;
-  const stop = nearestIndex(spaces, wanted);
-  const read = (index: number) => spaces[index] ?? 0;
+  const space = nearest(spaces, wanted);
   const isLocked = headroom !== null;
   return (
-    <PillSlider
-      label="Ruimte tot het plafond"
-      value={stop}
-      min={0}
-      max={spaces.length - 1}
-      unit="cm"
-      read={read}
-      onChange={(index) => onChange(read(index))}
-    >
+    <PillSlider label="Ruimte tot het plafond" value={space} scale={scaleOf(spaces)} unit="cm" onChange={onChange}>
       <LockButton
         subject="Ruimte tot het plafond"
         isLocked={isLocked}
-        onToggle={() => onChange(isLocked ? null : read(stop))}
+        onToggle={() => onChange(isLocked ? null : space)}
       />
     </PillSlider>
-  );
-}
-
-function nearestIndex(values: readonly number[], wanted: number): number {
-  return values.reduce(
-    (best, value, i) => (Math.abs(value - wanted) < Math.abs((values[best] ?? 0) - wanted) ? i : best),
-    0,
   );
 }

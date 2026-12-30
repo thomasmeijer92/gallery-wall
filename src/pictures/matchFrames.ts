@@ -10,8 +10,7 @@ export function pinsForPictures(
   pictures: number,
 ): readonly Pin[] | null {
   if (!layout || pictures === 0) return null;
-  const { min, max } = layout.limits.total;
-  if (pictures < min || pictures > max) return null;
+  if (!layout.counts.total.includes(pictures)) return null;
   if (countOf(layout.mix, "total") === pictures) return null;
   return [...pins.filter((pin) => pin.of !== "total"), { of: "total", count: pictures }];
 }

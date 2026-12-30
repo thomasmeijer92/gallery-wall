@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FORMATS, FORMATS } from "./formats";
-import { solveLayout, type Layout, type LayoutRequest, type Pin, type PlacedFrame } from "./solve";
+import { countOf, solveLayout, type Layout, type LayoutRequest, type Pin, type PlacedFrame } from "./solve";
 
 const wall: LayoutRequest = {
   maxWidth: 280,
@@ -26,9 +26,9 @@ const total = (count: number): Pin => ({ of: "total", count });
 describe("a straight, aligned block", () => {
   for (const gap of [0, 2, 5, 9, 15]) {
     it(`fills its rectangle without holes or overlaps for every number of frames at a gap of ${gap} cm`, () => {
-      const { min, max } = solve({ gap }).limits.total;
-      expect(max).toBeGreaterThan(min + 8);
-      for (let count = min; count <= max; count++) {
+      const { counts } = solve({ gap });
+      expect(counts.total.length).toBeGreaterThan(8);
+      for (const count of counts.total) {
         const layout = solve({ gap, pins: [total(count)] });
         const play = Math.max(1, gap / 5) + 0.001;
         expect(layout.width).toBeLessThanOrEqual(wall.maxWidth + 0.001);
@@ -116,8 +116,8 @@ describe("the numbers the user sets", () => {
   });
 
   it("move to the nearest number that fits", () => {
-    const { limits } = solve();
-    expect(solve({ pins: [total(99)] }).frames).toHaveLength(limits.total.max);
+    const { counts } = solve();
+    expect(solve({ pins: [total(99)] }).frames).toHaveLength(Math.max(...counts.total));
     expect(solve({ pins: [{ of: "large", count: 0 }] }).mix.large).toBe(2);
   });
 });
@@ -143,7 +143,7 @@ describe("the height of the block", () => {
       expect(layout.heights).toEqual(heights);
     }
     expect(solve({ ...low, height: -1000 }).height).toBe(heights[0]);
-    expect(solve({ ...low, height: 1000 }).limits.total.min).toBeGreaterThan(solve(low).limits.total.min);
+    expect(solve({ ...low, height: 1000 }).counts.total[0]).toBeGreaterThan(solve(low).counts.total[0] ?? NaN);
   });
 
   it("does not trade the variety of the frames for a lower block", () => {
@@ -151,6 +151,20 @@ describe("the height of the block", () => {
       const { mix } = solve({ ...low, seed, pins: [total(18)] });
       expect(mix.small).toBeLessThan(15);
       expect(mix.medium).toBeGreaterThan(1);
+    }
+  });
+});
+
+describe("the numbers that a slider offers", () => {
+  it("each have a layout, and the numbers it leaves out have none", () => {
+    const narrow = { maxWidth: 200, gap: 8 };
+    const { counts } = solve(narrow);
+    expect(counts.total).not.toContain(5);
+    for (const of of ["total", "small", "medium", "large"] as const) {
+      for (let count = 0; count <= Math.max(...counts[of]); count++) {
+        const { mix } = solve({ ...narrow, pins: [{ of, count }] });
+        expect(countOf(mix, of) === count).toBe(counts[of].includes(count));
+      }
     }
   });
 });

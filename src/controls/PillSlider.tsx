@@ -1,38 +1,26 @@
 import { useId, useRef, type ReactNode } from "react";
 import { RollingNumber } from "./RollingNumber";
+import { stepTo, type Scale } from "./scale";
 import { usePillDrag } from "./usePillDrag";
 import "./pill-slider.css";
 
 interface PillSliderProps {
   readonly label: string;
   readonly value: number;
-  readonly min: number;
-  readonly max: number;
-  readonly step?: number;
+  readonly scale: Scale;
   readonly unit: string;
-  /** Turns a value into the number to show, for a slider that walks through a list of choices. */
-  readonly read?: (value: number) => number;
   readonly onChange: (value: number) => void;
   /** Sits next to the label, for example a button that hands the choice back to the tool. */
   readonly children?: ReactNode;
 }
 
-export function PillSlider({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  unit,
-  read = (shown) => shown,
-  onChange,
-  children,
-}: PillSliderProps) {
+export function PillSlider({ label, value, scale, unit, onChange, children }: PillSliderProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  const { min, max, step } = scale;
   const { pill, rail, mostLabel, pillProps, onKeyDown, onBlur } = usePillDrag({
     value,
-    scale: { min, max, step },
+    scale,
     onChange,
     input,
   });
@@ -45,11 +33,11 @@ export function PillSlider({
       </div>
       <div className="pill" ref={pill} {...pillProps}>
         <span className="pill-max" ref={mostLabel} aria-hidden="true">
-          {read(max)} {unit}
+          {max} {unit}
         </span>
         <div className="pill-cast" aria-hidden="true">
           <div className="pill-fill">
-            <RollingNumber value={read(value)} places={String(read(max)).length} />
+            <RollingNumber value={value} places={String(max).length} />
             <span>{unit}</span>
           </div>
         </div>
@@ -65,10 +53,10 @@ export function PillSlider({
           max={max}
           step={step}
           value={value}
-          aria-valuetext={`${read(value)} ${unit}`}
+          aria-valuetext={`${value} ${unit}`}
           onKeyDown={onKeyDown}
           onBlur={onBlur}
-          onChange={(event) => onChange(event.target.valueAsNumber)}
+          onChange={(event) => onChange(stepTo(event.target.valueAsNumber, value, scale))}
         />
       </div>
     </div>
