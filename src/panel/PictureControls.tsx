@@ -1,4 +1,6 @@
 import { useRef, useState, type DragEvent, type MouseEvent, type RefObject } from "react";
+import { cropFor } from "../pictures/crop";
+import type { Picture } from "../pictures/picture";
 import type { Pictures } from "../pictures/usePictures";
 import "./picture-controls.css";
 
@@ -94,7 +96,7 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
                   src={picture.url}
                   alt={picture.name}
                   draggable={false}
-                  style={{ objectPosition: `${picture.focus.x * 100}% ${picture.focus.y * 100}%` }}
+                  style={{ objectPosition: squareOf(picture) }}
                 />
                 <button
                   className="thumb-remove"
@@ -184,6 +186,13 @@ function AddPictures({ onAdd, control }: AddPicturesProps) {
       />
     </label>
   );
+}
+
+/** Shows the part that a square frame shows. CSS wants the share of the cut-off part that lies before it. */
+function squareOf(picture: Picture): string {
+  const { x, y, width, height } = cropFor(picture, 1, 1);
+  const share = (start: number, cutOff: number) => `${cutOff > 0 ? (100 * start) / cutOff : 50}%`;
+  return `${share(x, picture.width - width)} ${share(y, picture.height - height)}`;
 }
 
 function countNote(total: number, hanging: number): string {
