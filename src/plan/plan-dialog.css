@@ -248,6 +248,15 @@
   dominant-baseline: auto;
 }
 
+/* A contrast theme leaves a drawing as it is, but not the page behind it. Paper stays white. */
+@media screen and (forced-colors: active) {
+  .plan-drawing {
+    --ink: CanvasText;
+    --ink-soft: CanvasText;
+    --paper: Canvas;
+  }
+}
+
 .plan-table {
   width: 100%;
   border-collapse: collapse;
