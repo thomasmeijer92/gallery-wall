@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { Design } from "../design/design";
+import { reachNote } from "../design/reach";
 import type { Layout } from "../layout/solve";
 import type { Outfit } from "../look/dress";
 import { centimetres } from "./centimetres";
@@ -16,13 +17,6 @@ interface PlanDialogProps {
 }
 
 const TITLE = "Boodschappenlijst en ophangplan";
-
-const SAFETY = [
-  "Gebruik twee schroeven per lijst en pluggen die bij je muur passen.",
-  "Kies lijsten met een kunststof voorkant in plaats van glas.",
-  "Trek stevig aan elke lijst voordat het kind eronder slaapt.",
-  "Controleer de bevestiging daarna af en toe opnieuw.",
-];
 
 /**
  * The button under the settings, with the shopping list and the hanging plan behind it. The plan is in the page
@@ -161,7 +155,7 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
       <section className="plan-section">
         <h3>Veilig boven een bedje</h3>
         <ul className="plan-safety">
-          {SAFETY.map((advice) => (
+          {safetyFor(design, plan).map((advice) => (
             <li key={advice}>{advice}</li>
           ))}
         </ul>
@@ -195,5 +189,17 @@ function stepsFor({ frames, block, levelLine }: HangingPlan): readonly string[] 
     `Hang de lijsten in de volgorde van de tabel. Eerst de rij op de streep, daarna naar boven.`,
     `Boor per lijst twee gaten op de schroefmaten uit de tabel, zet de pluggen en de schroeven erin en hang de lijst op.`,
     `Controleer elke rij met de waterpas voordat je verder gaat. De laatste lijst is nummer ${frames.length}.`,
+  ];
+}
+
+function safetyFor({ room }: Design, { levelLine }: HangingPlan): readonly string[] {
+  return [
+    "Veiligheidsinstanties raden lijsten boven een bedje af, omdat ze kunnen vallen. Een lege muur is het veiligst.",
+    reachNote(levelLine, room.cot.mattress),
+    "Kies lichte lijsten met kunststof in plaats van glas. Vervang ook het glas in lijsten die je al hebt.",
+    "Gebruik twee schroeven per lijst en pluggen die bij je muur passen.",
+    "Controleer met een leidingzoeker of er geen stroom of water zit waar je boort.",
+    "Trek stevig aan elke lijst voordat het kind eronder slaapt.",
+    "Controleer de bevestiging daarna af en toe opnieuw.",
   ];
 }
