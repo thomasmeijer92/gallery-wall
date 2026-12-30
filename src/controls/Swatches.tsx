@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { useId, type ChangeEvent, type CSSProperties } from "react";
 import type { NamedColour } from "../look/colours";
 import "./swatches.css";
 
@@ -24,6 +24,13 @@ export function Swatches({ legend, colours, selected, pick, onChange }: Swatches
     else if (rest.length > 0) onChange(rest);
   }
 
+  /** An own colour leaves the row when it is switched off. The keyboard then moves on to its neighbour. */
+  function onToggle({ currentTarget }: ChangeEvent<HTMLInputElement>, hex: string) {
+    toggle(hex);
+    const leaves = selected.length > 1 && own.some((colour) => colour.hex === hex);
+    if (leaves) currentTarget.closest("label")?.previousElementSibling?.querySelector("input")?.focus();
+  }
+
   return (
     <fieldset className="choices">
       <legend>{legend}</legend>
@@ -35,7 +42,7 @@ export function Swatches({ legend, colours, selected, pick, onChange }: Swatches
               name={group}
               aria-label={name}
               checked={selected.includes(hex)}
-              onChange={() => toggle(hex)}
+              onChange={(event) => onToggle(event, hex)}
             />
           </label>
         ))}
