@@ -20,6 +20,7 @@
 }
 
 .copy-link-fallback input {
+  width: 100%;
   height: 2.75rem;
   padding: 0 0.875rem;
   border: 0;
