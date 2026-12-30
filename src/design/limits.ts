@@ -39,6 +39,8 @@ export type Measurement =
 const LEAST_CLEARANCE = 20;
 const CLEARANCE_STEP = 5;
 const LEAST_COT_WIDTH = 40;
+/** The longest bed there is. Every slat costs time in the daylight, so a cot as big as the room would never get its light. */
+const MOST_COT = 220;
 const LEAST_WINDOW = 30;
 const MATTRESS_UNDER_RAIL = 5;
 
@@ -82,12 +84,12 @@ const MEASURES: Readonly<Record<Measurement, Measure>> = {
   cotWidth: {
     read: ({ room }) => room.cot.width,
     set: (design, width) => withCot(design, { width }),
-    limit: ({ room }) => whole(LEAST_COT_WIDTH, room.to - room.from),
+    limit: ({ room }) => whole(LEAST_COT_WIDTH, Math.min(MOST_COT, room.to - room.from)),
   },
   cotDepth: {
     read: ({ room }) => room.cot.depth,
     set: (design, depth) => withCot(design, { depth }),
-    limit: ({ room }) => whole(30, room.depth),
+    limit: ({ room }) => whole(30, Math.min(MOST_COT, room.depth)),
   },
   cotHeight: {
     read: ({ room }) => room.cot.height,
@@ -199,7 +201,7 @@ function shortestOf(formats: readonly FormatId[]): number {
 
 /** The width the ends of the gallery wall must leave free, so that the cot always fits between them. */
 function spanFor(cot: Cot): number {
-  return Math.max(LEAST_COT_WIDTH, cot.width);
+  return Math.min(MOST_COT, Math.max(LEAST_COT_WIDTH, cot.width));
 }
 
 function settle(design: Design, { read, set, limit }: Measure): Design {

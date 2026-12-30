@@ -8,7 +8,7 @@ describe("the limits of a measurement", () => {
   it("keeps the cot between the ends of the gallery wall", () => {
     expect(limitOf(example, "to").min).toBe(example.room.from + example.room.cot.width);
     expect(limitOf(example, "from").max).toBe(example.room.to - example.room.cot.width);
-    expect(limitOf(example, "cotWidth").max).toBe(example.room.to - example.room.from);
+    expect(limitOf(setMeasurement(example, "to", 200), "cotWidth").max).toBe(200 - example.room.from);
   });
 
   it("keeps the ends of the gallery wall on the wall", () => {
@@ -84,9 +84,18 @@ describe("settling a design", () => {
   });
 
   it("keeps a wide cot between the ends of a narrow wall", () => {
-    const { room } = clampDesign({ ...example, room: { ...example.room, cot: { ...example.room.cot, width: 9000 } } });
+    const { room } = clampDesign({
+      ...example,
+      room: { ...example.room, wallWidth: 160, cot: { ...example.room.cot, width: 9000 } },
+    });
     expect(room.to).toBeLessThanOrEqual(room.wallWidth);
     expect(room.cot.width).toBe(room.to - room.from);
+  });
+
+  it("keeps a cot the size of a bed in the largest room, because its slats slow the daylight down", () => {
+    const cot = { ...example.room.cot, width: 9000, depth: 9000 };
+    const { room } = clampDesign({ ...example, room: { ...example.room, wallWidth: 1200, to: 1200, depth: 1200, cot } });
+    expect([room.cot.width, room.cot.depth]).toEqual([220, 220]);
   });
 
   it("keeps a narrow window inside a room it sits at the end of", () => {
