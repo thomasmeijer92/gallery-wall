@@ -2,6 +2,7 @@ import type { PlacedFrame } from "../layout/solve";
 import { FORMATS } from "../layout/formats";
 import { seededRandom } from "../layout/random";
 import type { EdgeStyle } from "./contour";
+import { MOTIFS, PAPERS, type Motif } from "./motifs";
 
 export type EdgeChoice = EdgeStyle | "mix";
 
@@ -17,22 +18,25 @@ export interface FrameStyle {
 export interface Outfit {
   readonly colour: string;
   readonly edge: EdgeStyle;
+  /** What hangs in the frame as long as there is no picture for it. */
+  readonly motif: Motif;
+  readonly paper: string;
 }
 
 const NEAR = 10;
 const SWEEPS = 4;
-const COLOUR_CLASH = 3;
+const CLASH = 3;
 const EDGE_CLASH = 0.35;
 const MIX: Record<EdgeStyle, number> = { straight: 0.4, wavy: 0.35, ribbed: 0.25 };
 
-/** Gives every frame a colour and an edge. Neighbours differ where they can, and each choice gets its share. */
+/** Gives every frame a colour, an edge, and a motif. Neighbours differ where they can, and each choice gets its share. */
 export function dressFrames(frames: readonly PlacedFrame[], style: FrameStyle): ReadonlyMap<string, Outfit> {
   const neighbours = new Map(frames.map((frame) => [frame, frames.filter((other) => isNear(frame, other))]));
   const colours = divide(frames, neighbours, {
     seed: `${style.seed}-colour`,
     optionsFor: (frame) => (frame.owned ? [style.owned] : style.palette),
     shareOf: () => 1 / style.palette.length,
-    clashOf: () => COLOUR_CLASH,
+    clashOf: () => CLASH,
   });
   const edges = divide(frames, neighbours, {
     seed: `${style.seed}-edge`,
@@ -40,10 +44,27 @@ export function dressFrames(frames: readonly PlacedFrame[], style: FrameStyle): 
     shareOf: (edge) => MIX[edge],
     clashOf: (edge) => (edge === "straight" ? 0 : EDGE_CLASH),
   });
+  const motifs = divide(frames, neighbours, {
+    seed: `${style.seed}-motif`,
+    optionsFor: () => MOTIFS,
+    shareOf: () => 1 / MOTIFS.length,
+    clashOf: () => CLASH,
+  });
+  const papers = divide(frames, neighbours, {
+    seed: `${style.seed}-paper`,
+    optionsFor: () => PAPERS,
+    shareOf: () => 1 / PAPERS.length,
+    clashOf: () => CLASH,
+  });
   return new Map(
     frames.map((frame) => [
       frame.id,
-      { colour: colours.get(frame) ?? style.owned, edge: edges.get(frame) ?? "straight" },
+      {
+        colour: colours.get(frame) ?? style.owned,
+        edge: edges.get(frame) ?? "straight",
+        motif: motifs.get(frame) ?? MOTIFS[0],
+        paper: papers.get(frame) ?? PAPERS[0],
+      },
     ]),
   );
 }

@@ -3,6 +3,7 @@ import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout, PlacedFrame } from "../layout/solve";
 import { contour, FACE_WIDTH, toPath } from "../look/contour";
 import type { Outfit } from "../look/dress";
+import { drawMotif } from "../look/motifs";
 import { CotFront } from "./CotFront";
 import { FrontMeasures } from "./FrontMeasures";
 import { useCmPerPixel } from "./useCmPerPixel";
@@ -18,8 +19,7 @@ const MARGIN = { side: 12, top: 10, floor: 16 };
 const FAR = 2000;
 const SKIRTING = 7;
 const SOCKET = { size: 8, height: 30 };
-const SIZE_LABEL_WIDTH_PX = 32;
-const PLAIN: Outfit = { colour: "#ffffff", edge: "straight" };
+const SIZE_LABEL_PX = { width: 38, height: 16, bottom: 3, leastSheet: 68 };
 
 /** The wall seen straight from the front, to scale. One unit in the drawing is one centimetre. */
 export const FrontView = memo(function FrontView({ design, layout, outfits }: FrontViewProps) {
@@ -60,14 +60,10 @@ export const FrontView = memo(function FrontView({ design, layout, outfits }: Fr
       {layout && (
         <>
           <g transform={`translate(${centreOf(room) - layout.width / 2} ${room.ceiling - underside})`}>
-            {layout.frames.map((frame) => (
-              <FrameFront
-                key={frame.id}
-                frame={frame}
-                outfit={outfits.get(frame.id) ?? PLAIN}
-                cmPerPixel={cmPerPixel}
-              />
-            ))}
+            {layout.frames.map((frame) => {
+              const outfit = outfits.get(frame.id);
+              return outfit && <FrameFront key={frame.id} frame={frame} outfit={outfit} cmPerPixel={cmPerPixel} />;
+            })}
           </g>
           <FrontMeasures design={design} layout={layout} cmPerPixel={cmPerPixel} />
         </>
@@ -82,21 +78,39 @@ interface FrameFrontProps {
   readonly cmPerPixel: number;
 }
 
-function FrameFront({ frame, outfit: { colour, edge }, cmPerPixel }: FrameFrontProps) {
+function FrameFront({ frame, outfit: { colour, edge, motif, paper }, cmPerPixel }: FrameFrontProps) {
   const { x, y, width, height, format } = frame;
-  const outline = useMemo(() => toPath(contour(width, height, edge)), [width, height, edge]);
   const face = FACE_WIDTH[edge];
-  const hasLabel = (width - 2 * face) / cmPerPixel >= SIZE_LABEL_WIDTH_PX;
+  const sheet = { width: width - 2 * face, height: height - 2 * face };
+  const outline = useMemo(() => toPath(contour(width, height, edge)), [width, height, edge]);
+  const shapes = useMemo(() => drawMotif(motif, sheet.width, sheet.height), [motif, sheet.width, sheet.height]);
+  const hasLabel = sheet.width / cmPerPixel >= SIZE_LABEL_PX.width && sheet.height / cmPerPixel >= SIZE_LABEL_PX.leastSheet;
   return (
     <g className="frame" style={{ transform: `translate(${x}px, ${-y - height}px)` }}>
       <path className="frame-shadow" d={outline} />
       <path className="frame-edge" d={outline} style={{ fill: colour }} />
-      <rect className="frame-paper" x={face} y={face} width={width - 2 * face} height={height - 2 * face} />
-      {hasLabel && (
-        <text className="frame-size" x={width / 2} y={height / 2}>
-          {format.replace("x", "×")}
-        </text>
-      )}
+      <g transform={`translate(${face} ${face})`}>
+        <rect className="frame-paper" width={sheet.width} height={sheet.height} style={{ fill: paper }} />
+        {shapes.map(({ d, fill = "none", stroke, strokeWidth }) => (
+          <path key={d} d={d} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
+        ))}
+        {hasLabel && (
+          <g
+            className="frame-size"
+            transform={`translate(${sheet.width / 2} ${sheet.height - SIZE_LABEL_PX.bottom * cmPerPixel}) scale(${cmPerPixel})`}
+          >
+            <rect
+              x={-SIZE_LABEL_PX.width / 2}
+              y={-SIZE_LABEL_PX.height}
+              width={SIZE_LABEL_PX.width}
+              height={SIZE_LABEL_PX.height}
+              rx={SIZE_LABEL_PX.height / 2}
+              fill={paper}
+            />
+            <text y={-SIZE_LABEL_PX.height / 2}>{format.replace("x", "×")}</text>
+          </g>
+        )}
+      </g>
     </g>
   );
 }
