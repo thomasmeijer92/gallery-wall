@@ -5,6 +5,7 @@
   --track: #f1f1f1;
   --line: #e4e4e4;
   --radius-stage: 28px;
+  --tabs-height: 5rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -237,6 +238,7 @@ button {
 .panel {
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-top: var(--tabs-height);
   padding: 1.5rem;
 }
 
@@ -301,8 +303,12 @@ button {
 }
 
 @media (max-width: 56rem) {
-  .app {
+  html {
     --stage-height: min(52svh, 90vw);
+    scroll-padding-top: calc(var(--stage-height) + var(--tabs-height));
+  }
+
+  .app {
     display: block;
     height: auto;
   }
@@ -338,5 +344,16 @@ button {
   .panel {
     padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom, 0px));
     overflow: visible;
+  }
+}
+
+/* A keyboard on the screen leaves half a phone. The picture and the field you type in both have to fit. */
+@media (max-width: 56rem) and (max-height: 30rem) {
+  html {
+    scroll-padding-top: calc(var(--stage-height) + 2.5rem);
+  }
+
+  .panel-tabs {
+    position: static;
   }
 }
