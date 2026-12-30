@@ -54,6 +54,7 @@ export function PillSlider({ label, value, scale, unit, onChange, children }: Pi
           max={max}
           step={step}
           value={value}
+          disabled={min === max}
           aria-valuetext={withUnit(value, unit)}
           onKeyDown={onKeyDown}
           onBlur={onBlur}

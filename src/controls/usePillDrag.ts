@@ -127,7 +127,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
       style: initialStyle,
       "data-dragging": isDragging || undefined,
       onPointerDown(event: PointerEvent<HTMLDivElement>) {
-        if (event.button !== 0 || drag.current) return;
+        if (event.button !== 0 || drag.current || input.current?.disabled) return;
         event.preventDefault();
         event.currentTarget.setPointerCapture(event.pointerId);
         hideFocusRing(true);

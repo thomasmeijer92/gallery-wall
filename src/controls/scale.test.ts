@@ -26,8 +26,8 @@ describe("a slider scale", () => {
     expect(valueAt(0.4, { min: 1, max: 3, step: 0.5 })).toBe(2);
   });
 
-  it("is full when there is only one value to choose", () => {
-    expect(shareOf(2, { min: 2, max: 2, step: 1 })).toBe(1);
+  it("is at its start when there is only one value", () => {
+    expect(shareOf(2, { min: 2, max: 2, step: 1 })).toBe(0);
     expect(valueAt(0.3, { min: 2, max: 2, step: 1 })).toBe(2);
   });
 

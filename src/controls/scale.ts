@@ -15,7 +15,7 @@ export function scaleOf(stops: readonly number[]): Scale {
 
 /** The place of a value on the slider, from 0 to 1. */
 export function shareOf(value: number, { min, max }: Scale): number {
-  return max > min ? clamp((value - min) / (max - min), 0, 1) : 1;
+  return max > min ? clamp((value - min) / (max - min), 0, 1) : 0;
 }
 
 /** The nearest value to a place on the slider. */

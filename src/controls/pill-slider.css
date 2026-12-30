@@ -55,6 +55,15 @@
   outline-offset: 3px;
 }
 
+/* One value to choose from is a fact, so it loses the grip and the largest value. */
+.pill:has(.pill-input:disabled) {
+  cursor: default;
+}
+
+.pill:has(.pill-input:disabled) :is(.pill-max, .pill-grip) {
+  visibility: hidden;
+}
+
 .pill-max {
   position: absolute;
   inset: 0 1.125rem 0 auto;
