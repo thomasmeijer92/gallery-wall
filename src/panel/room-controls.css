@@ -12,7 +12,8 @@
 
 .room-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Two columns, or one where a number of four digits does not fit in half of the width. */
+  grid-template-columns: repeat(auto-fit, minmax(max(5.875rem, 40%), 1fr));
   gap: 0.75rem;
 }
 
