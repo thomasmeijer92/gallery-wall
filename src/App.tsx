@@ -111,7 +111,7 @@ export function App() {
               pictures={pictures}
               hanging={hung.size}
               betterCount={match?.count ?? null}
-              onMatchFrames={() => match && changeHanging({ pins: match.pins })}
+              onMatchFrames={() => match && changeHanging(match.wishes)}
               onDivide={() =>
                 pictures.divide(nextDivision(layout?.frames ?? [], pictures.pictures, pictures.division))
               }

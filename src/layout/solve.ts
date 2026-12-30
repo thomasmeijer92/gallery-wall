@@ -10,18 +10,23 @@ import { remember } from "./remember";
 
 export type Counted = "total" | SizeClass;
 
-/** A number of frames that the user has set. */
-export interface Pin {
-  readonly of: Counted;
-  readonly count: number;
+/** Something that the user has locked. */
+interface Wish {
   /** The seed of the wall that was in view at that moment. */
   readonly seed: number;
+  /** The seed of the wall that was in view when the user opened the lock again. That wall stays, and the next is free. */
+  readonly openAt?: number;
 }
 
-/** A length that the user has set, with the seed of the wall that was in view at that moment. */
-export interface PinnedLength {
+/** A number of frames that the user has set. */
+export interface Pin extends Wish {
+  readonly of: Counted;
+  readonly count: number;
+}
+
+/** A length that the user has set. */
+export interface PinnedLength extends Wish {
   readonly cm: number;
-  readonly seed: number;
 }
 
 export interface LayoutRequest {
@@ -97,11 +102,30 @@ const LEAST_PLAY = 1;
 const MOST_PLAY = 3;
 const HARD_TO_SEE_SHARE = 0.2;
 
-/** Finds a layout for all the wishes. A wall stays as it is when the user locks what is already in view. */
+/** Finds a layout for all the wishes. A wall stays as it is when the user locks what is already in view, or opens a lock. */
 export function solveLayout(request: LayoutRequest): Layout | null {
+  const { height, pins, seed } = request;
+  const wallFor = (holds: (wish: Wish) => boolean) =>
+    solveWishes({ ...request, height: height && holds(height) ? height : null, pins: pins.filter(holds) });
+  const free = wallFor(isLocked);
+  const isHeld = ({ openAt }: Wish) => openAt === seed;
+  if (!free || !(pins.some(isHeld) || (height && isHeld(height)))) return free;
+  const inView = wallFor((wish) => isLocked(wish) || isHeld(wish));
+  return inView && { ...keptInView(inView, free), pins: inView.pins.filter(isLocked) };
+}
+
+export function isLocked({ openAt }: Wish): boolean {
+  return openAt === undefined;
+}
+
+function solveWishes(request: LayoutRequest): Layout | null {
   const fresh = wallOnce(request, () => hang(request));
   const inView = fresh && wallInView(request);
-  if (!inView) return fresh;
+  return inView ? keptInView(inView, fresh) : fresh;
+}
+
+/** The wall in view, with everything that the user can choose from there. */
+function keptInView(inView: Layout, fresh: Layout): Layout {
   const hasOthers = fresh.hasOthers || !looksTheSame(fresh.frames, inView.frames);
   return { ...inView, counts: withInView(fresh.counts, inView.mix), hasOthers };
 }
@@ -119,12 +143,12 @@ function withInView(counts: Layout["counts"], mix: Mix): Layout["counts"] {
 function wallInView(request: LayoutRequest): Layout | null {
   const { height, pins, seed } = request;
   if (height?.seed === seed) {
-    const free = solveLayout({ ...request, height: null });
+    const free = solveWishes({ ...request, height: null });
     if (free && Math.round(height.cm - free.height) === 0) return free;
   }
   const newest = pins.at(-1);
   if (newest?.seed === seed) {
-    const before = solveLayout({ ...request, pins: pins.slice(0, -1) });
+    const before = solveWishes({ ...request, pins: pins.slice(0, -1) });
     if (before && countOf(before.mix, newest.of) === newest.count) return { ...before, pins: [...before.pins, newest] };
   }
   return null;

@@ -19,18 +19,19 @@ const LAYOUT: Layout = {
   },
 };
 
-const FREE = { pins: [], seed: 4 };
+const FREE = { pins: [], headroom: null, seed: 4 };
+const totalOf = (count: number) => ({ count, wishes: { headroom: null, pins: [{ of: "total", count, seed: 4 }] } });
 
 describe("matchFrames", () => {
   it("asks for as many frames as pictures", () => {
-    expect(matchFrames(LAYOUT, FREE, 7)).toEqual({ count: 7, pins: [{ of: "total", count: 7, seed: 4 }] });
-    expect(matchFrames(LAYOUT, FREE, 3)).toEqual({ count: 3, pins: [{ of: "total", count: 3, seed: 4 }] });
+    expect(matchFrames(LAYOUT, FREE, 7)).toEqual(totalOf(7));
+    expect(matchFrames(LAYOUT, FREE, 3)).toEqual(totalOf(3));
   });
 
   it("keeps the pins on the sizes", () => {
     const large: Pin = { of: "large", count: 2, seed: 1 };
     const pins: Pin[] = [large, { of: "total", count: 5, seed: 2 }];
-    expect(matchFrames(LAYOUT, { pins, seed: 4 }, 7)?.pins).toEqual([large, { of: "total", count: 7, seed: 4 }]);
+    expect(matchFrames(LAYOUT, { ...FREE, pins }, 7)?.wishes.pins).toEqual([large, { of: "total", count: 7, seed: 4 }]);
   });
 
   it("takes the first number above when no layout has as many frames as pictures", () => {

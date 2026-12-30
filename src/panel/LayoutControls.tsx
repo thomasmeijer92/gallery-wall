@@ -8,8 +8,8 @@ import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
 import { headroomOf } from "../layout/headroom";
-import { pinsInForce, setPin } from "../layout/pins";
-import { countOf, type Counted, type Layout, type Pin } from "../layout/solve";
+import { pinsInForce, setCount, setHeadroom, toggleCount, toggleHeadroom, type Wishes } from "../layout/pins";
+import { countOf, isLocked, type Counted, type Layout, type Pin } from "../layout/solve";
 
 interface LayoutControlsProps {
   readonly design: Design;
@@ -42,7 +42,7 @@ export function LayoutControls({ design, shown, layout, onChange }: LayoutContro
               layout={layout}
               hanging={hanging}
               asked={shown.hanging.pins}
-              onPin={(pins) => onChange({ pins })}
+              onChange={onChange}
             />
           ))}
           <p className="note">
@@ -74,11 +74,9 @@ export function LayoutControls({ design, shown, layout, onChange }: LayoutContro
             <HeadroomSlider
               layout={layout}
               spaceAbove={shown.room.ceiling - hangsFrom}
-              headroom={hanging.headroom?.cm ?? null}
+              hanging={hanging}
               hungFor={shown.hanging.headroom?.cm ?? null}
-              onChange={(cm) =>
-                onChange({ headroom: cm === null ? null : { cm, seed: hanging.headroom?.seed ?? hanging.seed } })
-              }
+              onChange={onChange}
             />
             <p className="note">{middleNote(hangsFrom + layout.height / 2, shown.room.ceiling)}</p>
           </>
@@ -105,19 +103,27 @@ interface CountSliderProps {
   readonly hanging: Hanging;
   /** The pins that the layout was made for. */
   readonly asked: readonly Pin[];
-  readonly onPin: (pins: readonly Pin[]) => void;
+  readonly onChange: (wishes: Wishes) => void;
 }
 
-function CountSlider({ of, label, unit, layout, hanging, asked, onPin }: CountSliderProps) {
-  const { pins, seed } = hanging;
-  const inForce = pinsInForce(pins, asked, layout.pins);
+function CountSlider({ of, label, unit, layout, hanging, asked, onChange }: CountSliderProps) {
+  const inForce = pinsInForce(hanging.pins, asked, layout.pins);
   const own = inForce.find((pin) => pin.of === of);
   const value = own?.count ?? countOf(layout.mix, of);
-  const pin = (count: number) => onPin(setPin(pins, inForce, { of, count, seed }));
-  const letGo = () => onPin(pins.filter((other) => other.of !== of));
+  const pinAt = (count: number): Pin => ({ of, count, seed: hanging.seed });
   return (
-    <PillSlider label={label} value={value} scale={scaleOf(layout.counts[of])} unit={unit} onChange={pin}>
-      <LockButton subject={label} isLocked={own !== undefined} onToggle={() => (own ? letGo() : pin(value))} />
+    <PillSlider
+      label={label}
+      value={value}
+      scale={scaleOf(layout.counts[of])}
+      unit={unit}
+      onChange={(count) => onChange(setCount(hanging, inForce, pinAt(count)))}
+    >
+      <LockButton
+        subject={label}
+        isLocked={own !== undefined}
+        onToggle={() => onChange(toggleCount(hanging, inForce, pinAt(value)))}
+      />
     </PillSlider>
   );
 }
@@ -126,21 +132,28 @@ interface HeadroomSliderProps {
   readonly layout: Layout;
   /** From the underside of the gallery wall to the ceiling. */
   readonly spaceAbove: number;
-  /** The space that the user has set, and the one that was set when this layout was made. */
-  readonly headroom: number | null;
+  readonly hanging: Hanging;
+  /** The space that was set when this layout was made. */
   readonly hungFor: number | null;
-  readonly onChange: (headroom: number | null) => void;
+  readonly onChange: (wishes: Wishes) => void;
 }
 
-function HeadroomSlider({ layout, spaceAbove, headroom, hungFor, onChange }: HeadroomSliderProps) {
-  const { space, stops } = headroomOf(layout, spaceAbove, headroom === hungFor ? null : headroom);
-  const isLocked = headroom !== null;
+function HeadroomSlider({ layout, spaceAbove, hanging, hungFor, onChange }: HeadroomSliderProps) {
+  const { headroom, seed } = hanging;
+  const asked = headroom?.cm ?? null;
+  const { space, stops } = headroomOf(layout, spaceAbove, asked === hungFor ? null : asked);
   return (
-    <PillSlider label="Ruimte tot het plafond" value={space} scale={scaleOf(stops)} unit="cm" onChange={onChange}>
+    <PillSlider
+      label="Ruimte tot het plafond"
+      value={space}
+      scale={scaleOf(stops)}
+      unit="cm"
+      onChange={(cm) => onChange(setHeadroom(hanging, { cm, seed }))}
+    >
       <LockButton
         subject="Ruimte tot het plafond"
-        isLocked={isLocked}
-        onToggle={() => onChange(isLocked ? null : space)}
+        isLocked={headroom !== null && isLocked(headroom)}
+        onToggle={() => onChange(toggleHeadroom(hanging, { cm: space, seed }))}
       />
     </PillSlider>
   );
