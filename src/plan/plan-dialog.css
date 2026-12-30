@@ -41,7 +41,7 @@
 .plan-dialog[open] {
   display: flex;
   width: min(56rem, 100vw);
-  max-width: none;
+  max-width: 100%;
   max-height: min(90dvh, 56rem);
   padding: 0 var(--notch-right) 0 var(--notch-left);
   border: 0;
