@@ -15,6 +15,9 @@ const FLOOR: Triple = [0.5, 0.37, 0.24];
 const CEILING: Triple = [0.86, 0.85, 0.83];
 const FURNITURE: Triple = [0.62, 0.6, 0.56];
 
+/** Milliseconds without a change after which someone has made up their mind. */
+const PAUSE = 120;
+
 /** Points on the gallery wall where the light is known, for the frames that move over it. */
 const GRID = { columns: 38, rows: 27, away: 1.4 };
 const SIDES: readonly Triple[] = [
@@ -34,7 +37,9 @@ export interface LitRoom {
  * Builds the room and works out its daylight on another thread.
  * It keeps the room that was ready before until the new one has its light.
  */
-export function useLitRoom(room: Room, wallColour: string, surroundings: Surroundings): LitRoom | null {
+export function useLitRoom(wantedRoom: Room, wantedWall: string, surroundings: Surroundings): LitRoom | null {
+  const room = useRested(wantedRoom);
+  const wallColour = useRested(wantedWall);
   const [lit, setLit] = useState<LitRoom | null>(null);
   const [hasFailed, setFailed] = useState(false);
   const invalidate = useThree((state) => state.invalidate);
@@ -57,6 +62,16 @@ export function useLitRoom(room: Room, wallColour: string, surroundings: Surroun
 
   if (hasFailed) throw new Error("The daylight could not be worked out");
   return lit;
+}
+
+/** The value as soon as it stops changing, so that a drag does not build and light a room for every step. */
+function useRested<Value extends Room | string>(value: Value): Value {
+  const [rested, setRested] = useState(value);
+  useEffect(() => {
+    const pause = setTimeout(() => setRested(value), PAUSE);
+    return () => clearTimeout(pause);
+  }, [value]);
+  return rested;
 }
 
 function questionFor(model: RoomModel, room: Room, wallColour: string): LightQuestion {
