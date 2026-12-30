@@ -20,7 +20,8 @@ interface SoftShadowProps {
   readonly layers: readonly ShadowLayer[];
 }
 
-const ROOM = 24;
+/** Half the width of a soft edge, compared with its blur. */
+const SOFT = 1.6;
 const NONE: ShadowLayer = { shift: [0, 0], inset: 0, blur: 1, dark: 0 };
 
 const FRAGMENT = /* glsl */ `
@@ -31,7 +32,7 @@ uniform vec3 dark;
 varying vec2 vAt;
 float covered(vec4 edge, float strength) {
   vec2 size = halfSize - edge.z;
-  float soft = edge.w * 1.6;
+  float soft = edge.w * ${SOFT.toFixed(1)};
   float round = min(min(size.x, size.y), radius + edge.w);
   vec2 past = abs(vAt - edge.xy) - size + round;
   float away = length(max(past, 0.0)) + min(max(past.x, past.y), 0.0) - round;
@@ -44,6 +45,11 @@ void main() {
   open *= 1.0 - covered(edges[2], dark.z);
   gl_FragColor = vec4(0.08, 0.055, 0.035, 1.0 - open);
 }`;
+
+/** How far the shadow goes on past the thing that casts it, so that its last soft edge is not cut off. */
+function reachOf(layers: readonly ShadowLayer[]): number {
+  return Math.max(...layers.map(({ shift, inset, blur }) => Math.max(...shift.map(Math.abs)) - inset + blur * SOFT));
+}
 
 /** The dark spot that something leaves on the surface it hangs or stands on. */
 export function SoftShadow({ width, height, radius = 0, layers }: SoftShadowProps) {
@@ -75,9 +81,10 @@ export function SoftShadow({ width, height, radius = 0, layers }: SoftShadowProp
     invalidate();
   }, [material, invalidate, width, height, radius, layers]);
   useEffect(() => () => material.dispose(), [material]);
+  const reach = reachOf(layers);
   return (
     <mesh material={material}>
-      <planeGeometry args={[width + 2 * ROOM, height + 2 * ROOM]} />
+      <planeGeometry args={[width + 2 * reach, height + 2 * reach]} />
     </mesh>
   );
 }
