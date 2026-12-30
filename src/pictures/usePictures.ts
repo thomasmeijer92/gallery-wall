@@ -29,7 +29,7 @@ export function usePictures(): Pictures {
     let wanted = true;
     void store.load().then((stored) => {
       const kept = stored.map(pictureFrom);
-      if (wanted) setPictures(kept);
+      if (wanted) setPictures((added) => [...kept, ...added]);
       else forget(kept);
     });
     return () => {
