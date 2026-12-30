@@ -1,5 +1,6 @@
 import type { Room } from "../design/design";
 import type { Triple } from "../light/triple";
+import type { Hem } from "./curtain";
 import { rugPlace } from "./decor";
 import { CABINET, cotPlace } from "./furniture";
 import type { ShadowLayer } from "./SoftShadow";
@@ -13,7 +14,7 @@ export interface Footprint {
   readonly layers: readonly ShadowLayer[];
 }
 
-export function footprintsIn(room: Room, cabinets: readonly number[]): readonly Footprint[] {
+export function footprintsIn(room: Room, cabinets: readonly number[], hem: Hem | null): readonly Footprint[] {
   const { left, right, back, front, post } = cotPlace(room);
   const legs = [left, right - post].flatMap((x) =>
     [back, front - post].map(
@@ -49,5 +50,19 @@ export function footprintsIn(room: Room, cabinets: readonly number[]): readonly 
     radius,
     layers: [{ shift: [0.5, 0], inset: 0.2, blur: 1.1, dark: 0.4 }],
   };
-  return [...legs, ...cupboards, rug];
+  return [...legs, ...cupboards, ...(hem ? [underCurtain(hem)] : []), rug];
+}
+
+/** The hem hangs just above the floor, so its shadow is soft from the start. */
+function underCurtain({ away, swing, from, to }: Hem): Footprint {
+  return {
+    place: [away, 0, (from + to) / 2],
+    width: 2 * swing,
+    depth: to - from,
+    radius: 1,
+    layers: [
+      { shift: [0.4, 0], inset: 0, blur: 1.4, dark: 0.34 },
+      { shift: [1.5, 0], inset: 0, blur: 4, dark: 0.2 },
+    ],
+  };
 }

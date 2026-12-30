@@ -11,8 +11,16 @@ const REACH = 14.5;
 /** Folds that are pressed flatter than this no longer look like a curtain. */
 const FLATTEST = 0.5;
 
+/** Where the curtain ends above the floor: along the wall from and to, how far from the wall, and how far it swings. */
+export interface Hem {
+  readonly from: number;
+  readonly to: number;
+  readonly away: number;
+  readonly swing: number;
+}
+
 /** A pleated curtain in the corner between the gallery wall and the window. A cot that stands close to it presses it flat. */
-export function curtainSurface(room: Room, near: number): { surface: Surface; solid: Solid } | null {
+export function curtainSurface(room: Room, near: number): { surface: Surface; solid: Solid; hem: Hem } | null {
   const to = near - 3;
   const from = Math.max(3, to - CURTAIN.widest);
   const width = to - from;
@@ -48,5 +56,6 @@ export function curtainSurface(room: Room, near: number): { surface: Surface; so
   return {
     surface: { finish: "curtain", geometry: mesh.build(), grid: { columns: us.length, rows: vs.length } },
     solid: { min: [0.5, low, from + 1], max: [away - swing * 1.3, high, to - 1] },
+    hem: { from, to, away, swing },
   };
 }

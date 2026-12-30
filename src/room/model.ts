@@ -55,7 +55,7 @@ export function modelRoom(room: Room): RoomModel {
   return {
     opening,
     ...joinByFinish(surfaces),
-    footprints: footprintsIn(room, places),
+    footprints: footprintsIn(room, places, curtain?.hem ?? null),
     furniture: [cot, ...cabinets, ...(curtain ? [[curtain.solid]] : [])].map((piece) => piece.map(coreOf)),
   };
 }
