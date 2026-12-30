@@ -110,6 +110,7 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
   const { toBuy, owned } = shoppingList(layout, outfits);
   const plan = hangingPlan(design, layout);
   const { block, levelLine } = plan;
+  const { rim } = design.hanging;
 
   return (
     <div className="plan-body">
@@ -128,6 +129,12 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
             <GroupList groups={owned} />
           </>
         )}
+        <p className="note">
+          {"Dit zijn de maten van de foto, zoals ze op de doos staan. " +
+            (rim > 0
+              ? `Het plan rekent met lijsten die aan de buitenkant ${centimetres(rim)} cm breder en hoger zijn.`
+              : "Het plan rekent met lijsten die aan de buitenkant net zo groot zijn.")}
+        </p>
       </section>
 
       <section className="plan-section">
@@ -142,9 +149,9 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
       <section className="plan-section plan-section-wide">
         <h3>Maten per lijst</h3>
         <p className="note">
-          {`Alle maten in centimeters, gemeten vanaf de linkerhoek van de muur en vanaf de vloer. ` +
-            `De schroeven zitten ${SCREW_UNDER_TOP} cm onder de bovenkant van de lijst. ` +
-            `Controleer die maat aan de haakjes van je eigen lijst.`}
+          {`Alle maten zijn van de buitenkant van de lijst, in centimeters vanaf de linkerhoek van de muur en vanaf de vloer. ` +
+            `De schroeven zitten op een kwart en driekwart van de breedte, ${SCREW_UNDER_TOP} cm onder de bovenkant. ` +
+            `Meet je eigen lijsten na voordat je boort. Zitten de haakjes ergens anders, verschuif de schroeven dan net zo ver.`}
         </p>
         <PlanTable frames={plan.frames} />
       </section>
