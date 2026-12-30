@@ -1,4 +1,4 @@
-import { useThree } from "@react-three/fiber";
+import { flushSync, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import { BufferAttribute, Color, DataArrayTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat } from "three";
 import type { Room } from "../design/design";
@@ -49,7 +49,8 @@ export function useLitRoom(wantedRoom: Room, wantedWall: string, surroundings: S
     const worker = new LightWorker();
     worker.onmessage = ({ data }: MessageEvent<LightAnswer>) => {
       shine(data, model, room, surroundings);
-      setLit({ room, model });
+      // At once, because a frame in between would show the new light on the old room.
+      flushSync(() => setLit({ room, model }));
       invalidate();
     };
     worker.onerror = () => setFailed(true);
