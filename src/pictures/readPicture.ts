@@ -8,25 +8,8 @@ const THUMBNAIL_SIDE = 32;
 const QUALITY = 0.86;
 const WHITE = "#ffffff";
 
-export interface Reading {
-  readonly pictures: readonly StoredPicture[];
-  /** The names of the files that this browser cannot open, such as HEIC in Chrome. */
-  readonly unreadable: readonly string[];
-}
-
-/** Turns files into pictures, one after the other, so that a stack of photos does not block the page at once. */
-export async function readPictures(files: readonly File[]): Promise<Reading> {
-  const pictures: StoredPicture[] = [];
-  const unreadable: string[] = [];
-  for (const file of files) {
-    const picture = await readPicture(file).catch(() => null);
-    if (picture) pictures.push(picture);
-    else unreadable.push(file.name);
-  }
-  return { pictures, unreadable };
-}
-
-async function readPicture(file: File): Promise<StoredPicture> {
+/** Turns a file into a picture. Fails on what this browser cannot open, such as HEIC in Chrome. */
+export async function readPicture(file: File): Promise<StoredPicture> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
     const size = scaleWithin(bitmap, LONGEST_SIDE);

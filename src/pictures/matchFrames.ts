@@ -1,16 +1,21 @@
 import { countOf, type Layout, type Pin } from "../layout/solve";
 
+export interface Match {
+  /** The number of frames that the wall gets. */
+  readonly count: number;
+  readonly pins: readonly Pin[];
+}
+
 /**
- * The pins that give the wall exactly as many frames as there are pictures.
- * Null when the wall already holds that many, or when no layout of this wall does.
+ * The pins that give every picture a frame: as many frames as pictures, or else the first number above that,
+ * or as many as the wall holds. Null when that would not help.
  */
-export function pinsForPictures(
-  layout: Layout | null,
-  pins: readonly Pin[],
-  pictures: number,
-): readonly Pin[] | null {
+export function matchFrames(layout: Layout | null, pins: readonly Pin[], pictures: number): Match | null {
   if (!layout || pictures === 0) return null;
-  if (!layout.counts.total.includes(pictures)) return null;
-  if (countOf(layout.mix, "total") === pictures) return null;
-  return [...pins.filter((pin) => pin.of !== "total"), { of: "total", count: pictures }];
+  const frames = countOf(layout.mix, "total");
+  const counts = layout.counts.total;
+  const count = counts.find((other) => other >= pictures) ?? counts.at(-1) ?? frames;
+  const helps = count === pictures ? frames !== pictures : frames < Math.min(count, pictures);
+  if (!helps) return null;
+  return { count, pins: [...pins.filter((pin) => pin.of !== "total"), { of: "total", count }] };
 }

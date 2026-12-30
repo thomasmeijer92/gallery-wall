@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Layout } from "../layout/solve";
-import { pinsForPictures } from "./matchFrames";
+import { matchFrames } from "./matchFrames";
 
 const LAYOUT: Layout = {
   width: 200,
@@ -18,31 +18,37 @@ const LAYOUT: Layout = {
   },
 };
 
-describe("pinsForPictures", () => {
-  it("pins the total on the number of pictures", () => {
-    expect(pinsForPictures(LAYOUT, [], 7)).toEqual([{ of: "total", count: 7 }]);
+describe("matchFrames", () => {
+  it("asks for as many frames as pictures", () => {
+    expect(matchFrames(LAYOUT, [], 7)).toEqual({ count: 7, pins: [{ of: "total", count: 7 }] });
+    expect(matchFrames(LAYOUT, [], 3)).toEqual({ count: 3, pins: [{ of: "total", count: 3 }] });
   });
 
   it("keeps the pins on the sizes", () => {
     const pins = [{ of: "large", count: 2 } as const, { of: "total", count: 5 } as const];
-    expect(pinsForPictures(LAYOUT, pins, 7)).toEqual([
+    expect(matchFrames(LAYOUT, pins, 7)?.pins).toEqual([
       { of: "large", count: 2 },
       { of: "total", count: 7 },
     ]);
   });
 
-  it("stays away when the wall already holds that many", () => {
-    expect(pinsForPictures(LAYOUT, [], 5)).toBeNull();
+  it("takes the first number above when no layout has as many frames as pictures", () => {
+    expect(matchFrames(LAYOUT, [], 6)?.count).toBe(7);
   });
 
-  it("stays away when no layout of this wall holds that many", () => {
-    expect(pinsForPictures(LAYOUT, [], 2)).toBeNull();
-    expect(pinsForPictures(LAYOUT, [], 4)).toBeNull();
-    expect(pinsForPictures(LAYOUT, [], 10)).toBeNull();
+  it("takes as many as the wall holds when there are more pictures", () => {
+    expect(matchFrames(LAYOUT, [], 40)?.count).toBe(9);
+    expect(matchFrames({ ...LAYOUT, mix: { small: 5, medium: 3, large: 1 } }, [], 40)).toBeNull();
+  });
+
+  it("stays away when every picture already has a frame", () => {
+    expect(matchFrames(LAYOUT, [], 5)).toBeNull();
+    expect(matchFrames(LAYOUT, [], 4)).toBeNull();
+    expect(matchFrames(LAYOUT, [], 2)).toBeNull();
   });
 
   it("stays away without pictures or without a layout", () => {
-    expect(pinsForPictures(LAYOUT, [], 0)).toBeNull();
-    expect(pinsForPictures(null, [], 7)).toBeNull();
+    expect(matchFrames(LAYOUT, [], 0)).toBeNull();
+    expect(matchFrames(null, [], 7)).toBeNull();
   });
 });

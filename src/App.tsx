@@ -11,7 +11,8 @@ import { RoomControls } from "./panel/RoomControls";
 import { StyleControls } from "./panel/StyleControls";
 import { PlanDialog } from "./plan/PlanDialog";
 import { hangPictures } from "./pictures/hangPictures";
-import { pinsForPictures } from "./pictures/matchFrames";
+import { matchFrames } from "./pictures/matchFrames";
+import { useFileDrop } from "./pictures/useFileDrop";
 import { usePictures } from "./pictures/usePictures";
 import { CopyLinkButton } from "./share/CopyLinkButton";
 import { useLinkedDesign } from "./share/useLinkedDesign";
@@ -37,7 +38,11 @@ export function App() {
     () => hangPictures(layout?.frames ?? [], pictures.pictures, pictures.seed),
     [layout, pictures.pictures, pictures.seed],
   );
-  const matchingPins = pinsForPictures(layout, design.hanging.pins, pictures.pictures.length);
+  const match = matchFrames(layout, design.hanging.pins, pictures.pictures.length);
+  const isReceiving = useFileDrop((files) => {
+    pictures.add(files);
+    setTab("pictures");
+  });
 
   const title = useRef<HTMLHeadingElement>(null);
   const closeWarning = () => {
@@ -56,6 +61,7 @@ export function App() {
         layout={layout}
         outfits={outfits}
         pictures={hung}
+        isReceiving={isReceiving}
         onShuffle={() => changeHanging({ seed: design.hanging.seed + 1 })}
       />
       <aside className="panel">
@@ -99,7 +105,8 @@ export function App() {
             <PictureControls
               pictures={pictures}
               hanging={hung.size}
-              onMatchFrames={matchingPins && (() => changeHanging({ pins: matchingPins }))}
+              betterCount={match?.count ?? null}
+              onMatchFrames={() => match && changeHanging({ pins: match.pins })}
             />
           )}
           {tab === "room" && (

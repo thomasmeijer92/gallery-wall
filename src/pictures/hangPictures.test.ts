@@ -8,7 +8,8 @@ function frame(id: string, x: number, width: number, height: number): PlacedFram
 }
 
 function picture(id: string, width: number, height: number): Picture {
-  return { id, name: `${id}.jpg`, url: `blob:${id}`, width, height, focus: { x: 0.5, y: 0.5 } };
+  const focus = { x: 0.5, y: 0.5 };
+  return { id, name: `${id}.jpg`, url: `blob:${id}`, blob: new Blob(), width, height, focus, addedAt: 1 };
 }
 
 /** Six frames of the same shape in a row, so only the spread over the wall can decide between them. */

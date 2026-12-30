@@ -1,16 +1,6 @@
 .pictures {
   display: grid;
   gap: 1.125rem;
-  align-content: start;
-  min-height: 11rem;
-  border-radius: 1rem;
-  outline: 2px dashed transparent;
-  outline-offset: 0.5rem;
-  transition: outline-color 160ms var(--ease-out);
-}
-
-.pictures-over {
-  outline-color: var(--ink);
 }
 
 .pictures-drag {
@@ -126,7 +116,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pictures,
   .thumb-remove::before {
     transition: none;
   }

@@ -3,7 +3,7 @@ import { cropFor, cropLoss } from "./crop";
 import type { Picture } from "./picture";
 
 function picture(width: number, height: number, x = 0.5, y = 0.5): Picture {
-  return { id: "p", name: "p.jpg", url: "blob:p", width, height, focus: { x, y } };
+  return { id: "p", name: "p.jpg", url: "blob:p", blob: new Blob(), width, height, focus: { x, y }, addedAt: 1 };
 }
 
 describe("cropFor", () => {
