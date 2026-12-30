@@ -46,7 +46,13 @@ export function Stage({ design, layout, outfits, pictures, onShuffle }: StagePro
             <div className="stage-picture" hidden={view !== "room"}>
               <Boundary onFail={() => setHasRoom(false)}>
                 <Suspense fallback={<Loading />}>
-                  <RoomView design={design} layout={layout} outfits={outfits} isShown={view === "room"} />
+                  <RoomView
+                    design={design}
+                    layout={layout}
+                    outfits={outfits}
+                    pictures={pictures}
+                    isShown={view === "room"}
+                  />
                 </Suspense>
               </Boundary>
             </div>
