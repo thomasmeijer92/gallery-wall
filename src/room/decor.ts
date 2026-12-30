@@ -1,7 +1,7 @@
 import { centreOf, type Room } from "../design/design";
 import type { Triple } from "../light/triple";
 import type { FinishName } from "./finishes";
-import { CABINET } from "./furniture";
+import { CABINET, cotPlace } from "./furniture";
 import { turned, type Ring } from "./shapes";
 import type { Part, Surface } from "./surface";
 
@@ -137,12 +137,19 @@ export function books(wall: number, places: readonly number[]): readonly Part[] 
   });
 }
 
-const RUG = { radius: 64, thick: 1.4, fromWall: 118 };
+const RUG = { radius: 64, thick: 1.4, fromWall: 118, clear: 3 };
 const RUG_SEGMENTS = 72;
 
+/** The rug lies in front of the cot, clear of its legs, of the cabinets, and of the wall with the window. */
 export function rugPlace(room: Room) {
+  const { left, right, front, post } = cotPlace(room);
   const radius = Math.min(RUG.radius, room.wallWidth / 4);
-  return { centre: [centreOf(room) + radius * 0.35, 0, RUG.fromWall] as const satisfies Triple, radius };
+  const around = radius + RUG.clear;
+  const wanted = centreOf(room) + radius * 0.35;
+  const x = Math.max(around, Math.min(wanted, room.wallWidth - CABINET.depth - around));
+  const beside = Math.min(...[left, right - post].map((leg) => Math.max(0, leg - x, x - leg - post)));
+  const past = Math.sqrt(Math.max(0, around ** 2 - beside ** 2));
+  return { centre: [x, 0, Math.max(RUG.fromWall, front + past)] as const satisfies Triple, radius };
 }
 
 export function rug(room: Room): Surface {
