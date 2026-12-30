@@ -49,6 +49,11 @@
   background: var(--track);
 }
 
+/* The name of a file can be long and hold no spaces. */
+.pictures-message .note {
+  overflow-wrap: anywhere;
+}
+
 .pictures-message .button {
   justify-self: start;
   background: var(--paper);
