@@ -1,0 +1,54 @@
+import { useId, useState, type KeyboardEvent } from "react";
+import { hexFrom } from "../look/hex";
+import "./colour-field.css";
+
+interface ColourFieldProps {
+  readonly label: string;
+  readonly value: string;
+  readonly onChange: (hex: string) => void;
+}
+
+/** A colour as a swatch that opens the picker of the browser, next to the code, because people copy that from a tin. */
+export function ColourField({ label, value, onChange }: ColourFieldProps) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+
+  function commit(text: string) {
+    setDraft(null);
+    const hex = hexFrom(text);
+    if (hex !== null && hex !== value) onChange(hex);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    commit(draft ?? value);
+  }
+
+  return (
+    <div className="colour-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="colour-box">
+        <input
+          className="colour-pick"
+          type="color"
+          value={value}
+          aria-label={`${label}, kies met de kleurenkiezer`}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <input
+          id={id}
+          className="colour-code"
+          type="text"
+          inputMode="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={draft ?? value}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={onKeyDown}
+          onBlur={(event) => commit(event.target.value)}
+        />
+      </div>
+    </div>
+  );
+}

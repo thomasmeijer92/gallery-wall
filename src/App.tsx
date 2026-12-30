@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Tabs } from "./controls/Tabs";
-import type { Hanging } from "./design/design";
+import type { Hanging, Look } from "./design/design";
 import { useSolvedDesign } from "./design/useSolvedDesign";
-import { dressFrames, type FrameStyle } from "./look/dress";
+import { dressFrames } from "./look/dress";
 import { LayoutControls } from "./panel/LayoutControls";
 import { PictureControls } from "./panel/PictureControls";
+import { RoomColours } from "./panel/RoomColours";
+import { RoomControls } from "./panel/RoomControls";
 import { StyleControls } from "./panel/StyleControls";
 import { hangPictures } from "./pictures/hangPictures";
 import { pinsForPictures } from "./pictures/matchFrames";
@@ -13,12 +15,13 @@ import { CopyLinkButton } from "./share/CopyLinkButton";
 import { useLinkedDesign } from "./share/useLinkedDesign";
 import { Stage } from "./Stage";
 
-type PanelTab = "layout" | "style" | "pictures";
+type PanelTab = "layout" | "style" | "pictures" | "room";
 
 const PANEL_TABS = [
   { id: "layout", label: "Indeling" },
   { id: "style", label: "Stijl" },
   { id: "pictures", label: "Foto's" },
+  { id: "room", label: "Maten" },
 ] as const satisfies readonly { id: PanelTab; label: string }[];
 
 export function App() {
@@ -35,7 +38,7 @@ export function App() {
 
   const changeHanging = (change: Partial<Hanging>) =>
     setDesign((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
-  const changeFrames = (frames: FrameStyle) => setDesign((old) => ({ ...old, look: { ...old.look, frames } }));
+  const changeLook = (change: Partial<Look>) => setDesign((old) => ({ ...old, look: { ...old.look, ...change } }));
 
   return (
     <div className="app">
@@ -73,7 +76,12 @@ export function App() {
               onChange={changeHanging}
             />
           )}
-          {tab === "style" && <StyleControls style={design.look.frames} onChange={changeFrames} />}
+          {tab === "style" && (
+            <>
+              <StyleControls style={design.look.frames} onChange={(frames) => changeLook({ frames })} />
+              <RoomColours look={design.look} onChange={changeLook} />
+            </>
+          )}
           {tab === "pictures" && (
             <PictureControls
               pictures={pictures}
@@ -81,6 +89,7 @@ export function App() {
               onMatchFrames={matchingPins && (() => changeHanging({ pins: matchingPins }))}
             />
           )}
+          {tab === "room" && <RoomControls design={design} onChange={setDesign} />}
         </div>
       </aside>
     </div>
