@@ -33,3 +33,8 @@ it("keeps the height of a low block beside that block, however wide the wall is"
   const letters = `${height} cm`.length;
   expect(numberAt(markup, new RegExp(`^${height}.cm$`), "--fit") * letters * 0.55).toBeLessThanOrEqual(height);
 });
+
+it("names the cot under a mattress that lies too close to the rail for the word", () => {
+  const { markup } = drawn({ cot: { ...room.cot, mattress: 70 } });
+  expect(numberAt(markup, /bedje/, " y")).toBeGreaterThan(room.ceiling - 70);
+});

@@ -1,7 +1,7 @@
 import { withUnit } from "../design/centimetres";
 import type { CSSProperties } from "react";
 import { describeWall } from "../design/describeWall";
-import { centreOf, type Design } from "../design/design";
+import { centreOf, type Cot, type Design } from "../design/design";
 import type { Layout } from "../layout/solve";
 import type { HangingPlan } from "./hangingPlan";
 
@@ -31,6 +31,7 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
   const widthLabel = up(block.top) - 7 * scale;
   const heightLabel = block.left - 6 * scale;
   const [width, height] = [block.right - block.left, block.top - block.bottom];
+  const bed = placeInCot(room.cot, LINE * scale);
 
   return (
     <svg
@@ -51,8 +52,8 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
         />
         <text
           x={centreOf(room)}
-          y={up((room.cot.mattress + room.cot.height) / 2)}
-          style={noLargerThan(room.cot.width * BED_LABEL_FIT)}
+          y={up((bed.from + bed.to) / 2)}
+          style={noLargerThan(Math.min(room.cot.width * BED_LABEL_FIT, (bed.to - bed.from) * LINE_FIT))}
         >
           bedje
         </text>
@@ -109,4 +110,13 @@ const LETTER = 0.6;
 /** Keeps a text on the line that it measures. */
 function noLongerThan(length: number, text: string): CSSProperties {
   return noLargerThan(length / (text.length * LETTER));
+}
+
+/** The height that a line of words needs with the letters of a phone, and the part of a height that the letters may fill. */
+const LINE = 17;
+const LINE_FIT = 0.75;
+
+/** The part of the cot above the mattress, or the part under it when the mattress lies close to the rail. */
+function placeInCot({ height, mattress }: Cot, line: number): { readonly from: number; readonly to: number } {
+  return height - mattress < Math.min(line, mattress) ? { from: 0, to: mattress } : { from: mattress, to: height };
 }
