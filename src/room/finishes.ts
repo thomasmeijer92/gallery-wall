@@ -28,6 +28,7 @@ export type FinishName =
   | "blind"
   | "socket"
   | "cover"
+  | "matchingCover"
   | "rug"
   | "boucle"
   | "steel"
@@ -61,6 +62,7 @@ export const FINISHES: Record<FinishName, Finish> = {
   boucle: { paint: "boucle", gloss: 0, blur: 0.5, castsShadow: true },
   steel: { paint: "plaster", gloss: 0.035, blur: 0.22, castsShadow: true },
   wicker: { paint: "wicker", gloss: 0, blur: 0.5 },
+  matchingCover: { paint: "linen", gloss: 0, blur: 0.5, castsShadow: true },
 };
 
 /** The colour of every finish. White ones have their colour in the texture already. */
@@ -82,6 +84,7 @@ export function coloursFor({ wall, accent, curtain }: Look): Record<FinishName, 
     boucle: "#e8dccb",
     steel: "#202021",
     wicker: "#ffffff",
+    matchingCover: curtain,
   };
 }
 

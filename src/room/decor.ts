@@ -113,7 +113,7 @@ export function ornaments(wall: number, places: readonly number[]): readonly Sur
 
 const BOOKS: readonly { readonly finish: FinishName; readonly length: number; readonly width: number; readonly thick: number }[] = [
   { finish: "cover", length: 24, width: 19, thick: 2.6 },
-  { finish: "curtain", length: 21.5, width: 17, thick: 2 },
+  { finish: "matchingCover", length: 21.5, width: 17, thick: 2 },
   { finish: "cabinet", length: 19, width: 15, thick: 1.6 },
 ];
 
