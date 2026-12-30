@@ -254,6 +254,14 @@
   dominant-baseline: auto;
 }
 
+/* Hides the line of the wall or of the cot that the words come across. */
+:is(.plan-level, .plan-measure) text {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: calc(var(--scale) * 4px);
+  stroke-linejoin: round;
+}
+
 /* A contrast theme leaves a drawing as it is, but not the page behind it. Paper stays white. */
 @media screen and (forced-colors: active) {
   .plan-drawing {
