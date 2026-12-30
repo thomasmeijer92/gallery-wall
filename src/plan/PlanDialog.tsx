@@ -199,7 +199,7 @@ function stepsFor({ frames, block, levelLine }: HangingPlan): readonly string[] 
 
 function safetyFor({ room }: Design, { levelLine }: HangingPlan): readonly string[] {
   return [
-    "Veiligheidsinstanties raden lijsten boven een bedje af, omdat ze kunnen vallen. Een lege muur is het veiligst.",
+    "Veiligheidsinstanties raden lijsten boven een bedje af, omdat ze kunnen vallen. Hang je ze toch op, zet ze dan extra stevig vast.",
     reachNote(levelLine, room.cot.mattress),
     "Kies lichte lijsten met kunststof in plaats van glas. Vervang ook het glas in lijsten die je al hebt.",
     "Gebruik twee schroeven per lijst en pluggen die bij je muur passen.",
