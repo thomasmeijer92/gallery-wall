@@ -21,6 +21,11 @@ const RELIEF: Record<Exclude<EdgeStyle, "straight">, Relief> = {
 /** How much of the frame you see from the front, measured from its outer edge inwards. */
 export const FACE_WIDTH: Record<EdgeStyle, number> = { straight: 2, wavy: 2.9, ribbed: 2.7 };
 
+/** How far the valleys of an edge lie behind its crests. */
+export function reliefOf(edge: EdgeStyle): number {
+  return edge === "straight" ? 0 : RELIEF[edge].depth;
+}
+
 const CORNER_RADIUS = 3.4;
 const STEPS_PER_RIPPLE = 14;
 
