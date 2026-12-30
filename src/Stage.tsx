@@ -1,0 +1,80 @@
+import { lazy, Suspense, useState } from "react";
+import { Boundary } from "./Boundary";
+import { Tabs } from "./controls/Tabs";
+import type { Design } from "./design/design";
+import { FrontView } from "./front/FrontView";
+import type { Layout } from "./layout/solve";
+import { Loading } from "./Loading";
+import type { Outfit } from "./look/dress";
+import { ShuffleIcon } from "./ShuffleIcon";
+
+const RoomView = lazy(() => import("./room/RoomView"));
+
+type View = "room" | "front";
+
+const VIEWS = [
+  { id: "room", label: "Kamer" },
+  { id: "front", label: "Vooraanzicht" },
+] as const satisfies readonly { id: View; label: string }[];
+
+interface StageProps {
+  readonly design: Design;
+  readonly layout: Layout | null;
+  readonly outfits: ReadonlyMap<string, Outfit>;
+  readonly onShuffle: () => void;
+}
+
+export function Stage({ design, layout, outfits, onShuffle }: StageProps) {
+  const [hasRoom, setHasRoom] = useState(canDrawRoom);
+  const [wanted, setWanted] = useState<View>("front");
+  const [hasSeenRoom, setHasSeenRoom] = useState(false);
+  const view = hasRoom ? wanted : "front";
+
+  const show = (next: View) => {
+    setWanted(next);
+    if (next === "room") setHasSeenRoom(true);
+  };
+
+  return (
+    <main className="stage">
+      <div className="stage-view" data-view={view}>
+        <div id="view">
+          {hasRoom && hasSeenRoom && (
+            <div className="stage-picture" hidden={view !== "room"}>
+              <Boundary onFail={() => setHasRoom(false)}>
+                <Suspense fallback={<Loading />}>
+                  <RoomView design={design} isShown={view === "room"} />
+                </Suspense>
+              </Boundary>
+            </div>
+          )}
+          {view === "front" && (
+            <div className="stage-picture">
+              <FrontView design={design} layout={layout} outfits={outfits} />
+            </div>
+          )}
+        </div>
+        {!layout && (
+          <p className="stage-note" role="status">
+            De lijsten die je al hebt passen hier niet. Geef de muur meer ruimte of hang ze lager boven het bedje.
+          </p>
+        )}
+        <div className="stage-bar">
+          {hasRoom && <Tabs label="Weergave" tabs={VIEWS} selected={view} onSelect={show} controls="view" />}
+          {layout && (
+            <button className="button stage-shuffle" type="button" aria-label="Andere indeling" onClick={onShuffle}>
+              <ShuffleIcon />
+              <span>Andere indeling</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function canDrawRoom(): boolean {
+  const context = document.createElement("canvas").getContext("webgl2");
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return context !== null;
+}
