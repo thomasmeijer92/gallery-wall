@@ -3,7 +3,7 @@ import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
-import { FORMAT_IDS, type FormatId } from "../layout/formats";
+import { FORMATS, FORMAT_IDS, type FormatId } from "../layout/formats";
 import "./room-controls.css";
 
 interface RoomControlsProps {
@@ -97,12 +97,13 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
           ))}
         </div>
         <PillSlider
-          label="Rand rond de foto"
+          label="Rand links en rechts samen"
           value={hanging.rim}
           scale={limitOf(design, "rim")}
           unit="cm"
           onChange={(value) => changeHanging({ rim: value })}
         />
+        <p className="note">{outsideNote(hanging)}</p>
       </Group>
       <div className="button-row">
         {canUndo && undo !== null ? (
@@ -131,6 +132,11 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
       </div>
     </>
   );
+}
+
+function outsideNote({ owned: { format }, rim }: Hanging): string {
+  const { short, long } = FORMATS[format];
+  return `Een lijst van ${format.replace("x", "×")} is aan de buitenkant ${short + rim} bij ${long + rim} cm.`;
 }
 
 interface GroupProps {
