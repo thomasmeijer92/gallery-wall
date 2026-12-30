@@ -11,7 +11,7 @@ interface PictureControlsProps {
 }
 
 export function PictureControls({ pictures, hanging, onMatchFrames }: PictureControlsProps) {
-  const { add, remove, removeAll, divideAgain, forgetUnreadable, isReading, unreadable } = pictures;
+  const { add, remove, removeAll, divideAgain, forgetUnreadable, isReading, unreadable, areKept } = pictures;
   const [isOver, setIsOver] = useState(false);
   const addControl = useRef<HTMLInputElement>(null);
   const divideControl = useRef<HTMLButtonElement>(null);
@@ -62,7 +62,11 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
     >
       <div className="control-group">
         <AddPictures onAdd={add} control={addControl} />
-        <p className="note">Je foto's blijven op dit apparaat en gaan niet mee in de link.</p>
+        <p className="note" role="status">
+          {areKept
+            ? "Je foto's blijven op dit apparaat en gaan niet mee in de link."
+            : "Je browser kan niet al je foto's bewaren. Na dit bezoek kunnen ze weg zijn."}
+        </p>
       </div>
       <p className="note" role="status">
         {isReading ? "Bezig met inlezen." : countNote(pictures.pictures.length, hanging)}

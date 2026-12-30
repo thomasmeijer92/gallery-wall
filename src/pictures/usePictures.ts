@@ -10,6 +10,8 @@ export interface Pictures {
   readonly isReading: boolean;
   /** The names of the files that this browser could not open, until the message is closed. */
   readonly unreadable: readonly string[];
+  /** False once this browser turned down a picture for the next visit. */
+  readonly areKept: boolean;
   readonly add: (files: readonly File[]) => void;
   readonly remove: (id: string) => void;
   readonly removeAll: () => void;
@@ -23,6 +25,7 @@ export function usePictures(): Pictures {
   const [seed, setSeed] = useState(1);
   const [reading, setReading] = useState(0);
   const [unreadable, setUnreadable] = useState<readonly string[]>([]);
+  const [areKept, setAreKept] = useState(true);
   const [store] = useState(pictureStore);
 
   useEffect(() => {
@@ -47,6 +50,7 @@ export function usePictures(): Pictures {
     seed,
     isReading: reading > 0,
     unreadable,
+    areKept,
     add(files) {
       if (files.length === 0) return;
       setReading((busy) => busy + 1);
@@ -55,7 +59,7 @@ export function usePictures(): Pictures {
         setPictures((old) => [...old, ...fresh]);
         setUnreadable((old) => [...new Set([...old, ...names])]);
         setReading((busy) => busy - 1);
-        void store.keep(read);
+        void store.keep(read).then((isDone) => setAreKept((old) => old && isDone));
       });
     },
     remove(id) {
