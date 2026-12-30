@@ -51,9 +51,8 @@ export function useLinkedDesign(): LinkedDesign {
   useEffect(() => {
     const onOtherLink = () => {
       const arrived = window.location.hash.slice(1);
-      if (arrived === "" || arrived === written.current) return;
-      const next = designIn(arrived);
-      written.current = next.wasBroken ? encodeDesign(next.design) : arrived;
+      const next = readHash();
+      written.current = arrived === "" || next.wasBroken ? encodeDesign(next.design) : arrived;
       setOpened(next);
     };
     window.addEventListener("hashchange", onOtherLink);
@@ -79,10 +78,7 @@ function addressWith(text: string): string {
 
 function readHash(): Opened {
   const text = window.location.hash.slice(1);
-  return text === "" ? asGiven(EXAMPLE_DESIGN) : designIn(text);
-}
-
-function designIn(text: string): Opened {
+  if (text === "") return asGiven(EXAMPLE_DESIGN);
   const design = decodeDesign(text);
   return design === null ? { ...asGiven(EXAMPLE_DESIGN), wasBroken: true } : asGiven(design);
 }
