@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, type Design } from "../design/design";
+import { clampDesign } from "../design/limits";
 import { decodeDesign, encodeDesign } from "./designLink";
 
 /** A link that holds the example with one part replaced, the way another version of the tool might write it. */
@@ -62,6 +63,14 @@ describe("a link with a design in it", () => {
     const { hanging, look } = EXAMPLE_DESIGN;
     const far = { ...EXAMPLE_DESIGN, hanging: { ...hanging, seed }, look: { ...look, frames: { ...look.frames, seed } } };
     expect(decodeDesign(encodeDesign(far))).toEqual(far);
+  });
+
+  it("still works with more colours than a wall has use for, and keeps the newest", () => {
+    const palette = Array.from({ length: 30 }, (_, i) => `#0000${String(i).padStart(2, "0")}`);
+    const { look } = EXAMPLE_DESIGN;
+    const bright = clampDesign({ ...EXAMPLE_DESIGN, look: { ...look, frames: { ...look.frames, palette } } });
+    expect(bright.look.frames.palette).toContain("#000029");
+    expect(decodeDesign(encodeDesign(bright))).toEqual(bright);
   });
 
   it("stays short enough for an address", () => {

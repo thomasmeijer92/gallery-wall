@@ -1,5 +1,5 @@
 import { EXAMPLE_DESIGN, type Cot, type Design, type Hanging, type Look, type Room, type RoomWindow } from "../design/design";
-import { clampDesign } from "../design/limits";
+import { clampDesign, MOST_COLOURS } from "../design/limits";
 import { FORMAT_IDS, isFormatId, type FormatId } from "../layout/formats";
 import type { Counted, Pin } from "../layout/solve";
 import type { EdgeChoice, FrameStyle } from "../look/dress";
@@ -9,7 +9,6 @@ import { hexFrom } from "../look/hex";
 const VERSION = "1";
 
 const MOST = 100000;
-const MOST_COLOURS = 24;
 const MOST_PINS = 4;
 const MOST_COUNT = 400;
 const MOST_SEED = 1000000;

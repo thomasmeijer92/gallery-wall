@@ -36,6 +36,8 @@ export type Measurement =
   | "clearance"
   | "ownedCount";
 
+/** More colours than a wall has use for, and few enough for a link. */
+export const MOST_COLOURS = 24;
 const LEAST_CLEARANCE = 20;
 const CLEARANCE_STEP = 5;
 const LEAST_COT_WIDTH = 40;
@@ -174,10 +176,15 @@ export function clampDesign(design: Design): Design {
   return Object.values(MEASURES).reduce(settle, filled(design));
 }
 
-/** Fills the lists first, because the room above the cot is measured against the formats that are left. */
+/**
+ * Fills the lists first, because the room above the cot is measured against the formats that are left.
+ * When there are too many colours, the newest stay.
+ */
 function filled(design: Design): Design {
+  const { palette: colours } = design.look.frames;
   const formats = design.hanging.formats.length > 0 ? design.hanging.formats : DEFAULT_FORMATS;
-  const palette = design.look.frames.palette.length > 0 ? design.look.frames.palette : (PALETTES[0] ?? []);
+  const some = colours.length > 0 ? colours : (PALETTES[0] ?? []);
+  const palette = some.length > MOST_COLOURS ? some.slice(-MOST_COLOURS) : some;
   if (formats === design.hanging.formats && palette === design.look.frames.palette) return design;
   return withHanging(withFrames(design, { palette }), { formats });
 }
