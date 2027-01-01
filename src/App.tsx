@@ -8,6 +8,7 @@ import { PictureControls } from "./panel/PictureControls";
 import { RoomColours } from "./panel/RoomColours";
 import { RoomControls } from "./panel/RoomControls";
 import { StyleControls } from "./panel/StyleControls";
+import { PlanDialog } from "./plan/PlanDialog";
 import { hangPictures } from "./pictures/hangPictures";
 import { pinsForPictures } from "./pictures/matchFrames";
 import { usePictures } from "./pictures/usePictures";
@@ -91,6 +92,7 @@ export function App() {
           )}
           {tab === "room" && <RoomControls design={design} onChange={setDesign} />}
         </div>
+        <PlanDialog design={shown} layout={layout} outfits={outfits} />
       </aside>
     </div>
   );
