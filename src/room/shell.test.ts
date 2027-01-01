@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { EXAMPLE_DESIGN } from "../design/design";
+import { EXAMPLE_DESIGN, type Room } from "../design/design";
 import { skirting } from "./shell";
-import { openingOf, windowParts } from "./window";
+import { openingOf, sillNose, windowParts } from "./window";
 
 const { room } = EXAMPLE_DESIGN;
 const TO_THE_FLOOR = openingOf({ ...room.window, sill: 0 });
@@ -23,4 +23,12 @@ describe("a window that comes down to the floor", () => {
 it("runs the skirting on under a window with a sill", () => {
   const boards = skirting(room, openingOf(room.window));
   expect(boards.some(({ min, max }) => min[0] === 0 && min[2] === 0 && max[2] === room.depth)).toBe(true);
+});
+
+it.each([0, 1, 3, 10])("keeps the sill out of a cot that stands %d cm from the window", (left) => {
+  const beside: Room = { ...room, from: 0, to: 2 * left + room.cot.width, window: { ...room.window, from: 20 } };
+  const opening = openingOf(beside.window);
+  const reach = Math.max(...windowParts(opening, sillNose(beside, opening)).map(({ max }) => max[0]));
+  // The legs of the cot are rounded, so a sill that is flush with the wall does not touch them.
+  expect(reach).toBeLessThanOrEqual(Math.max(left, 0.5));
 });

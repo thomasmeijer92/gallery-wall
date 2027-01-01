@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, type Room } from "../design/design";
 import { curtainSurface } from "./curtain";
-import { sizeOf } from "./testGeometry";
+import { sizeOf, wrongWayRound } from "./testGeometry";
 
 const { room } = EXAMPLE_DESIGN;
 const NEAR = room.window.from;
@@ -27,5 +27,13 @@ describe("curtainSurface", () => {
 
   it("keeps its folds when it hangs past the cot", () => {
     expect(reachOf(withCotAt(0), 180)).toBe(reachOf(room, 180));
+  });
+
+  it("shows the camera the side that its light was worked out for", () => {
+    const geometry = curtainSurface(room, NEAR)?.surface.geometry;
+    if (!geometry) throw new Error("Expected a curtain");
+    const triangles = (geometry.getIndex()?.count ?? 0) / 3;
+    // In the sharpest folds the light turns the corner a little before the cloth does.
+    expect(wrongWayRound(geometry)).toBeLessThan(triangles / 50);
   });
 });

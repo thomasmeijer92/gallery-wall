@@ -1,12 +1,14 @@
-import type { RoomWindow } from "../design/design";
+import type { Room, RoomWindow } from "../design/design";
 import type { WindowOpening } from "../light/windowOpening";
+import { cotPlace } from "./furniture";
 import type { Part } from "./surface";
 
 /** The window sits this far back in the wall. */
 export const REVEAL = 16;
 const FRAME = { depth: 7, border: 6.5, post: 10, rail: 9, railAt: 0.34 };
 const BLIND = { covers: 0.48, inset: 1.5, from: -8, to: -3, slat: 0.32, every: 4.4, stack: 9, stackEvery: 0.75, tape: 2.6 };
-const SILL = { thick: 3, nose: 4, wider: 3 };
+/** With no nose at all, the front of the sill would lie in the wall and show through it. */
+const SILL = { thick: 3, nose: 4, leastNose: 0.3, wider: 3 };
 
 export function openingOf({ from, width, sill, height }: RoomWindow): WindowOpening {
   const top = sill + height;
@@ -27,7 +29,14 @@ export function glassOf({ near, far, bottom, top }: WindowOpening) {
   };
 }
 
-export function windowParts(opening: WindowOpening): readonly Part[] {
+/** How far the sill reaches into the room. A cot that stands right in front of it leaves less space. */
+export function sillNose(room: Room, { near, bottom }: WindowOpening): number {
+  const { left, front } = cotPlace(room);
+  const isBehindCot = front > near - SILL.wider && room.cot.height > bottom - SILL.thick;
+  return isBehindCot ? Math.max(SILL.leastNose, Math.min(left, SILL.nose)) : SILL.nose;
+}
+
+export function windowParts(opening: WindowOpening, nose = SILL.nose): readonly Part[] {
   const { near, far, bottom, top, blind } = opening;
   const glass = glassOf(opening);
   const [back, front] = [-REVEAL - FRAME.depth, -REVEAL];
@@ -53,7 +62,7 @@ export function windowParts(opening: WindowOpening): readonly Part[] {
     bar(glass.rail[0], glass.rail[1], glass.post[1], glass.far),
     {
       min: [-REVEAL, bottom - SILL.thick, near - SILL.wider],
-      max: [bottom > 0 ? SILL.nose : 0, bottom, far + SILL.wider],
+      max: [bottom > 0 ? nose : 0, bottom, far + SILL.wider],
       finish: "paint",
       radius: 0.5,
     },

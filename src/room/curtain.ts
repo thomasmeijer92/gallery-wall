@@ -43,7 +43,7 @@ export function curtainSurface(room: Room, near: number): { surface: Surface; so
 
   const mesh = new MeshBuilder();
   const [us, vs] = [evenly(0, 1, 1 / (folds * 18)), evenly(low, high, 12)];
-  mesh.grid(us, vs, (across, up) => {
+  mesh.grid(us.toReversed(), vs, (across, up) => {
     const place = placeAt(across, up);
     const [ax, ay, az] = plus(placeAt(across + 0.002, up), place, -1);
     const [bx, by, bz] = plus(placeAt(across, up + 1), place, -1);

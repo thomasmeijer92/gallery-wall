@@ -67,7 +67,7 @@ export function cabinetPlaces(room: Room): readonly number[] {
   const cot = cotPlace(room);
   const count = room.depth >= 2 * CABINET.width + 60 ? 2 : 1;
   const middle = Math.min(MOST_FROM_WALL, (room.depth - count * CABINET.width) / 2);
-  const isInCorner = cot.right > room.wallWidth - CABINET.depth;
+  const isInCorner = cot.right + CLEAR > room.wallWidth - CABINET.depth;
   const first = Math.max(COT.fromWall + BEHIND_COT, middle, isInCorner ? cot.front + CLEAR : 0);
   return Array.from({ length: count }, (_, i) => first + i * CABINET.width);
 }
