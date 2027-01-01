@@ -1,3 +1,4 @@
+import { groupBy } from "../groupBy";
 import { nearest } from "../nearest";
 import { appeal, mixCost, type Wall } from "./appeal";
 import { buildBlocks, countFrames, overlap, type Block, type Flex, type Mix, type Range } from "./blocks";
@@ -151,7 +152,7 @@ interface GoodMix {
 /** The mixes worth hanging, best first. Seeds take turns with them, so the next seed always brings another mix. */
 function goodMixes(candidates: readonly Candidate[], costOf: (candidate: Candidate) => number): readonly GoodMix[] {
   const priced = candidates.map((candidate) => ({ ...candidate, cost: costOf(candidate) }));
-  const byMix = Map.groupBy(priced, ({ mix }) => `${mix.small},${mix.medium},${mix.large}`);
+  const byMix = groupBy(priced, ({ mix }) => `${mix.small},${mix.medium},${mix.large}`);
   const ranked = [...byMix.values()]
     .map((same) => ({ same, cost: Math.min(...same.map(({ cost }) => cost)) }))
     .sort((a, b) => a.cost - b.cost);

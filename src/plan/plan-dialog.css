@@ -5,7 +5,7 @@
 }
 
 /* Beside a high picture the way to the plan stays in sight, at the same place on every tab. */
-@media (min-width: 56.01rem) and (min-height: 40rem) {
+@media (min-width: 56.01rem) and (min-height: 40rem) and (orientation: landscape) {
   .panel:has(.plan-open) {
     display: flex;
     flex-direction: column;

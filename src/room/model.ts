@@ -1,5 +1,6 @@
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Room } from "../design/design";
+import { groupBy } from "../groupBy";
 import type { Sheet } from "../light/bake";
 import type { Solid } from "../light/solids";
 import { mapTriple, plus } from "../light/triple";
@@ -72,7 +73,7 @@ function coreOf({ min, max, radius = 0 }: Solid & Pick<Part, "radius">): Solid {
 }
 
 function joinByFinish(surfaces: readonly Surface[]): Pick<RoomModel, "surfaces" | "sheets"> {
-  const byFinish = [...Map.groupBy(surfaces, ({ finish }) => finish)];
+  const byFinish = [...groupBy(surfaces, ({ finish }) => finish)];
   const sheets: Sheet[] = [];
   let first = 0;
   for (const { geometry, grid } of byFinish.flatMap(([, same]) => same)) {
