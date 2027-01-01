@@ -323,18 +323,24 @@ button {
 }
 
 .panel {
+  --below-plan: calc(1.5rem + var(--home-bar));
   overflow-y: auto;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
   scroll-padding-top: var(--tabs-height);
-  padding: 1.5rem calc(1.5rem + var(--notch-right)) calc(1.5rem + var(--home-bar)) 1.5rem;
+  padding: 1.5rem calc(1.5rem + var(--notch-right)) var(--below-plan) 1.5rem;
+}
+
+.panel-body {
+  margin-top: 0.375rem;
+  min-height: calc(100dvh - var(--stage-height, 0px) - var(--below-plan));
 }
 
 .panel-tabs {
   position: sticky;
   top: -1.5rem;
   z-index: 1;
-  margin: 0.375rem -1.5rem 0;
+  margin-inline: -1.5rem;
   padding: 1.25rem 1.5rem 0.6875rem;
   background: var(--paper);
 }
@@ -457,7 +463,8 @@ button {
   }
 
   .panel {
-    padding: 1.25rem var(--side) calc(2rem + var(--home-bar));
+    --below-plan: calc(2rem + var(--home-bar));
+    padding: 1.25rem var(--side) var(--below-plan);
     overflow: visible;
   }
 }

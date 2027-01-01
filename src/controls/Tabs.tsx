@@ -43,7 +43,7 @@ export function Tabs<Id extends string>({ label, tabs, selected, onSelect, contr
     event.preventDefault();
     slide(false);
     onSelect(tab.id);
-    list.current?.querySelectorAll<HTMLElement>("[role=tab]")[target]?.focus();
+    list.current?.querySelectorAll<HTMLElement>("[role=tab]")[target]?.focus({ preventScroll: true });
   }
 
   return (

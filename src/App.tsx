@@ -103,52 +103,54 @@ export function App() {
             Deze browser kan de kamer niet tekenen, misschien staat 3D uit. Je ziet nu het vooraanzicht.
           </Warning>
         )}
-        <div className="panel-tabs" ref={bar}>
-          <Tabs label="Instellingen" tabs={PANEL_TABS} selected={tab} onSelect={setTab} controls="settings" />
-        </div>
-        <div ref={content} className="settings" id="settings" role="tabpanel" aria-label={labelOf(PANEL_TABS, tab)}>
-          {tab === "layout" && (
-            <LayoutControls design={design} shown={shown} layout={layout} onChange={changeHanging} />
-          )}
-          {tab === "style" && (
-            <>
-              <StyleControls
-                style={design.look.frames}
-                hasOwned={design.hanging.owned.count > 0}
-                onChange={(frames) => changeLook({ frames })}
+        <div className="panel-body">
+          <div className="panel-tabs" ref={bar}>
+            <Tabs label="Instellingen" tabs={PANEL_TABS} selected={tab} onSelect={setTab} controls="settings" />
+          </div>
+          <div ref={content} className="settings" id="settings" role="tabpanel" aria-label={labelOf(PANEL_TABS, tab)}>
+            {tab === "layout" && (
+              <LayoutControls design={design} shown={shown} layout={layout} onChange={changeHanging} />
+            )}
+            {tab === "style" && (
+              <>
+                <StyleControls
+                  style={design.look.frames}
+                  hasOwned={design.hanging.owned.count > 0}
+                  onChange={(frames) => changeLook({ frames })}
+                />
+                <RoomColours look={design.look} onChange={changeLook} />
+              </>
+            )}
+            {tab === "pictures" && (
+              <PictureControls
+                pictures={pictures}
+                hanging={hung.size}
+                match={match}
+                onMatchFrames={() => match && changeHanging(match.wishes)}
+                onDivide={() =>
+                  pictures.divide(nextDivision(layout?.frames ?? [], pictures.pictures, pictures.division))
+                }
               />
-              <RoomColours look={design.look} onChange={changeLook} />
-            </>
-          )}
-          {tab === "pictures" && (
-            <PictureControls
-              pictures={pictures}
-              hanging={hung.size}
-              match={match}
-              onMatchFrames={() => match && changeHanging(match.wishes)}
-              onDivide={() =>
-                pictures.divide(nextDivision(layout?.frames ?? [], pictures.pictures, pictures.division))
-              }
-            />
-          )}
-          {tab === "room" && (
-            <RoomControls
-              design={design}
-              wished={wished}
-              fitsOnlyOwned={layout !== null && fitsOnlyOwned(layout)}
-              onChange={setDesign}
-              undo={undo}
-              onUndoChange={setUndo}
-            />
-          )}
+            )}
+            {tab === "room" && (
+              <RoomControls
+                design={design}
+                wished={wished}
+                fitsOnlyOwned={layout !== null && fitsOnlyOwned(layout)}
+                onChange={setDesign}
+                undo={undo}
+                onUndoChange={setUndo}
+              />
+            )}
+          </div>
+          <PlanDialog
+            design={shown}
+            layout={layout}
+            outfits={outfits}
+            wishedHook={wished.hanging.hook}
+            onHook={(hook) => setDesign((old) => setMeasurement(old, "hook", hook))}
+          />
         </div>
-        <PlanDialog
-          design={shown}
-          layout={layout}
-          outfits={outfits}
-          wishedHook={wished.hanging.hook}
-          onHook={(hook) => setDesign((old) => setMeasurement(old, "hook", hook))}
-        />
       </aside>
     </div>
   );
