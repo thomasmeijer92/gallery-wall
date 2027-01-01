@@ -29,11 +29,13 @@ export function glassOf({ near, far, bottom, top }: WindowOpening) {
   };
 }
 
-/** How far the sill reaches into the room. A cot that stands right in front of it leaves less space. */
+/** How far the sill reaches into the room. A cot right in front of it, or frames in the same corner, leave less space. */
 export function sillNose(room: Room, { near, bottom }: WindowOpening): number {
   const { left, front } = cotPlace(room);
   const isBehindCot = front > near - SILL.wider && room.cot.height > bottom - SILL.thick;
-  return isBehindCot ? Math.max(SILL.leastNose, Math.min(left, SILL.nose)) : SILL.nose;
+  const isBesideFrames = near < 2 * SILL.wider && room.cot.height < bottom;
+  const space = isBehindCot ? left : isBesideFrames ? room.from : SILL.nose;
+  return Math.max(SILL.leastNose, Math.min(space, SILL.nose));
 }
 
 export function windowParts(opening: WindowOpening, nose = SILL.nose): readonly Part[] {

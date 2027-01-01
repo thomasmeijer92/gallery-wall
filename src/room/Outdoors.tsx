@@ -52,7 +52,7 @@ export function Outdoors({ room, surroundings }: OutdoorsProps) {
         />
       </directionalLight>
       <mesh position={[-160, 120, 100]} rotation-y={Math.PI / 2} material={garden}>
-        <planeGeometry args={[1400, 700]} />
+        <planeGeometry args={[1400, 1500]} />
       </mesh>
     </>
   );

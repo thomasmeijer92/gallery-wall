@@ -32,3 +32,8 @@ it.each([0, 1, 3, 10])("keeps the sill out of a cot that stands %d cm from the w
   // The legs of the cot are rounded, so a sill that is flush with the wall does not touch them.
   expect(reach).toBeLessThanOrEqual(Math.max(left, 0.5));
 });
+
+it("keeps the sill of a high window out of the frames that hang in the same corner", () => {
+  const corner: Room = { ...room, from: 1, window: { ...room.window, from: 3, sill: 110, height: 100 } };
+  expect(sillNose(corner, openingOf(corner.window))).toBeLessThanOrEqual(corner.from);
+});
