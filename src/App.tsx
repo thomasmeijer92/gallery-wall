@@ -43,7 +43,7 @@ export function App() {
     () => hangPictures(layout?.frames ?? [], pictures.pictures, pictures.division),
     [layout, pictures.pictures, pictures.division],
   );
-  const match = matchFrames(layout, design.hanging.pins, pictures.pictures.length);
+  const match = matchFrames(layout, design.hanging, pictures.pictures.length);
   const isReceiving = useFileDrop((files) => {
     pictures.add(files);
     setTab("pictures");
