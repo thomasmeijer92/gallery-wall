@@ -90,7 +90,7 @@ export function Stage({
         {isReceiving && <p className="stage-drop">Laat los om je foto’s op te hangen</p>}
         <div className="stage-bar">
           {hasRoom && <Tabs label="Weergave" tabs={VIEWS} selected={view} onSelect={show} controls="view" />}
-          {children}
+          {layout && children}
           {layout && (
             <button
               className="button stage-shuffle"
