@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { freshPictureId, isStoredPicture, type StoredPicture } from "./picture";
 
 const STORED: StoredPicture = {
@@ -43,13 +43,8 @@ describe("freshPictureId", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("asks nothing of crypto, which a page over plain http does not have", () => {
-    const crypto = globalThis.crypto;
-    Reflect.deleteProperty(globalThis, "crypto");
-    try {
-      expect(freshPictureId()).toMatch(/^[0-9a-z]+-[0-9a-z]+-[0-9a-z]+$/);
-    } finally {
-      Object.defineProperty(globalThis, "crypto", { value: crypto, configurable: true });
-    }
+  it("works without crypto.randomUUID, which a page over plain http does not have", () => {
+    vi.stubGlobal("crypto", { getRandomValues: crypto.getRandomValues.bind(crypto) });
+    expect(freshPictureId()).toMatch(/^[0-9a-z]+-[0-9a-z]+-[0-9a-z]+$/);
   });
 });

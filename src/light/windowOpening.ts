@@ -8,7 +8,8 @@ export interface WindowOpening {
   readonly blind: number;
 }
 
-const SLAT = { depth: 5, every: 4.4 };
+/** A slat of the blind: from its front to its back, and from one slat to the next. */
+export const SLAT = { depth: 5, every: 4.4 };
 
 /** Which part of the light passes at height `y` for a ray that climbs by `slope` per centimetre outwards. */
 export function opennessTowards({ blind }: WindowOpening, y: number, slope: number): number {

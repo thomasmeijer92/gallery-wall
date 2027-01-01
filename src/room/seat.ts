@@ -2,6 +2,7 @@ import type { Room } from "../design/design";
 import { LEAST_CLEARANCE } from "../design/limits";
 import type { Piece } from "../light/solids";
 import { plus, turnedBy, unit, type Triple } from "../light/triple";
+import { CURTAIN_REACH } from "./curtain";
 import type { FinishName } from "./finishes";
 import { cotPlace } from "./furniture";
 import { evenly, turned, type Ring } from "./shapes";
@@ -16,9 +17,7 @@ const LEGS = { left: -32.5, right: 28.5, front: 31, back: -26, thick: 4 };
 /** The cushion against the back. The one on the seat starts in front of it. */
 const BACK = { front: -16.5, thick: 12, height: 36, lean: -0.2 };
 const TABLE = { radius: 22, height: 49, fromWall: 4, legsAt: 17, leg: 0.7, barAt: 13 };
-/** From the wall with the window to the chair, past the curtain. */
-const PAST_CURTAIN = 16;
-const CLEAR = { ofCot: 4, ofTable: 2, inFront: 25 };
+const CLEAR = { ofCurtain: 1.5, ofCot: 4, ofTable: 2, inFront: 25 };
 /** How far the cushion sinks between the rails, so that its round edge leaves no slit above them. */
 const SUNK = 0.9;
 /** Further apart, a chair and a table no longer belong together. */
@@ -38,7 +37,7 @@ export function seatPlace(room: Room): Seat | null {
   const { side, front, turn } = CHAIR;
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   const [halfWidth, halfDepth] = [side * cos + front * sin, side * sin + front * cos];
-  const x = PAST_CURTAIN + halfWidth;
+  const x = CURTAIN_REACH + CLEAR.ofCurtain + halfWidth;
   const table = {
     x: Math.min(left - CLEAR.ofCot - TABLE.radius, x + MOST_APART),
     z: TABLE.fromWall + TABLE.radius,
@@ -88,7 +87,7 @@ export function legsOf({ chair, table }: Seat): readonly { readonly at: Triple; 
       at: plus([chair.x, 0, chair.z], turnedBy(plus(leg, [half, 0, half]), chair.turn)),
       radius: half,
     })),
-    ...tableLegs(table).map((at) => ({ at, radius: TABLE.leg })),
+    ...tableLegs(table).flat().map((at) => ({ at, radius: TABLE.leg })),
   ];
 }
 
@@ -127,14 +126,10 @@ export function tableSurfaces({ table }: Seat): readonly Surface[] {
     return { finish: "steel", geometry: turned(from, unit(way), rings, 10) };
   };
   const legs = tableLegs(table);
-  const across = legs.slice(0, 2).map((from, i) => {
-    const to = legs[i + 2] ?? from;
-    return stick(plus(from, UP, barAt), plus(to, UP, barAt));
-  });
   return [
     { finish: "steel", geometry: turned(top, UP, TRAY_RINGS, 48) },
-    ...legs.map((foot) => stick(foot, plus(foot, UP, height))),
-    ...across,
+    ...legs.flat().map((foot) => stick(foot, plus(foot, UP, height))),
+    ...legs.map(([from, to]) => stick(plus(from, UP, barAt), plus(to, UP, barAt))),
     { finish: "cover", geometry: turned(plus(top, [6, ON_TRAY, -4]), UP, POT_RINGS, 32) },
   ];
 }
@@ -150,10 +145,11 @@ export function tableSolids({ table: { x, z } }: Seat): Piece {
   };
 }
 
-/** Each leg is followed by the one a quarter turn further. */
-function tableLegs({ x, z }: Seat["table"]): readonly Triple[] {
-  return [0.25, 0.75, 1.25, 1.75].map((share) => {
-    const angle = share * Math.PI;
+/** Two pairs of legs that stand across from each other. */
+function tableLegs({ x, z }: Seat["table"]): readonly (readonly [Triple, Triple])[] {
+  const legAt = (turns: number): Triple => {
+    const angle = turns * 2 * Math.PI;
     return [x + TABLE.legsAt * Math.cos(angle), 0, z + TABLE.legsAt * Math.sin(angle)];
-  });
+  };
+  return [1 / 8, 3 / 8].map((turns) => [legAt(turns), legAt(turns + 1 / 2)]);
 }
