@@ -16,7 +16,8 @@ export interface Pictures {
   /** True while the last removal can be undone. */
   readonly canRestore: boolean;
   readonly add: (files: readonly File[]) => void;
-  readonly remove: (gone: readonly Picture[]) => void;
+  /** The second click of a double click belongs to the removal before it, so that both can be undone together. */
+  readonly remove: (gone: readonly Picture[], isSecondClick?: boolean) => void;
   readonly restore: () => void;
   readonly divide: (next: Division) => void;
   readonly forgetUnreadable: () => void;
@@ -84,9 +85,10 @@ export function usePictures(): Pictures {
     add(files) {
       if (files.length > 0) void read(files);
     },
-    remove(gone) {
-      letGoOf(removed);
-      setBeforeRemoval(pictures);
+    remove(gone, isSecondClick = false) {
+      const isNew = (picture: Picture) => !beforeRemoval.includes(picture);
+      if (!isSecondClick) letGoOf(removed);
+      setBeforeRemoval(isSecondClick ? [...beforeRemoval, ...pictures.filter(isNew)] : pictures);
       setPictures((old) => old.filter((picture) => !gone.includes(picture)));
       void store.drop(gone.map(({ id }) => id));
     },

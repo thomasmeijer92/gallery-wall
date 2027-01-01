@@ -25,7 +25,7 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames,
     const item = event.currentTarget.closest("li");
     const neighbour = item?.nextElementSibling ?? item?.previousElementSibling;
     (neighbour?.querySelector("button") ?? addControl.current)?.focus();
-    pictures.remove([picture]);
+    pictures.remove([picture], event.detail > 1);
   }
 
   /** Hands the keyboard over before the button that was pressed goes away. */
