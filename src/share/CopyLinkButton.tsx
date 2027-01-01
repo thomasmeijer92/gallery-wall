@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import "./copy-link.css";
 
 type Copying = "idle" | "done" | "failed";
@@ -12,19 +12,20 @@ interface CopyLinkButtonProps {
 
 export function CopyLinkButton({ link }: CopyLinkButtonProps) {
   const [copying, setCopying] = useState<Copying>("idle");
+  const timer = useRef(0);
 
-  useEffect(() => {
-    if (copying !== "done") return;
-    const timer = window.setTimeout(() => setCopying("idle"), SHOWN_FOR);
-    return () => window.clearTimeout(timer);
-  }, [copying]);
+  function show(result: "done" | "failed") {
+    window.clearTimeout(timer.current);
+    setCopying(result);
+    if (result === "done") timer.current = window.setTimeout(() => setCopying("idle"), SHOWN_FOR);
+  }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
-      setCopying("done");
+      show("done");
     } catch {
-      setCopying("failed");
+      show("failed");
     }
   }
 
