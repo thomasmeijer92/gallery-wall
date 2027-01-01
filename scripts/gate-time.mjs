@@ -1,6 +1,6 @@
 // Runs the gate and the gate of the baseline in turns, and fails when the gate now takes a fifth longer.
 // Both run on the same machine, because the machines of GitHub differ too much to compare seconds between them.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +9,11 @@ import { join } from "node:path";
 const BASELINE = "02f5a4d";
 const LONGER_AT_MOST = 1.2;
 const TURNS = 5;
+
+if (spawnSync("git", ["cat-file", "-e", `${BASELINE}^{commit}`]).status !== 0) {
+  console.error(`There is no commit ${BASELINE} here to compare with. Put one of your own in scripts/gate-time.mjs.`);
+  process.exit(1);
+}
 
 const baseline = mkdtempSync(join(tmpdir(), "gate-baseline-"));
 process.on("exit", () => execFileSync("git", ["worktree", "remove", "--force", baseline]));
