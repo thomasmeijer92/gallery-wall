@@ -11,14 +11,14 @@ interface RoomControlsProps {
   /** The design as the user asked for it, also where the room has no space for it yet. */
   readonly wished: Design;
   /** Whether nothing hangs on the wall but the frames that the user has already. */
-  readonly hasOnlyOwned: boolean;
+  readonly fitsOnlyOwned: boolean;
   readonly onChange: (update: SetStateAction<Design>) => void;
   /** The design from before the example came back, until the user undoes that. */
   readonly undo: Design | null;
   readonly onUndoChange: (undo: Design | null) => void;
 }
 
-export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onUndoChange }: RoomControlsProps) {
+export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, onUndoChange }: RoomControlsProps) {
   const canUndo = undo !== null && wished === EXAMPLE_DESIGN;
   const { hanging } = design;
   const changeHanging = (change: Partial<Hanging>) =>
@@ -109,7 +109,7 @@ export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onU
           ))}
         </div>
         {fixed && <p className="note">{fixedNote(hanging)}</p>}
-        {hasOnlyOwned && (
+        {fitsOnlyOwned && (
           <p className="note">
             Naast je eigen {hanging.owned.count === 1 ? "lijst" : "lijsten"} past er nu niets.
           </p>

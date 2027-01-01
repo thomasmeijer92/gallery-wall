@@ -120,6 +120,11 @@ export function isLocked({ openAt }: Wish): boolean {
   return openAt === undefined;
 }
 
+/** Whether nothing fits next to the frames of the user. They can also hang alone because the user asked for few frames. */
+export function fitsOnlyOwned({ frames, counts }: Layout): boolean {
+  return frames.every(({ owned }) => owned) && counts.total.every((count) => count <= frames.length);
+}
+
 function solveWishes(request: LayoutRequest): Layout | null {
   const fresh = wallOnce(request, () => hang(request));
   const inView = fresh && wallInView(request);
