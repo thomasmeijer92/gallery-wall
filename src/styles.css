@@ -512,3 +512,20 @@ button {
     border: 1px solid ButtonText;
   }
 }
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-soft: var(--ink);
+    --hairline: var(--ink);
+    --line: var(--ink);
+  }
+
+  :where(.tabs, .pill, .number-box, .colour-box, .button-quiet) {
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
+  }
+
+  .tabs::before {
+    border: 2px solid var(--ink);
+  }
+}
