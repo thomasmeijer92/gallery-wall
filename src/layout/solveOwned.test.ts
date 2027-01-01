@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FORMATS, FORMATS, FORMAT_IDS } from "./formats";
-import { solveLayout } from "./solve";
+import { fitsOnlyOwned, solveLayout } from "./solve";
 import { pin, solve, total, wall } from "./solve.fixture";
 
 describe("the frames the user already has", () => {
@@ -62,8 +62,15 @@ describe("the frames the user already has", () => {
   });
 
   it("hang without other frames when nothing else fits", () => {
-    const { frames } = solve({ maxWidth: 160, maxHeight: 60 });
-    expect(frames.map((frame) => frame.owned)).toEqual([true, true]);
+    const layout = solve({ maxWidth: 160, maxHeight: 60 });
+    expect(layout.frames.map((frame) => frame.owned)).toEqual([true, true]);
+    expect(fitsOnlyOwned(layout)).toBe(true);
+  });
+
+  it("can hang alone because few frames are asked for, while more would fit", () => {
+    const layout = solve({ owned: { format: "10x15", count: 2 }, pins: [total(2)] });
+    expect(layout.frames.every((frame) => frame.owned)).toBe(true);
+    expect(fitsOnlyOwned(layout)).toBe(false);
   });
 
   it("leave no layout when they do not fit on the wall", () => {

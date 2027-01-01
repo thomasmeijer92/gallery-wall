@@ -4,6 +4,7 @@ import { labelOf, Tabs } from "./controls/Tabs";
 import type { Design, Hanging, Look } from "./design/design";
 import { setMeasurement } from "./design/limits";
 import { useSolvedDesign } from "./design/useSolvedDesign";
+import { fitsOnlyOwned } from "./layout/solve";
 import { dressFrames } from "./look/dress";
 import { LayoutControls } from "./panel/LayoutControls";
 import { PictureControls } from "./panel/PictureControls";
@@ -134,7 +135,7 @@ export function App() {
             <RoomControls
               design={design}
               wished={wished}
-              hasOnlyOwned={layout !== null && layout.frames.every(({ owned }) => owned)}
+              fitsOnlyOwned={layout !== null && fitsOnlyOwned(layout)}
               onChange={setDesign}
               undo={undo}
               onUndoChange={setUndo}
