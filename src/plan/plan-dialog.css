@@ -67,7 +67,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  scroll-padding-top: 5.25rem;
+  --bar: 5.25rem;
+  scroll-padding-top: var(--bar);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -96,7 +97,7 @@
 
 /* The bar is always in view. Without this the sheet scrolls to bring its buttons below the room that it keeps for the bar. */
 .plan-bar .button {
-  scroll-margin-top: -9.25rem;
+  scroll-margin-top: calc(var(--bar) * -1);
 }
 
 .plan-title {
@@ -326,7 +327,7 @@
   }
 
   .plan-sheet {
-    scroll-padding-top: 9.25rem;
+    --bar: 9.25rem;
   }
 
   .plan-bar {
@@ -430,7 +431,7 @@
 /* A page at 400 percent or with large text has no room left under a bar that stays in place. */
 @media screen and (max-height: 20rem), screen and (max-width: 16rem) {
   .plan-sheet {
-    scroll-padding-top: 0;
+    --bar: 0rem;
   }
 
   .plan-bar {
