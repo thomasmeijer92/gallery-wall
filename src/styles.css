@@ -413,7 +413,7 @@ button {
 .panel-warning-retry::after {
   content: "";
   position: absolute;
-  inset: -0.75rem -0.5rem;
+  inset: min(-0.75rem, 50% - 1.375rem) -0.5rem;
 }
 
 .panel-warning-close {
