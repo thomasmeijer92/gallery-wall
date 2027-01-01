@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, layoutRequestFor } from "../design/design";
 import { solveLayout, type PlacedFrame } from "../layout/solve";
 import { dressFrames, type FrameStyle } from "./dress";
+import { MOTIFS } from "./motifs";
 import { surprise } from "./surprise";
 
 const WOOD = "#c39a6b";
@@ -25,7 +26,7 @@ describe("dressFrames", () => {
     const frames = framesOf(1);
     const outfits = dressFrames(frames, { ...style, edge: "wavy" });
     const owned = frames.filter((frame) => frame.owned).map(({ id }) => outfits.get(id));
-    expect(owned).toEqual([
+    expect(owned).toMatchObject([
       { colour: WOOD, edge: "straight" },
       { colour: WOOD, edge: "straight" },
     ]);
@@ -37,6 +38,11 @@ describe("dressFrames", () => {
     const counts = coloursOf(framesOf(seed), style.palette);
     expect(Math.min(...counts)).toBeGreaterThanOrEqual(2);
     expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(3);
+  });
+
+  it("hangs every motif at least once when there is room for it", () => {
+    const outfits = dressFrames(framesOf(4), style);
+    expect(new Set([...outfits.values()].map(({ motif }) => motif))).toEqual(new Set(MOTIFS));
   });
 
   it("mixes all three edges", () => {

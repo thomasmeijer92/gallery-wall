@@ -67,20 +67,23 @@
 }
 
 .frame-paper {
-  fill: #f8f5ef;
   stroke: rgb(30 20 10 / 0.18);
   stroke-width: 0.3px;
 }
 
-.frame-size,
+.frame-size text,
 .measure text {
   fill: var(--ink);
   dominant-baseline: central;
   text-anchor: middle;
 }
 
-.frame-size {
-  font-size: calc(var(--cm-per-px) * 11px);
+.frame-size text {
+  font-size: 11px;
+}
+
+.frame-size rect {
+  opacity: 0.88;
 }
 
 .measure path {
