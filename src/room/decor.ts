@@ -1,7 +1,7 @@
-import { centreOf, type Room } from "../design/design";
+import { centreOf, socketsOf, type Room } from "../design/design";
 import type { Triple } from "../light/triple";
 import type { FinishName } from "./finishes";
-import { CABINET } from "./furniture";
+import { CABINET, cotPlace } from "./furniture";
 import { turned, type Ring } from "./shapes";
 import type { Part, Surface } from "./surface";
 
@@ -40,10 +40,10 @@ const SOCKET_RINGS: readonly Ring[] = [
   { radius: 0, out: 0.93, tilt: 0, open: 0.74 },
 ];
 
-/** A double socket on each side of the part of the wall that holds the frames. */
-export function sockets({ from, to }: Room): { readonly plates: readonly Part[]; readonly holes: readonly Surface[] } {
+/** The double sockets on the wall that holds the frames. */
+export function sockets(room: Room): { readonly plates: readonly Part[]; readonly holes: readonly Surface[] } {
   const { size, height, thick } = SOCKET;
-  const middles = [from, to].flatMap((x) => [x - size / 2, x + size / 2]);
+  const middles = socketsOf(room).flatMap((x) => [x - size / 2, x + size / 2]);
   return {
     plates: middles.map((x) => ({
       min: [x - size / 2 + 0.03, height - size / 2, 0],
@@ -137,12 +137,19 @@ export function books(wall: number, places: readonly number[]): readonly Part[] 
   });
 }
 
-const RUG = { radius: 64, thick: 1.4, fromWall: 118 };
+const RUG = { radius: 64, thick: 1.4, fromWall: 118, clear: 3 };
 const RUG_SEGMENTS = 72;
 
+/** The rug lies in front of the cot, clear of its legs, of the cabinets, and of the wall with the window. */
 export function rugPlace(room: Room) {
+  const { left, right, front, post } = cotPlace(room);
   const radius = Math.min(RUG.radius, room.wallWidth / 4);
-  return { centre: [centreOf(room) + radius * 0.35, 0, RUG.fromWall] as const satisfies Triple, radius };
+  const around = radius + RUG.clear;
+  const wanted = centreOf(room) + radius * 0.35;
+  const x = Math.max(around, Math.min(wanted, room.wallWidth - CABINET.depth - around));
+  const beside = Math.min(...[left, right - post].map((leg) => Math.max(0, leg - x, x - leg - post)));
+  const past = Math.sqrt(Math.max(0, around ** 2 - beside ** 2));
+  return { centre: [x, 0, Math.max(RUG.fromWall, front + past)] as const satisfies Triple, radius };
 }
 
 export function rug(room: Room): Surface {

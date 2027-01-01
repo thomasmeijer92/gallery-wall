@@ -3,6 +3,7 @@ import type { Triple } from "../light/triple";
 import type { Part } from "./surface";
 
 const COT = { post: 4.5, rail: 4.2, railDepth: 2.4, slat: 2, slatDepth: 1.3, every: 8.6, bottomRail: 20, fromWall: 3 };
+const MATTRESS = { thick: 13, aboveRail: 2 };
 
 /** Where the cot stands on the floor. */
 export function cotPlace(room: Room) {
@@ -13,9 +14,11 @@ export function cotPlace(room: Room) {
 
 export function cotParts(room: Room): readonly Part[] {
   const { height, mattress } = room.cot;
-  const { post, rail, railDepth, slat, slatDepth, every, bottomRail } = COT;
+  const { post, rail, railDepth, slat, slatDepth, every } = COT;
   const { left, right, back, front } = cotPlace(room);
   const wood = (min: Triple, max: Triple, radius = 0.5): Part => ({ min, max, finish: "beech", radius });
+  const underside = Math.max(0, mattress - MATTRESS.thick);
+  const bottomRail = Math.min(COT.bottomRail, Math.max(0, underside - MATTRESS.aboveRail));
   const slatFrom = bottomRail + rail;
   const slatTo = height - rail;
 
@@ -45,7 +48,7 @@ export function cotParts(room: Room): readonly Part[] {
     ];
   });
   const bed: Part = {
-    min: [left + post, bottomRail + 2, back + post],
+    min: [left + post, underside, back + post],
     max: [right - post, mattress, front - post],
     finish: "sheet",
     radius: 3,
@@ -57,12 +60,16 @@ export const CABINET = { width: 80, height: 83, depth: 30, door: 1.8, gap: 0.35,
 const BEHIND_COT = 74;
 /** Further from the gallery wall they would be out of the picture. */
 const MOST_FROM_WALL = 100;
+/** Between a cot in the corner on the right and the first cabinet. */
+const CLEAR = 5;
 
 /** Where the cabinets start along the wall on the right: two side by side, or one in a small room. */
-export function cabinetPlaces({ depth }: Room): readonly number[] {
-  const count = depth >= 2 * CABINET.width + 60 ? 2 : 1;
-  const middle = Math.min(MOST_FROM_WALL, (depth - count * CABINET.width) / 2);
-  const first = Math.max(COT.fromWall + BEHIND_COT, middle);
+export function cabinetPlaces(room: Room): readonly number[] {
+  const cot = cotPlace(room);
+  const count = room.depth >= 2 * CABINET.width + 60 ? 2 : 1;
+  const middle = Math.min(MOST_FROM_WALL, (room.depth - count * CABINET.width) / 2);
+  const isInCorner = cot.right > room.wallWidth - CABINET.depth;
+  const first = Math.max(COT.fromWall + BEHIND_COT, middle, isInCorner ? cot.front + CLEAR : 0);
   return Array.from({ length: count }, (_, i) => first + i * CABINET.width);
 }
 

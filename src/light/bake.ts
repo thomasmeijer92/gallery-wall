@@ -1,6 +1,7 @@
 import { seededRandom } from "../layout/random";
 import { simulateDaylight, type Daylight, type DaylitRoom } from "./daylight";
 import { mapTriple, plus, times, type Triple } from "./triple";
+import type { WindowOpening } from "./windowOpening";
 
 export interface LightQuestion {
   readonly room: DaylitRoom;
@@ -32,7 +33,7 @@ export interface LightAnswer {
 }
 
 const FULL_SKY = 3;
-const BEHIND_WALL = 0.01;
+const ON_WALL = 0.01;
 const SMOOTHING = 3;
 const LOOKS = 24;
 /** Eyes and cameras even out the colour of light, so only a part of its tint is left. */
@@ -58,7 +59,7 @@ export function bakeLight({ room, places, normals, openness, sheets, reference }
     const i = point * 3;
     const place: Triple = [places[i] ?? 0, places[i + 1] ?? 0, places[i + 2] ?? 0];
     const normal: Triple = [normals[i] ?? 0, normals[i + 1] ?? 0, normals[i + 2] ?? 0];
-    const isInNiche = place[0] < BEHIND_WALL && normal[0] < 0.99;
+    const isInNiche = normal[0] < 0.99 && isBehindWall(room.window, place);
     const fromRoom = isInNiche ? indoors : daylight.at(place, normal, isOnSheet[point] ? random.next() : 0.5);
     const facingOut = isInNiche ? (1 - normal[0]) / 2 : 0;
     const fromOutside = outdoors * NICHE * facingOut * (0.8 + 0.2 * normal[1]);
@@ -73,6 +74,11 @@ export function bakeLight({ room, places, normals, openness, sheets, reference }
     sky: [outdoors / Math.PI, outdoors / Math.PI, outdoors / Math.PI],
     room: mapTriple(times(indoors, exposure), (value) => (value / Math.PI) * INDOOR_SHEEN),
   };
+}
+
+/** The walls, the floor, and the ceiling also start in the plane of the window. Only its opening belongs to the niche. */
+function isBehindWall({ near, far, bottom, top }: WindowOpening, [x, y, z]: Triple): boolean {
+  return x < 0 || (x < ON_WALL && y >= bottom && y <= top && z >= near && z <= far);
 }
 
 /** Looks in many directions, because all other light is compared with this one point. */

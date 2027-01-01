@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { solveLayout } from "../layout/solve";
-import { EXAMPLE_DESIGN, layoutRequestFor } from "./design";
+import { EXAMPLE_DESIGN, layoutRequestFor, socketsOf } from "./design";
 import { mostClearance } from "./limits";
 import { reachNote } from "./reach";
 
@@ -24,6 +24,14 @@ describe("the space for the gallery wall", () => {
     const clearance = mostClearance(room, hanging);
     expect(solveLayout(layoutRequestFor(room, { ...hanging, clearance }))).not.toBeNull();
     expect(solveLayout(layoutRequestFor(room, { ...hanging, clearance: clearance + 1 }))).toBeNull();
+  });
+});
+
+describe("the sockets", () => {
+  it("sit at the ends of the place for the frames, and never in a corner", () => {
+    expect(socketsOf(room)).toEqual([room.from, room.to]);
+    expect(socketsOf({ ...room, from: 0 })).toEqual([room.to]);
+    expect(socketsOf({ ...room, from: 7, to: room.wallWidth - 7 })).toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 import { memo, useMemo, type CSSProperties } from "react";
 import { describeWall } from "../design/describeWall";
-import { centreOf, undersideOf, type Design } from "../design/design";
+import { centreOf, socketsOf, undersideOf, type Design } from "../design/design";
 import type { Layout, PlacedFrame } from "../layout/solve";
 import { contour, FACE_WIDTH, toPath } from "../look/contour";
 import type { Outfit } from "../look/dress";
@@ -51,7 +51,7 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
       <rect className="ceiling" x={-FAR} y={-FAR} width={3 * FAR} height={FAR} />
       <rect className="floor" x={-FAR} y={room.ceiling} width={3 * FAR} height={FAR} />
       <rect className="skirting" x={-FAR} y={room.ceiling - SKIRTING} width={3 * FAR} height={SKIRTING} />
-      {[room.from, room.to].map((x) => (
+      {socketsOf(room).map((x) => (
         <rect
           key={x}
           className="socket"

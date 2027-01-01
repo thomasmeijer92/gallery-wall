@@ -57,6 +57,15 @@ describe("bakeLight", () => {
     expect(light[0]).toBeGreaterThan(light[3] ?? Number.POSITIVE_INFINITY);
   });
 
+  it.each([
+    { edge: "the gallery wall", place: [0, 150, 0], normal: [0, 0, 1], away: [1, 150, 0] },
+    { edge: "the floor", place: [0, 0, 30], normal: [0, 1, 0], away: [1, 0, 30] },
+    { edge: "the ceiling", place: [0, 270, 120], normal: [0, -1, 0], away: [1, 270, 120] },
+  ] as const)("lets no light from outside leak in along $edge", ({ place, normal, away }) => {
+    const { light } = bakeLight(questionAbout([{ place, normal }, { place: away, normal }]));
+    expect((light[0] ?? 0) / (light[3] ?? 1)).toBeCloseTo(1, 1);
+  });
+
   it("shows no steps in the light on a wall", () => {
     const { light } = bakeLight(sheetAround([190, 150, 0]));
     const greens = Array.from({ length: COLUMNS * ROWS }, (_, i) => light[i * 3 + 1] ?? 0);

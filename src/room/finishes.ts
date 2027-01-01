@@ -51,7 +51,7 @@ export const FINISHES: Record<FinishName, Finish> = {
   cabinet: { paint: "lacquer", gloss: 0.03, blur: 0.25, castsShadow: true },
   curtain: { paint: "linen", gloss: 0, blur: 0.5, twoSided: true, castsShadow: true },
   windowFrame: { paint: "plaster", gloss: 0.04, blur: 0.2 },
-  blind: { paint: "plaster", gloss: 0.05, blur: 0.2, twoSided: true },
+  blind: { paint: "plaster", gloss: 0.02, blur: 0.2 },
   socket: { paint: "plaster", gloss: 0.03, blur: 0.15 },
   cover: { paint: "linen", gloss: 0.01, blur: 0.4 },
   rug: { paint: "wool", gloss: 0, blur: 0.5 },
@@ -115,10 +115,10 @@ const VERTEX = /* glsl */ `
 #include <shadowmap_pars_vertex>
 #ifdef BAKED
 attribute vec3 light;
-varying vec3 vLight;
+centroid varying vec3 vLight;
 #endif
 varying vec3 vPlace;
-varying vec3 vFacing;
+centroid varying vec3 vFacing;
 varying vec2 vUv;
 void main() {
   #include <beginnormal_vertex>
@@ -136,6 +136,7 @@ void main() {
 }`;
 
 const FRAGMENT = /* glsl */ `
+#define SHADOW_LOOKS 24
 #include <common>
 #include <bsdfs>
 #include <lights_pars_begin>
@@ -160,10 +161,10 @@ uniform float blind;
 uniform vec2 wallSize;
 uniform sampler2DArray wallLight;
 #ifdef BAKED
-varying vec3 vLight;
+centroid varying vec3 vLight;
 #endif
 varying vec3 vPlace;
-varying vec3 vFacing;
+centroid varying vec3 vFacing;
 varying vec2 vUv;
 
 float band(float from, float to, float at, float soft) {
@@ -173,11 +174,14 @@ float band(float from, float to, float at, float soft) {
 /** Share of a blurred ray that leaves the room through the window. */
 float throughWindow(vec3 from, vec3 ray, float spread) {
   if (ray.x > -0.001) return 0.0;
-  vec2 first = (from - ray * from.x / ray.x).zy;
   float far = (glassAt - from.x) / ray.x;
   vec2 at = (from + ray * far).zy;
   float soft = 0.2 + spread * far;
-  float open = band(opening.x, opening.z, first.x, soft) * band(opening.y, opening.w, first.y, soft);
+  float open = 1.0;
+  if (from.x > 0.0) {
+    vec2 first = (from - ray * from.x / ray.x).zy;
+    open = band(opening.x, opening.z, first.x, soft) * band(opening.y - soft, opening.w, first.y, soft);
+  }
   open *= band(glass.x, glass.z, at.x, soft) * band(glass.y, glass.w, at.y, soft);
   open *= 1.0 - band(post.x, post.y, at.x, soft);
   open *= 1.0 - band(post.y, glass.z, at.x, soft) * band(rail.x, rail.y, at.y, soft);
@@ -185,18 +189,17 @@ float throughWindow(vec3 from, vec3 ray, float spread) {
   return open * mix(1.0, slats, smoothstep(blind - soft, blind + soft, at.y));
 }
 
-/** Looks at the shadow map a few times around the point, because one look gives a jagged edge. */
+/** Looks at the shadow map around the point, in the same places for every pixel. Places that differ leave grain. */
 float sunShadow() {
   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
   DirectionalLightShadow map = directionalLightShadows[0];
-  vec4 at = vDirectionalShadowCoord[0];
+  vec3 at = vDirectionalShadowCoord[0].xyz + vec3(0.0, 0.0, map.shadowBias);
   float open = 0.0;
-  for (int i = 0; i < 6; i++) {
-    float turn = float(i) * 1.0472 + 0.4;
-    vec2 off = vec2(cos(turn), sin(turn)) * (i % 2 == 0 ? 1.9 : 0.9) / map.shadowMapSize;
-    open += getShadow(directionalShadowMap[0], map.shadowMapSize, map.shadowIntensity, map.shadowBias, map.shadowRadius, at + vec4(off * at.w, 0.0, 0.0));
+  for (int i = 0; i < SHADOW_LOOKS; i++) {
+    vec2 off = vogelDiskSample(i, SHADOW_LOOKS, 0.0) * map.shadowRadius / map.shadowMapSize;
+    open += texture(directionalShadowMap[0], at + vec3(off, 0.0));
   }
-  return open / 6.0;
+  return open / float(SHADOW_LOOKS);
   #else
   return 1.0;
   #endif
@@ -208,6 +211,15 @@ vec3 lightOnWall(vec3 facing) {
   return share.x * texture(wallLight, vec3(at, facing.x > 0.0 ? 1.0 : 0.0)).rgb
     + share.y * texture(wallLight, vec3(at, facing.y > 0.0 ? 3.0 : 2.0)).rgb
     + share.z * texture(wallLight, vec3(at, 4.0)).rgb;
+}
+
+/**
+ * The neutral tone curve of three takes away the 4% of light that every glossy surface adds in its own materials.
+ * These surfaces do not add it, so without this a colour would come out darker and more saturated than it was chosen.
+ */
+vec3 beforeCurve(vec3 colour) {
+  float least = min(colour.r, min(colour.g, colour.b));
+  return colour + (least < 0.04 ? sqrt(least / 6.25) - least : 0.04);
 }
 
 void main() {
@@ -225,7 +237,7 @@ void main() {
   vec3 seen = surface * (light + sunLight * direct);
   float mirror = gloss + (1.0 - gloss) * pow(1.0 - max(dot(facing, toEye), 0.0), 5.0) * min(gloss * 9.0, 1.0);
   seen += mirror * (skyLight * throughWindow(vPlace, reflect(-toEye, facing), blur) + roomLight);
-  gl_FragColor = vec4(seen, 1.0);
+  gl_FragColor = vec4(beforeCurve(seen), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

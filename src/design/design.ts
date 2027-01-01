@@ -112,6 +112,13 @@ export function centreOf({ from, to }: Room): number {
   return (from + to) / 2;
 }
 
+const HALF_DOUBLE_SOCKET = 8;
+
+/** Where the sockets sit: at both ends of the place for the frames, unless that end lies in a corner of the room. */
+export function socketsOf({ from, to, wallWidth }: Room): readonly number[] {
+  return [from, to].filter((x) => x >= HALF_DOUBLE_SOCKET && x <= wallWidth - HALF_DOUBLE_SOCKET);
+}
+
 /** The cot decides where the underside hangs, so only the height of the block can bring its middle near eye level. */
 export function layoutRequestFor(room: Room, hanging: Hanging): LayoutRequest {
   const { headroom, gap, rim, formats, owned, pins, seed } = hanging;
