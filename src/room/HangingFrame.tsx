@@ -18,6 +18,7 @@ interface HangingFrameProps {
   readonly x: number;
   /** From the left corner of the wall to the middle of the cot. */
   readonly centre: number;
+  readonly isStill: boolean;
   readonly outfit: Outfit;
   /** Hangs in the frame instead of its motif. */
   readonly picture: Picture | null;
@@ -25,7 +26,8 @@ interface HangingFrameProps {
   readonly surroundings: Surroundings;
 }
 
-export function HangingFrame({ frame, x, centre, outfit, picture, textures, surroundings }: HangingFrameProps) {
+export function HangingFrame(props: HangingFrameProps) {
+  const { frame, x, centre, isStill, outfit, picture, textures, surroundings } = props;
   const { colour, edge } = outfit;
   const { width, height } = frame;
   const face = FACE_WIDTH[edge];
@@ -52,7 +54,7 @@ export function HangingFrame({ frame, x, centre, outfit, picture, textures, surr
   useEffect(() => () => wood.dispose(), [wood]);
 
   return (
-    <group ref={useGlide(middle, frame.y + height / 2)}>
+    <group ref={useGlide(middle, frame.y + height / 2, isStill)}>
       <group position-z={0.08}>
         <SoftShadow width={width} height={height} layers={shadow} />
       </group>
@@ -97,7 +99,7 @@ const START_SCALE = 0.9;
 const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** Moves a group to its new place when the layout changes. It starts at its first place, a little smaller. */
-function useGlide(x: number, y: number) {
+function useGlide(x: number, y: number, isStill: boolean) {
   const group = useRef<Group>(null);
   const isMoving = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
@@ -107,7 +109,13 @@ function useGlide(x: number, y: number) {
     group.current?.scale.setScalar(prefersStill.matches ? 1 : START_SCALE);
   }, []);
 
-  useLayoutEffect(() => invalidate(), [x, y, invalidate]);
+  useLayoutEffect(() => {
+    if (isStill) {
+      group.current?.position.set(x, y, 0);
+      group.current?.scale.setScalar(1);
+    }
+    invalidate();
+  }, [x, y, isStill, invalidate]);
 
   useFrame((_, delta) => {
     if (!group.current) return;
