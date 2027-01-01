@@ -33,6 +33,12 @@ export const FRAME_COLOURS: readonly NamedColour[] = [
 
 export const OWNED_COLOURS: readonly NamedColour[] = [LIGHT_WOOD, DARK_WOOD, WHITE, BLACK];
 
+export function isWood(hex: string): boolean {
+  return hex === LIGHT_WOOD.hex || hex === DARK_WOOD.hex;
+}
+
+export const PLAIN_WOOD = LIGHT_WOOD.hex;
+
 /** Sets of colours that go well together. The first one is the default. */
 export const PALETTES: readonly (readonly string[])[] = [
   [BLUE, RED, YELLOW, LIGHT_WOOD, WHITE],

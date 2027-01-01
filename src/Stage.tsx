@@ -25,9 +25,9 @@ interface StageProps {
 }
 
 export function Stage({ design, layout, outfits, onShuffle }: StageProps) {
-  const [hasRoom, setHasRoom] = useState(canDrawRoom);
-  const [wanted, setWanted] = useState<View>("front");
-  const [hasSeenRoom, setHasSeenRoom] = useState(false);
+  const [hasRoom, setHasRoom] = useState(() => canDrawRoom());
+  const [wanted, setWanted] = useState<View>(() => (canDrawRoom(QUICKLY) ? "room" : "front"));
+  const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
   const view = hasRoom ? wanted : "front";
 
   const show = (next: View) => {
@@ -43,7 +43,7 @@ export function Stage({ design, layout, outfits, onShuffle }: StageProps) {
             <div className="stage-picture" hidden={view !== "room"}>
               <Boundary onFail={() => setHasRoom(false)}>
                 <Suspense fallback={<Loading />}>
-                  <RoomView design={design} isShown={view === "room"} />
+                  <RoomView design={design} layout={layout} outfits={outfits} isShown={view === "room"} />
                 </Suspense>
               </Boundary>
             </div>
@@ -73,8 +73,11 @@ export function Stage({ design, layout, outfits, onShuffle }: StageProps) {
   );
 }
 
-function canDrawRoom(): boolean {
-  const context = document.createElement("canvas").getContext("webgl2");
+/** Without a graphics card one picture of the room takes a second. Then it only opens when someone asks for it. */
+const QUICKLY: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
+
+function canDrawRoom(demands?: WebGLContextAttributes): boolean {
+  const context = document.createElement("canvas").getContext("webgl2", demands);
   context?.getExtension("WEBGL_lose_context")?.loseContext();
   return context !== null;
 }

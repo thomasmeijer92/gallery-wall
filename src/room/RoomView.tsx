@@ -1,9 +1,12 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
-import type { Design } from "../design/design";
+import { centreOf, undersideOf, type Design } from "../design/design";
+import type { Layout } from "../layout/solve";
 import { Loading } from "../Loading";
+import type { Outfit } from "../look/dress";
 import { newSurroundings } from "./finishes";
+import { HangingFrame } from "./HangingFrame";
 import { Outdoors } from "./Outdoors";
 import { paintTextures } from "./paint";
 import { PhotoCamera } from "./PhotoCamera";
@@ -12,12 +15,14 @@ import { useLitRoom } from "./useLitRoom";
 
 interface RoomViewProps {
   readonly design: Design;
+  readonly layout: Layout | null;
+  readonly outfits: ReadonlyMap<string, Outfit>;
   /** The room stands still while another view is in front of it. */
   readonly isShown: boolean;
 }
 
 /** The room as a photo from one fixed place. One unit in the scene is one centimetre. */
-export default function RoomView({ design, isShown }: RoomViewProps) {
+export default function RoomView({ design, layout, outfits, isShown }: RoomViewProps) {
   const [isLit, setLit] = useState(false);
   const [restarts, setRestarts] = useState(0);
   const showLight = useCallback(() => setLit(true), []);
@@ -41,9 +46,9 @@ export default function RoomView({ design, isShown }: RoomViewProps) {
         gl={{ toneMapping: NeutralToneMapping }}
         onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextrestored", startAgain)}
         role="img"
-        aria-label="De kamer met de muur voor je lijsten"
+        aria-label={`De kamer met ${layout?.frames.length ?? 0} lijsten boven het bedje`}
       >
-        <Scene design={design} onLit={showLight} />
+        <Scene design={design} layout={layout} outfits={outfits} onLit={showLight} />
       </Canvas>
       {!isLit && <Loading />}
     </>
@@ -54,7 +59,7 @@ interface SceneProps extends Omit<RoomViewProps, "isShown"> {
   readonly onLit: () => void;
 }
 
-function Scene({ design: { room: wanted, look }, onLit }: SceneProps) {
+function Scene({ design: { room: wanted, hanging, look }, layout, outfits, onLit }: SceneProps) {
   const renderer = useThree((state) => state.gl);
   const textures = useMemo(() => paintTextures(renderer), [renderer]);
   const surroundings = useMemo(newSurroundings, []);
@@ -67,11 +72,19 @@ function Scene({ design: { room: wanted, look }, onLit }: SceneProps) {
 
   if (!lit) return null;
   const { room, model } = lit;
+  const fromLeft = centreOf(room) - (layout?.width ?? 0) / 2;
   return (
     <>
       <PhotoCamera room={room} />
       <Outdoors room={room} surroundings={surroundings} />
       <StillRoom model={model} look={look} textures={textures} surroundings={surroundings} />
+      <group position={[fromLeft, undersideOf(room, hanging), 0]}>
+        {layout?.frames.map((frame) => {
+          const outfit = outfits.get(frame.id);
+          const shared = { fromLeft, textures, surroundings };
+          return outfit && <HangingFrame key={frame.id} frame={frame} outfit={outfit} {...shared} />;
+        })}
+      </group>
     </>
   );
 }
