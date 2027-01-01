@@ -27,7 +27,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
   function removeAndStay(event: MouseEvent<HTMLButtonElement>, picture: Picture) {
     const item = event.currentTarget.closest("li");
     const neighbour = item?.nextElementSibling ?? item?.previousElementSibling;
-    (neighbour?.querySelector("button") ?? addControl.current)?.focus();
+    (neighbour?.querySelector("button") ?? addControl.current)?.focus({ preventScroll: event.detail > 0 });
     pictures.remove([picture], event.detail > 1);
   }
 
