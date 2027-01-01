@@ -38,7 +38,9 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 160ms var(--ease-out);
+  transition:
+    scale 160ms var(--ease-out),
+    color 160ms var(--ease-out);
 }
 
 .tab::before {
@@ -52,6 +54,14 @@
   color: var(--ink);
 }
 
+.tab:active {
+  scale: 0.97;
+}
+
+.tab:active::before {
+  inset: -0.25rem -2.5%;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .tab:hover {
     color: var(--ink);
@@ -59,6 +69,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tab,
   .tabs::before {
     transition: none;
   }
