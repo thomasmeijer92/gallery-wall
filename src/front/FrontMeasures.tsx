@@ -19,11 +19,19 @@ export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }:
   const topY = bottomY - layout.height;
   const railY = room.ceiling - room.cot.height;
   const beside = left - offset;
+  const isAtSocket = Math.abs(right + offset - room.to) < offset;
+  const opposite = (isAtSocket ? room.to : right) + offset;
   return (
     <g className="measures">
       <Measure from={{ x: left, y: topY - offset }} to={{ x: right, y: topY - offset }} cmPerPixel={cmPerPixel} />
       <Measure from={{ x: beside, y: topY }} to={{ x: beside, y: bottomY }} cmPerPixel={cmPerPixel} />
       <Measure from={{ x: beside, y: 0 }} to={{ x: beside, y: topY }} cmPerPixel={cmPerPixel} />
+      <Measure
+        from={{ x: opposite, y: (topY + bottomY) / 2 }}
+        to={{ x: opposite, y: room.ceiling }}
+        cmPerPixel={cmPerPixel}
+        label="midden op"
+      />
       <Measure from={{ x: centre, y: bottomY }} to={{ x: centre, y: railY }} cmPerPixel={cmPerPixel} hasLevelLabel />
     </g>
   );

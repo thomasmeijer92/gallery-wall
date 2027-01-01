@@ -10,7 +10,14 @@ describe("the space for the gallery wall", () => {
   it("starts at the clearance above the cot and stays 20 cm under the ceiling", () => {
     const { maxWidth, maxHeight } = layoutRequestFor(room, hanging);
     expect(maxWidth).toBe(310);
-    expect(85 + 50 + maxHeight + 20).toBe(270);
+    expect(80 + 50 + maxHeight + 20).toBe(270);
+  });
+
+  it("aims for a block around eye level, and for one that still holds two rows when the cot is in the way", () => {
+    const aboveLowCot = { ...room, cot: { ...room.cot, height: 50 } };
+    expect(layoutRequestFor(aboveLowCot, hanging).idealHeight).toBe(2 * (150 - 100));
+    expect(layoutRequestFor(room, hanging).idealHeight).toBe(75);
+    expect(layoutRequestFor({ ...room, ceiling: 205 }, hanging).idealHeight).toBe(55);
   });
 
   it("still holds the owned frames at the highest clearance, and no longer above it", () => {

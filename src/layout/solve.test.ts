@@ -5,6 +5,7 @@ import { solveLayout, type Layout, type LayoutRequest, type Pin, type PlacedFram
 const wall: LayoutRequest = {
   maxWidth: 280,
   maxHeight: 110,
+  idealHeight: 110,
   gap: 5,
   rim: 3,
   formats: DEFAULT_FORMATS,
@@ -69,6 +70,7 @@ describe("the frames the user already has", () => {
   it("leave no layout when they do not fit on the wall", () => {
     expect(solveLayout({ ...wall, maxHeight: 40 })).toBeNull();
     expect(solveLayout({ ...wall, maxWidth: 90 })).toBeNull();
+    expect(solveLayout({ ...wall, maxWidth: 90, pins: [total(6)] })).toBeNull();
   });
 });
 
@@ -102,6 +104,27 @@ describe("the numbers the user sets", () => {
   });
 });
 
+describe("the height of the block", () => {
+  const low = { idealHeight: 75 };
+  const seeds = Array.from({ length: 12 }, (_, seed) => seed);
+
+  it("stays near the ideal height while the tool chooses the frames", () => {
+    for (const seed of seeds) expect(solve({ ...low, seed }).height).toBeLessThan(80);
+  });
+
+  it("grows when the user asks for more frames than hang well in it", () => {
+    for (const seed of seeds) expect(solve({ ...low, seed, pins: [total(25)] }).height).toBeGreaterThan(90);
+  });
+
+  it("does not trade the variety of the frames for a lower block", () => {
+    for (const seed of seeds) {
+      const { mix } = solve({ ...low, seed, pins: [total(18)] });
+      expect(mix.small).toBeLessThan(15);
+      expect(mix.medium).toBeGreaterThan(1);
+    }
+  });
+});
+
 describe("the seed", () => {
   it("gives the same layout every time, so a shared link shows the same wall", () => {
     expect(solve({ seed: 7 })).toEqual(solve({ seed: 7 }));
@@ -110,6 +133,13 @@ describe("the seed", () => {
   it("gives another layout when it changes", () => {
     const layouts = Array.from({ length: 10 }, (_, seed) => JSON.stringify(solve({ seed }).frames));
     expect(new Set(layouts).size).toBeGreaterThan(8);
+  });
+
+  it("always brings another mix of sizes than the seed before, on a narrow wall too", () => {
+    for (const maxWidth of [180, 280, 600]) {
+      const mixes = Array.from({ length: 10 }, (_, seed) => JSON.stringify(solve({ maxWidth, idealHeight: 75, seed }).mix));
+      for (const [i, mix] of mixes.entries()) expect(mix).not.toBe(mixes[i + 1]);
+    }
   });
 });
 

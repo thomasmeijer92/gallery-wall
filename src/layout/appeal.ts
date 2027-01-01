@@ -1,50 +1,41 @@
 import { countFrames, type Mix } from "./blocks";
 import { FORMATS } from "./formats";
 import type { FrameSpot, Placement } from "./place";
-import type { Random } from "./random";
 
 export interface Wall {
   readonly maxWidth: number;
   readonly maxHeight: number;
+  readonly idealHeight: number;
   readonly gap: number;
-}
-
-/** What one seed likes. It makes "another layout" look like a new idea instead of a small shuffle. */
-export interface Taste {
-  readonly small: number;
-  readonly landscape: number;
-  readonly density: number;
 }
 
 const AREA_PER_FRAME = 2200;
 const TYPICAL_AREA = { small: 620, medium: 2200, large: 4400 } as const;
+const SHARE = { small: 0.44, medium: 0.44 } as const;
+const SHARE_WEIGHT = 40;
+const HEIGHT_WEIGHT = 20;
 
-export function tasteFrom(random: Random): Taste {
-  const between = (min: number, max: number) => min + random.next() * (max - min);
-  return { small: between(0.36, 0.52), landscape: between(0.3, 0.6), density: between(0.85, 1.2) };
-}
-
-/** Lower is better. Judges a mix before it is laid out: varied, and enough to fill the wall. */
-export function mixCost(mix: Mix, wall: Wall, taste: Taste, totalIsFree: boolean): number {
+/** Lower is better. Judges a mix at one height before it is laid out: varied, enough to fill the wall, near the ideal height. */
+export function mixCost(mix: Mix, height: number, wall: Wall, totalIsFree: boolean): number {
   const total = countFrames(mix);
-  const wallArea = wall.maxWidth * wall.maxHeight;
+  const space = wall.maxWidth * height;
   const area = mix.small * TYPICAL_AREA.small + mix.medium * TYPICAL_AREA.medium + mix.large * TYPICAL_AREA.large;
-  const fill = area / wallArea;
-  const wantedTotal = (wallArea / AREA_PER_FRAME) * taste.density;
+  const fill = area / space;
+  const wantedTotal = space / AREA_PER_FRAME;
   return (
-    Math.abs(mix.small / total - taste.small) * 5 +
-    Math.abs(mix.medium / total - (0.88 - taste.small)) * 5 +
+    ((mix.small / total - SHARE.small) ** 2 + (mix.medium / total - SHARE.medium) ** 2) * SHARE_WEIGHT +
     Math.max(0, 0.95 - fill) * 5 +
     Math.max(0, fill - 1) * 9 +
-    (totalIsFree ? (Math.abs(total - wantedTotal) / wantedTotal) * 6 : 0)
+    (totalIsFree ? (Math.abs(total - wantedTotal) / wantedTotal) * 6 : 0) +
+    (Math.abs(height - wall.idealHeight) / wall.idealHeight) * HEIGHT_WEIGHT
   );
 }
 
-/** Higher is better. Judges a finished layout by eye-level rules: even gaps, variety, balance, no long seams. */
-export function appeal({ spots, gaps, seams, width, height }: Placement, wall: Wall, taste: Taste): number {
+/** Higher is better. Judges a finished layout the way an eye does: even gaps, variety, balance, no long seams. */
+export function appeal({ spots, gaps, seams, width }: Placement, wall: Wall, landscapeShare: number): number {
   const kinds = new Set(spots.map((spot) => spot.format)).size;
   const unevenness = gaps.reduce((worst, gap) => Math.max(worst, Math.abs(gap - wall.gap)), 0);
-  const seamLoad = seams.reduce((sum, seam) => sum + (seam / wall.maxHeight) ** 2, 0);
+  const seamLoad = seams.reduce((sum, seam) => sum + (seam / wall.idealHeight) ** 2, 0);
   const landscape = spots.filter((spot) => spot.width > spot.height).length / spots.length;
   const lookalikes = neighbours(spots, wall.gap).filter(([a, b]) => looksLike(a, b)).length;
   return (
@@ -53,8 +44,7 @@ export function appeal({ spots, gaps, seams, width, height }: Placement, wall: W
     lookalikes * 1.1 -
     seamLoad * 0.45 -
     Math.abs(centreOfMass(spots) - width / 2) / width * 40 -
-    Math.abs(landscape - taste.landscape) * 4 +
-    (height / wall.maxHeight) * 2 +
+    Math.abs(landscape - landscapeShare) * 4 +
     (width / wall.maxWidth) * 2
   );
 }

@@ -2,6 +2,7 @@ import { DEFAULT_FORMATS, type FormatId } from "../layout/formats";
 import type { LayoutRequest, Pin } from "../layout/solve";
 import { PALETTES } from "../look/colours";
 import type { FrameStyle } from "../look/dress";
+import { eyeLevelFor } from "./eyeLevel";
 
 /** Measurements of the room in centimetres. */
 export interface Room {
@@ -64,6 +65,8 @@ export interface Design {
 
 export const CEILING_MARGIN = 20;
 const TALLEST_BLOCK = 160;
+/** Holds an upright 50x70 or two rows. Anything lower looks like a strip. */
+const LEAST_IDEAL_BLOCK = 75;
 
 export const EXAMPLE_DESIGN: Design = {
   room: {
@@ -72,7 +75,7 @@ export const EXAMPLE_DESIGN: Design = {
     depth: 320,
     from: 35,
     to: 345,
-    cot: { width: 125, depth: 65, height: 85, mattress: 35 },
+    cot: { width: 125, depth: 65, height: 80, mattress: 30 },
     window: { from: 55, width: 140, sill: 20, height: 210 },
   },
   hanging: {
@@ -100,8 +103,12 @@ export function centreOf({ from, to }: Room): number {
   return (from + to) / 2;
 }
 
+/** The cot decides where the underside hangs, so only the height of the block can bring its middle near eye level. */
 export function layoutRequestFor(room: Room, hanging: Hanging): LayoutRequest {
   const { gap, rim, formats, owned, pins, seed } = hanging;
-  const maxHeight = Math.min(room.ceiling - CEILING_MARGIN - undersideOf(room, hanging), TALLEST_BLOCK);
-  return { maxWidth: room.to - room.from, maxHeight, gap, rim, formats, owned, pins, seed };
+  const underside = undersideOf(room, hanging);
+  const maxHeight = Math.min(room.ceiling - CEILING_MARGIN - underside, TALLEST_BLOCK);
+  const aroundEyeLevel = 2 * (eyeLevelFor(room.ceiling) - underside);
+  const idealHeight = Math.min(Math.max(aroundEyeLevel, LEAST_IDEAL_BLOCK), maxHeight);
+  return { maxWidth: room.to - room.from, maxHeight, idealHeight, gap, rim, formats, owned, pins, seed };
 }
