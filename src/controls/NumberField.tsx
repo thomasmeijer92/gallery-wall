@@ -20,16 +20,20 @@ export function NumberField({ label, value, wished, limit, onChange }: NumberFie
   const id = useId();
   const hintId = useId();
   const [draft, setDraft] = useState<string | null>(null);
+  const [isUnread, setUnread] = useState(false);
 
   function commit() {
+    if (draft === null) return;
     setDraft(null);
-    const typed = draft === null ? null : readCm(draft);
+    const typed = readCm(draft);
+    setUnread(typed === null);
     if (typed !== null) onChange(Math.round(typed));
   }
 
   function stepBy(steps: number) {
     const from = draft === null ? value : (readCm(draft) ?? value);
     setDraft(null);
+    setUnread(false);
     onChange(clampTo(from + steps * limit.step, limit));
   }
 
@@ -46,7 +50,12 @@ export function NumberField({ label, value, wished, limit, onChange }: NumberFie
 
   return (
     <div className="number-field">
-      <FieldHead inputId={id} label={label} hintId={hintId} hint={limitNote(wished, value)} />
+      <FieldHead
+        inputId={id}
+        label={label}
+        hintId={hintId}
+        hint={isUnread ? `zoals ${value}` : limitNote(wished, value)}
+      />
       <div className="number-box">
         <input
           id={id}

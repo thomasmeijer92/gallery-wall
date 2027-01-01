@@ -15,6 +15,8 @@ interface PictureControlsProps {
   readonly onDivide: () => void;
 }
 
+const MOST_NAMES = 3;
+
 export function PictureControls({ pictures, hanging, betterCount, onMatchFrames, onDivide }: PictureControlsProps) {
   const { pictures: all, reading, unreadable, areKept, canRestore } = pictures;
   const addControl = useRef<HTMLInputElement>(null);
@@ -167,7 +169,8 @@ function countNote(total: number, hanging: number): string {
 }
 
 function unreadableNote(names: readonly string[]): string {
-  return names.length === 1
-    ? `Je browser kan ${names[0]} niet openen. Probeer een jpg of png.`
-    : `Je browser kan deze bestanden niet openen: ${names.join(", ")}. Probeer ze als jpg of png.`;
+  if (names.length === 1) return `Je browser kan ${names[0]} niet openen. Probeer een jpg of png.`;
+  const rest = names.length - MOST_NAMES;
+  const list = names.slice(0, MOST_NAMES).join(", ") + (rest > 0 ? ` en nog ${rest}` : "");
+  return `Je browser kan deze bestanden niet openen: ${list}. Probeer ze als jpg of png.`;
 }
