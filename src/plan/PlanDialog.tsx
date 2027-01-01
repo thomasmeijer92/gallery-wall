@@ -33,11 +33,6 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
   const pressedOutside = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  if (!layout) {
-    if (isOpen) setIsOpen(false);
-    return null;
-  }
-
   const open = () => {
     dialog.current?.showModal();
     setIsOpen(true);
@@ -52,13 +47,27 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
     sheet.close();
   };
 
+  const openButton = (
+    <div className="plan-open">
+      <button
+        className="button plan-open-button"
+        type="button"
+        aria-disabled={!layout}
+        onClick={layout ? open : undefined}
+      >
+        {TITLE}
+      </button>
+    </div>
+  );
+
+  if (!layout) {
+    if (isOpen) setIsOpen(false);
+    return <>{openButton}</>;
+  }
+
   return (
     <>
-      <div className="plan-open">
-        <button className="button plan-open-button" type="button" onClick={open}>
-          {TITLE}
-        </button>
-      </div>
+      {openButton}
       <dialog
         className="plan-dialog"
         ref={dialog}

@@ -21,7 +21,7 @@ const LAYOUT: Layout = {
 
 const FREE = { pins: [], headroom: null, seed: 4 };
 const total = (count: number): Pin => ({ of: "total", count, seed: 4, nth: 1 });
-const totalOf = (count: number) => ({ count, wishes: { headroom: null, pins: [total(count)] } });
+const totalOf = (count: number) => ({ count, isMade: false, wishes: { headroom: null, pins: [total(count)] } });
 
 describe("matchFrames", () => {
   it("asks for as many frames as pictures", () => {
@@ -41,12 +41,15 @@ describe("matchFrames", () => {
 
   it("takes as many as the wall holds when there are more pictures", () => {
     expect(matchFrames(LAYOUT, FREE, 40)?.count).toBe(9);
-    expect(matchFrames({ ...LAYOUT, mix: { small: 5, medium: 3, large: 1 } }, FREE, 40)).toBeNull();
   });
 
-  it("stays away when every picture already has a frame", () => {
-    expect(matchFrames(LAYOUT, FREE, 5)).toBeNull();
-    expect(matchFrames(LAYOUT, FREE, 4)).toBeNull();
+  it.each([5, 6, 40])("tells that the wall has the number once it does, for %i pictures", (pictures) => {
+    const { count } = matchFrames({ ...LAYOUT, mix: { small: 2, medium: 1, large: 0 } }, FREE, pictures) ?? {};
+    const after = { ...LAYOUT, mix: { small: count ?? 0, medium: 0, large: 0 } };
+    expect(matchFrames(after, FREE, pictures)).toMatchObject({ count, isMade: true });
+  });
+
+  it("stays away when the wall has more frames than it needs and cannot have as many as pictures", () => {
     expect(matchFrames(LAYOUT, FREE, 2)).toBeNull();
   });
 

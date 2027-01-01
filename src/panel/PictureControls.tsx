@@ -1,6 +1,7 @@
 import { useRef, type MouseEvent, type RefObject } from "react";
 import { CloseIcon } from "../CloseIcon";
 import { cropFor } from "../pictures/crop";
+import type { Match } from "../pictures/matchFrames";
 import type { Picture } from "../pictures/picture";
 import type { Pictures } from "../pictures/usePictures";
 import "./picture-controls.css";
@@ -9,18 +10,17 @@ interface PictureControlsProps {
   readonly pictures: Pictures;
   /** How many of the pictures hang on the wall. The rest wait for a frame. */
   readonly hanging: number;
-  /** The number of frames that suits the pictures better. Null when the wall already has it. */
-  readonly betterCount: number | null;
+  /** The number of frames that suits the pictures, if there is one. */
+  readonly match: Match | null;
   readonly onMatchFrames: () => void;
   readonly onDivide: () => void;
 }
 
 const MOST_NAMES = 3;
 
-export function PictureControls({ pictures, hanging, betterCount, onMatchFrames, onDivide }: PictureControlsProps) {
+export function PictureControls({ pictures, hanging, match, onMatchFrames, onDivide }: PictureControlsProps) {
   const { pictures: all, reading, unreadable, areKept, canRestore } = pictures;
   const addControl = useRef<HTMLInputElement>(null);
-  const divideControl = useRef<HTMLButtonElement>(null);
 
   /** Keeps the keyboard in the list of thumbnails, which the removed button would otherwise leave. */
   function removeAndStay(event: MouseEvent<HTMLButtonElement>, picture: Picture) {
@@ -90,16 +90,17 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames,
       <div className="control-group">
         {all.length > 0 && (
           <div className="button-row">
-            <button ref={divideControl} className="button button-quiet" type="button" onClick={onDivide}>
+            <button className="button button-quiet" type="button" onClick={onDivide}>
               Wissel foto’s
             </button>
-            {betterCount !== null && (
+            {match && (
               <button
                 className="button button-quiet"
                 type="button"
-                onClick={() => handOver(divideControl, onMatchFrames)}
+                aria-disabled={match.isMade}
+                onClick={match.isMade ? undefined : onMatchFrames}
               >
-                {betterCount === all.length ? "Evenveel lijsten als foto’s" : "Meer lijsten"}
+                {match.count === all.length ? "Evenveel lijsten als foto’s" : "Meer lijsten"}
               </button>
             )}
           </div>
