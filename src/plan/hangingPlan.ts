@@ -34,9 +34,12 @@ export interface HangingPlan {
   readonly block: Block;
   /** Height of the level line above the floor, where the underside of the block comes. */
   readonly levelLine: number;
+  /** Height of the middle of the block above the floor, in whole centimetres as the rest of the tool gives it. */
+  readonly middle: number;
 }
 
 const HALF = 0.5;
+const ALMOST = 1e-6;
 
 /**
  * Turns a layout into measurements you can set out on the wall. Every side is rounded to half a centimetre.
@@ -78,9 +81,11 @@ export function hangingPlan({ room, hanging }: Design, layout: Layout): HangingP
       top: toHalf(underside + layout.height),
     },
     levelLine: toHalf(underside),
+    middle: Math.round(underside + layout.height / 2),
   };
 }
 
+/** Two sides that both fall on a quarter must go the same way, also when a sum ends just below it. */
 function toHalf(cm: number): number {
-  return Math.round(cm / HALF) * HALF;
+  return Math.round(cm / HALF + ALMOST) * HALF;
 }

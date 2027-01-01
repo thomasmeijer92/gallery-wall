@@ -2,6 +2,7 @@ import { LockButton } from "../controls/LockButton";
 import { PillSlider } from "../controls/PillSlider";
 import { scaleOf } from "../controls/scale";
 import type { Unit } from "../controls/unit";
+import { withUnit } from "../design/centimetres";
 import { undersideOf, type Design, type Hanging } from "../design/design";
 import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
@@ -61,6 +62,7 @@ export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: 
           unit="cm"
           onChange={(value) => onChange({ gap: value })}
         />
+        {layout && layout.frames.length > 1 && <p className="note">{gapNote(layout)}</p>}
         <PillSlider
           label="Ruimte boven het bedje"
           value={hanging.clearance}
@@ -84,6 +86,14 @@ export function LayoutControls({ design, shown, layout, isUpToDate, onChange }: 
       </div>
     </>
   );
+}
+
+/** The gaps in a block give a little, or the outside edges would not run straight. */
+function gapNote({ gaps }: Layout): string {
+  const [least, most] = [Math.round(gaps.min), Math.round(gaps.max)];
+  if (most === 0) return "De lijsten hangen strak tegen elkaar. Hier en daar zit er hooguit een halve centimeter tussen.";
+  const space = least === most ? `ongeveer ${withUnit(most)}` : `${least} tot ${withUnit(most)}`;
+  return `Tussen de lijsten zit ${space}, zodat de buitenranden recht lopen.`;
 }
 
 interface CountSliderProps {

@@ -17,9 +17,10 @@ interface PlanDialogProps {
   readonly design: Design;
   readonly layout: Layout | null;
   readonly outfits: ReadonlyMap<string, Outfit>;
-  /** The place of the hooks as the user asked for it, also when it lies outside the limit. */
+  /** Where the hooks sit, in centimetres under the top edge of a frame. The plan follows a moment later. */
+  readonly hook: number;
+  /** The same as the user asked for it, also when it lies outside the limit. */
   readonly wishedHook: number;
-  /** Takes the place of the hooks on the frames, in centimetres under the top edge. */
   readonly onHook: (hook: number) => void;
 }
 
@@ -29,12 +30,15 @@ const TITLE = "Boodschappenlijst en ophangplan";
  * The button under the settings, with the shopping list and the hanging plan behind it. The plan is in the page
  * a second time for the printer, because a browser cuts a modal dialog off at the end of the first sheet.
  */
-export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: PlanDialogProps) {
+export function PlanDialog({ design, layout, outfits, hook, wishedHook, onHook }: PlanDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  if (!layout) return null;
+  if (!layout) {
+    if (isOpen) setIsOpen(false);
+    return null;
+  }
 
   const open = () => {
     dialog.current?.showModal();
@@ -87,7 +91,7 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
               hookField={
                 <NumberField
                   label="Van bovenrand tot haakje"
-                  value={design.hanging.hook}
+                  value={hook}
                   wished={wishedHook}
                   limit={limitOf(design, "hook")}
                   onChange={onHook}
@@ -123,7 +127,7 @@ interface PlanBodyProps {
 function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
   const { toBuy, owned } = shoppingList(layout, outfits);
   const plan = hangingPlan(design, layout);
-  const { block, levelLine } = plan;
+  const { block, levelLine, middle } = plan;
   const { rim, hook } = design.hanging;
 
   return (
@@ -167,8 +171,7 @@ function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
         <PlanDrawing design={design} plan={plan} />
         <p className="note">
           {`Blok van ${withUnit(block.right - block.left)} breed en ${withUnit(block.top - block.bottom)} hoog. ` +
-            `De onderkant hangt op ${withUnit(levelLine)} boven de vloer en het midden op ` +
-            `${withUnit(Math.round((block.top + block.bottom) / 2))}.`}
+            `De onderkant hangt op ${withUnit(levelLine)} boven de vloer en het midden op ${withUnit(middle)}.`}
         </p>
       </section>
 
