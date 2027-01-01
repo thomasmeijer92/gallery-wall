@@ -2,12 +2,6 @@ import { centreOf, undersideOf, type Design } from "../design/design";
 import type { FormatId } from "../layout/formats";
 import type { Layout } from "../layout/solve";
 
-/**
- * How far the screw sits under the top edge of a frame. Frames differ, so the plan says to measure this
- * on the hooks of the frame in your hands before you drill.
- */
-export const SCREW_UNDER_TOP = 3;
-
 /** One screw, in centimetres from the left corner of the wall and from the floor. */
 export interface Screw {
   readonly x: number;
@@ -58,7 +52,7 @@ export function hangingPlan({ room, hanging }: Design, layout: Layout): HangingP
       const right = toHalf(blockLeft + frame.x + frame.width);
       const top = toHalf(underside + frame.y + frame.height);
       const inset = toHalf((right - left) / 4);
-      const height = toHalf(top - SCREW_UNDER_TOP);
+      const height = toHalf(top - hanging.hook);
       return {
         id: frame.id,
         format: frame.format,

@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
+import { NumberField } from "../controls/NumberField";
 import type { Design } from "../design/design";
+import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
 import type { Layout } from "../layout/solve";
 import type { Outfit } from "../look/dress";
-import { centimetres } from "./centimetres";
-import { hangingPlan, SCREW_UNDER_TOP, type HangingPlan } from "./hangingPlan";
+import { withUnit } from "./centimetres";
+import { hangingPlan, type HangingPlan } from "./hangingPlan";
 import { PlanDrawing } from "./PlanDrawing";
 import { PlanTable } from "./PlanTable";
 import { lookName, shoppingList, type FrameGroup } from "./shoppingList";
@@ -14,6 +16,8 @@ interface PlanDialogProps {
   readonly design: Design;
   readonly layout: Layout | null;
   readonly outfits: ReadonlyMap<string, Outfit>;
+  /** Takes the place of the hooks on the frames, in centimetres under the top edge. */
+  readonly onHook: (hook: number) => void;
 }
 
 const TITLE = "Boodschappenlijst en ophangplan";
@@ -22,7 +26,7 @@ const TITLE = "Boodschappenlijst en ophangplan";
  * The button under the settings, with the shopping list and the hanging plan behind it. The plan is in the page
  * a second time for the printer, because a browser cuts a modal dialog off at the end of the first sheet.
  */
-export function PlanDialog({ design, layout, outfits }: PlanDialogProps) {
+export function PlanDialog({ design, layout, outfits, onHook }: PlanDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -73,7 +77,7 @@ export function PlanDialog({ design, layout, outfits }: PlanDialogProps) {
                 </svg>
               </button>
             </div>
-            <PlanBody design={design} layout={layout} outfits={outfits} />
+            <PlanBody design={design} layout={layout} outfits={outfits} onHook={onHook} />
           </div>
         )}
       </dialog>
@@ -96,13 +100,15 @@ interface PlanBodyProps {
   readonly design: Design;
   readonly layout: Layout;
   readonly outfits: ReadonlyMap<string, Outfit>;
+  /** Left out on paper, where there is nothing to fill in. */
+  readonly onHook?: (hook: number) => void;
 }
 
-function PlanBody({ design, layout, outfits }: PlanBodyProps) {
+function PlanBody({ design, layout, outfits, onHook }: PlanBodyProps) {
   const { toBuy, owned } = shoppingList(layout, outfits);
   const plan = hangingPlan(design, layout);
   const { block, levelLine } = plan;
-  const { rim } = design.hanging;
+  const { rim, hook } = design.hanging;
 
   return (
     <div className="plan-body">
@@ -124,28 +130,30 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
         <p className="note">
           {"Dit zijn de maten van de foto, zoals ze op de doos staan. " +
             (rim > 0
-              ? `Het plan rekent met lijsten die aan de buitenkant ${centimetres(rim)} cm breder en hoger zijn.`
+              ? `Het plan rekent met lijsten die aan de buitenkant ${withUnit(rim)} breder en hoger zijn.`
               : "Het plan rekent met lijsten die aan de buitenkant net zo groot zijn.")}
         </p>
+        <h4>Om op te hangen</h4>
+        <p>{`${2 * plan.frames.length} schroeven met pluggen, een waterpas, papier en schilderstape voor de sjablonen.`}</p>
+      </section>
+
+      <section className="plan-section">
+        <h3>Veilig boven een bedje</h3>
+        <ul className="plan-safety">
+          {safetyFor(design, plan).map((advice) => (
+            <li key={advice}>{advice}</li>
+          ))}
+        </ul>
       </section>
 
       <section className="plan-section">
         <h3>De muur</h3>
         <PlanDrawing design={design} plan={plan} />
         <p className="note">
-          {`Blok van ${centimetres(block.right - block.left)} bij ${centimetres(block.top - block.bottom)} cm. ` +
-            `De onderkant hangt op ${centimetres(levelLine)} cm boven de vloer.`}
+          {`Blok van ${withUnit(block.right - block.left)} breed en ${withUnit(block.top - block.bottom)} hoog. ` +
+            `De onderkant hangt op ${withUnit(levelLine)} boven de vloer en het midden op ` +
+            `${withUnit(Math.round((block.top + block.bottom) / 2))}.`}
         </p>
-      </section>
-
-      <section className="plan-section plan-section-wide">
-        <h3>Maten per lijst</h3>
-        <p className="note">
-          {`Alle maten zijn van de buitenkant van de lijst, in centimeters vanaf de linkerhoek van de muur en vanaf de vloer. ` +
-            `De schroeven zitten op een kwart en driekwart van de breedte, ${SCREW_UNDER_TOP} cm onder de bovenkant. ` +
-            `Meet je eigen lijsten na voordat je boort. Zitten de haakjes ergens anders, verschuif de schroeven dan net zo ver.`}
-        </p>
-        <PlanTable frames={plan.frames} outfits={outfits} />
       </section>
 
       <section className="plan-section">
@@ -157,13 +165,24 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
         </ol>
       </section>
 
-      <section className="plan-section">
-        <h3>Veilig boven een bedje</h3>
-        <ul className="plan-safety">
-          {safetyFor(design, plan).map((advice) => (
-            <li key={advice}>{advice}</li>
-          ))}
-        </ul>
+      <section className="plan-section plan-section-wide">
+        <h3>Maten per lijst</h3>
+        {onHook && (
+          <div className="plan-hook">
+            <NumberField
+              label="Van bovenrand tot haakje"
+              value={hook}
+              limit={limitOf(design, "hook")}
+              onChange={onHook}
+            />
+          </div>
+        )}
+        <p className="note">
+          {`Breed en hoog zijn de buitenmaten van de lijst. Meet naar rechts vanaf de linkerhoek van de muur en omhoog ` +
+            `vanaf de streep. De schroefmaten gaan uit van twee haakjes per lijst, op een kwart en driekwart van de ` +
+            `breedte en ${withUnit(hook)} onder de bovenkant. Alle maten zijn in centimeters.`}
+        </p>
+        <PlanTable plan={plan} outfits={outfits} />
       </section>
     </div>
   );
@@ -187,13 +206,15 @@ function countOf(groups: readonly FrameGroup[]): number {
   return groups.reduce((count, group) => count + group.count, 0);
 }
 
-function stepsFor({ frames, block, levelLine }: HangingPlan): readonly string[] {
+function stepsFor({ frames, levelLine }: HangingPlan): readonly string[] {
+  const [first] = frames;
   return [
-    `Zet met een waterpas een streep op ${centimetres(levelLine)} cm boven de vloer. Dat is de onderkant van het blok.`,
-    `Meet alle maten vanaf de linkerhoek van de muur. Het blok begint op ${centimetres(block.left)} cm.`,
-    `Hang de lijsten in de volgorde van de tabel. Eerst de rij op de streep, daarna naar boven.`,
-    `Boor per lijst twee gaten op de schroefmaten uit de tabel, zet de pluggen en de schroeven erin en hang de lijst op.`,
-    `Controleer elke rij met de waterpas voordat je verder gaat. De laatste lijst is nummer ${frames.length}.`,
+    `Zet met een waterpas een streep op ${withUnit(levelLine)} boven de vloer. Dat is de onderkant van het blok.`,
+    "Knip voor elke lijst een vel papier op de maten Breed en Hoog. Zet het nummer erop en teken af waar de haakjes zitten.",
+    `Plak de vellen op de muur met de maten Links en Onderkant.${first ? ` Nummer 1 begint op ${withUnit(first.left)} van de linkerhoek.` : ""}`,
+    "Bekijk het van een afstand en schuif tot het klopt.",
+    "Boor dwars door het papier op de plek van de haakjes. Werk je zonder papier, gebruik dan de schroefmaten uit de tabel.",
+    "Haal het papier weg en hang de lijst op. Leg er een waterpas op voordat je aan de volgende begint.",
   ];
 }
 

@@ -1,4 +1,4 @@
-import type { Cot, Design, Hanging, Look, Room, RoomWindow } from "../design/design";
+import { EXAMPLE_DESIGN, type Cot, type Design, type Hanging, type Look, type Room, type RoomWindow } from "../design/design";
 import { clampDesign } from "../design/limits";
 import { FORMAT_IDS, isFormatId, type FormatId } from "../layout/formats";
 import type { Counted, Pin } from "../layout/solve";
@@ -98,6 +98,7 @@ function hangingFrom(value: unknown): Hanging | null {
     headroom: headroomFrom(value["headroom"]),
     gap,
     rim,
+    hook: numberFrom(value["hook"]) ?? EXAMPLE_DESIGN.hanging.hook,
     formats,
     owned,
     pins: pinsFrom(value["pins"]),
@@ -105,7 +106,6 @@ function hangingFrom(value: unknown): Hanging | null {
   };
 }
 
-/** Links from before this choice existed do not have it. They leave the space to the tool. */
 function headroomFrom(value: unknown): number | null {
   const headroom = numberFrom(value);
   return headroom === null ? null : Math.max(0, Math.round(headroom));

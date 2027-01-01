@@ -130,6 +130,14 @@
   padding-left: 1.25rem;
 }
 
+.plan-section > p:not(.note) {
+  font-size: 0.9375rem;
+}
+
+.plan-hook {
+  max-width: 14rem;
+}
+
 .plan-count {
   min-width: 1.75rem;
   font-variant-numeric: tabular-nums;

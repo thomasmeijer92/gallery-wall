@@ -36,6 +36,7 @@ describe("a link with a design in it", () => {
         headroom: 40,
         gap: 0,
         rim: 7,
+        hook: 9,
         formats: ["10x15", "61x91"],
         owned: { format: "30x40", count: 4 },
         pins: [{ of: "large", count: 3 }],
@@ -130,10 +131,10 @@ describe("a link that cannot be trusted", () => {
     expect(design?.hanging.pins).toEqual([]);
   });
 
-  it("leaves the space up to the ceiling to the tool when the link is from before that choice", () => {
+  it("fills in the choices that did not exist yet when the link was made", () => {
     const design = decodeDesign(
       linkWith((raw) => {
-        const { headroom: _, ...older } = EXAMPLE_DESIGN.hanging;
+        const { headroom: _headroom, hook: _hook, ...older } = EXAMPLE_DESIGN.hanging;
         raw["hanging"] = older;
       }),
     );
