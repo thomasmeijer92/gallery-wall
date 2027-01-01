@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FORMATS } from "./formats";
+import { DEFAULT_FORMATS, FORMATS, FORMAT_IDS } from "./formats";
 import { solveLayout } from "./solve";
 import { pin, solve, total, wall } from "./solve.fixture";
 
@@ -31,6 +31,18 @@ describe("the frames the user already has", () => {
       }
     }
   });
+
+  it.each(FORMAT_IDS.filter((id) => FORMATS[id].sizeClass === "small"))(
+    "never leave one frame of %s alone on the wall, whichever other sizes take part",
+    (format) => {
+      const others = FORMAT_IDS.filter((other) => other !== format);
+      const choices = [...others.map((other) => [other]), others.filter((other) => FORMATS[other].long >= 50)];
+      for (const formats of choices) {
+        const { frames } = solve({ idealHeight: 75, formats, owned: { format, count: 1 } });
+        expect(frames.length, formats.join(" ")).toBeGreaterThan(3);
+      }
+    },
+  );
 
   it("stay in when their size is switched off for new frames, and no other frame gets that size", () => {
     const formats = DEFAULT_FORMATS.filter((format) => format !== "50x70");

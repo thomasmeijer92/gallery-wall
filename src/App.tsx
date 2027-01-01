@@ -118,7 +118,14 @@ export function App() {
             />
           )}
           {tab === "room" && (
-            <RoomControls design={design} wished={wished} onChange={setDesign} undo={undo} onUndoChange={setUndo} />
+            <RoomControls
+              design={design}
+              wished={wished}
+              hasOnlyOwned={layout !== null && layout.frames.every(({ owned }) => owned)}
+              onChange={setDesign}
+              undo={undo}
+              onUndoChange={setUndo}
+            />
           )}
         </div>
         <PlanDialog

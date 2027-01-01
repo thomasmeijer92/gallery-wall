@@ -34,7 +34,27 @@ export const DEFAULT_FORMATS: readonly FormatId[] = [
 
 /** Whether a frame is so small that it fills a column only together with more of its size. */
 export function needsCompany(format: FormatId): boolean {
-  return FORMATS[format].long < 20;
+  return FORMATS[format].sizeClass === "small";
+}
+
+/** The size that the user cannot switch off: a small one of their own, or else the last one that is on. */
+export function fixedFormat(
+  formats: readonly FormatId[],
+  owned: { readonly format: FormatId; readonly count: number },
+): FormatId | null {
+  if (owned.count > 0 && needsCompany(owned.format)) return owned.format;
+  return formats.length === 1 ? (formats[0] ?? null) : null;
+}
+
+/** The sizes to choose from after the user switches one on or off. */
+export function switchFormat(
+  formats: readonly FormatId[],
+  format: FormatId,
+  fixed: FormatId | null,
+): readonly FormatId[] {
+  const kept = formats.filter((other) => other !== format);
+  if (kept.length === formats.length) return FORMAT_IDS.filter((other) => other === format || kept.includes(other));
+  return kept.length > 0 ? kept : [fixed ?? format];
 }
 
 /** The size the way people write it, such as 50×70. */
