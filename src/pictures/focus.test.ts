@@ -39,6 +39,26 @@ describe("focusOf", () => {
     expect(right.x).toBeGreaterThan(0.55);
   });
 
+  it("moves towards a subject in front of a lawn and a sky", () => {
+    const outdoors: Patch[] = [
+      { from: [0, 0], to: [32, 10], colour: [135, 185, 235] },
+      { from: [0, 10], to: [32, 24], colour: [90, 145, 60] },
+    ];
+    for (const colour of [
+      [210, 60, 50],
+      [245, 240, 232],
+      [60, 45, 40],
+    ] as const) {
+      expect(focusOf(pixels(32, 24, [...outdoors, { from: [4, 7], to: [10, 19], colour }])).x).toBeLessThan(0.42);
+      expect(focusOf(pixels(32, 24, [...outdoors, { from: [22, 7], to: [28, 19], colour }])).x).toBeGreaterThan(0.58);
+    }
+  });
+
+  it("holds on to a subject that fills most of the picture", () => {
+    const { x } = focusOf(pixels(32, 24, [{ from: [10, 2], to: [31, 23], colour: [225, 180, 155] }]));
+    expect(x).toBeGreaterThan(0.5);
+  });
+
   it("keeps some of the pull towards the middle", () => {
     const { x, y } = focusOf(pixels(32, 24, [{ from: [0, 0], to: [6, 6], colour: [10, 90, 200] }]));
     expect(x).toBeGreaterThan(0.1);

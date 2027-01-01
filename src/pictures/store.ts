@@ -5,7 +5,8 @@ const SHELF = "pictures";
 
 export interface PictureStore {
   readonly load: () => Promise<readonly StoredPicture[]>;
-  readonly keep: (pictures: readonly StoredPicture[]) => Promise<void>;
+  /** Tells whether all of them are kept. */
+  readonly keep: (pictures: readonly StoredPicture[]) => Promise<boolean>;
   readonly drop: (ids: readonly string[]) => Promise<void>;
 }
 
@@ -24,9 +25,10 @@ export function pictureStore(): PictureStore {
     if (!database) return null;
     return new Promise<Result | null>((settle) => {
       try {
-        const request = work(database.transaction(SHELF, mode).objectStore(SHELF));
-        request.onsuccess = () => settle(request.result);
-        request.onerror = () => settle(null);
+        const transaction = database.transaction(SHELF, mode);
+        const request = work(transaction.objectStore(SHELF));
+        transaction.oncomplete = () => settle(request.result);
+        transaction.onabort = () => settle(null);
       } catch {
         settle(null);
       }
@@ -40,7 +42,8 @@ export function pictureStore(): PictureStore {
       return records.filter(isStoredPicture).sort((a, b) => a.addedAt - b.addedAt);
     },
     async keep(pictures) {
-      await Promise.all(pictures.map((picture) => ask("readwrite", (shelf) => shelf.put(picture))));
+      const keys = await Promise.all(pictures.map((picture) => ask("readwrite", (shelf) => shelf.put(picture))));
+      return keys.every((key) => key !== null);
     },
     async drop(ids) {
       await Promise.all(ids.map((id) => ask("readwrite", (shelf) => shelf.delete(id))));

@@ -4,30 +4,30 @@ export interface Focus {
   readonly y: number;
 }
 
-/** A picture of the user, ready to hang. The url is an object URL that lives as long as the picture does. */
-export interface Picture {
-  readonly id: string;
-  readonly name: string;
-  readonly url: string;
-  readonly width: number;
-  readonly height: number;
-  /** The point that stays in view when the picture is cropped to a frame. */
-  readonly focus: Focus;
-}
-
-/** A picture as it waits on this device between visits. The blob is a JPEG. */
+/** A picture of the visitor as it waits on this device between visits. The blob is a JPEG. */
 export interface StoredPicture {
   readonly id: string;
   readonly name: string;
   readonly blob: Blob;
   readonly width: number;
   readonly height: number;
+  /** The point that stays in view when the picture is cropped to a frame. */
   readonly focus: Focus;
   readonly addedAt: number;
 }
 
-export function pictureFrom({ id, name, blob, width, height, focus }: StoredPicture): Picture {
-  return { id, name, width, height, focus, url: URL.createObjectURL(blob) };
+/** A picture that is ready to hang. The url is an object URL, which the browser holds until someone lets go of it. */
+export interface Picture extends StoredPicture {
+  readonly url: string;
+}
+
+export function pictureFrom(stored: StoredPicture): Picture {
+  return { ...stored, url: URL.createObjectURL(stored.blob) };
+}
+
+/** What to keep of a picture. The url means nothing on the next visit. */
+export function storedFrom({ url: _url, ...stored }: Picture): StoredPicture {
+  return stored;
 }
 
 let made = 0;

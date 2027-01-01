@@ -8,7 +8,8 @@ function frame(id: string, x: number, width: number, height: number): PlacedFram
 }
 
 function picture(id: string, width: number, height: number): Picture {
-  return { id, name: `${id}.jpg`, url: `blob:${id}`, width, height, focus: { x: 0.5, y: 0.5 } };
+  const focus = { x: 0.5, y: 0.5 };
+  return { id, name: `${id}.jpg`, url: `blob:${id}`, blob: new Blob(), width, height, focus, addedAt: 1 };
 }
 
 /** Six frames of the same shape in a row, so only the spread over the wall can decide between them. */
@@ -73,10 +74,21 @@ describe("hangPictures", () => {
     expect([...hangPictures(ROW, THREE, 4)]).toEqual([...hangPictures(ROW, THREE, 4)]);
   });
 
+  it("trades at most one picture for another when a picture joins a full wall", () => {
+    const many = Array.from({ length: 11 }, (_, i) => picture(`p${i}`, 1200, 1600));
+    for (let seed = 1; seed < 20; seed++) {
+      const before = new Set(hangPictures(ROW, many.slice(0, 10), seed).values());
+      const after = [...hangPictures(ROW, many, seed).values()];
+      expect(after.filter((hung) => !before.has(hung)).length).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("keeps most pictures where they are when the wall gains a frame", () => {
-    const before = hangPictures(ROW, THREE, 3);
-    const after = hangPictures([...ROW, frame("row-6", 270, 40, 50)], THREE, 3);
-    const stayed = [...before].filter(([id, picture]) => after.get(id)?.id === picture.id);
-    expect(stayed.length).toBeGreaterThanOrEqual(2);
+    const seeds = Array.from({ length: 100 }, (_, i) => i + 1);
+    const stayed = seeds.flatMap((seed) => {
+      const after = hangPictures([...ROW, frame("row-6", 270, 40, 50)], THREE, seed);
+      return [...hangPictures(ROW, THREE, seed)].filter(([id, picture]) => after.get(id)?.id === picture.id);
+    });
+    expect(stayed.length).toBeGreaterThan((seeds.length * THREE.length) / 2);
   });
 });

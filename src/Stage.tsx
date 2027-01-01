@@ -24,10 +24,12 @@ interface StageProps {
   readonly outfits: ReadonlyMap<string, Outfit>;
   /** The picture that hangs in a frame, by frame id. The others keep their motif. */
   readonly pictures: ReadonlyMap<string, Picture>;
+  /** True while the visitor holds photos above the page. */
+  readonly isReceiving: boolean;
   readonly onShuffle: () => void;
 }
 
-export function Stage({ design, layout, outfits, pictures, onShuffle }: StageProps) {
+export function Stage({ design, layout, outfits, pictures, isReceiving, onShuffle }: StageProps) {
   const [hasRoom, setHasRoom] = useState(() => canDrawRoom());
   const [wanted, setWanted] = useState<View>(() => (canDrawRoom(QUICKLY) ? "room" : "front"));
   const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
@@ -68,6 +70,7 @@ export function Stage({ design, layout, outfits, pictures, onShuffle }: StagePro
             Je lijsten passen hier niet. Geef ze meer plek bij Maten of hang ze lager boven het bedje.
           </p>
         )}
+        {isReceiving && <p className="stage-drop">Laat los om je foto's op te hangen</p>}
         <div className="stage-bar">
           {hasRoom && <Tabs label="Weergave" tabs={VIEWS} selected={view} onSelect={show} controls="view" />}
           {layout && (

@@ -8,30 +8,14 @@ const THUMBNAIL_SIDE = 32;
 const QUALITY = 0.86;
 const WHITE = "#ffffff";
 
-export interface Reading {
-  readonly pictures: readonly StoredPicture[];
-  /** The names of the files that this browser cannot open, such as HEIC in Chrome. */
-  readonly unreadable: readonly string[];
-}
-
-/** Turns files into pictures, one after the other, so that a stack of photos does not block the page at once. */
-export async function readPictures(files: readonly File[]): Promise<Reading> {
-  const pictures: StoredPicture[] = [];
-  const unreadable: string[] = [];
-  for (const file of files) {
-    const picture = await readPicture(file).catch(() => null);
-    if (picture) pictures.push(picture);
-    else unreadable.push(file.name);
-  }
-  return { pictures, unreadable };
-}
-
-async function readPicture(file: File): Promise<StoredPicture> {
+/** Turns a file into a picture. Fails on what this browser cannot open, such as HEIC in Chrome. */
+export async function readPicture(file: File): Promise<StoredPicture> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
     const size = scaleWithin(bitmap, LONGEST_SIDE);
-    const blob = await drawOn(bitmap, size).canvas.convertToBlob({ type: "image/jpeg", quality: QUALITY });
-    const thumbnail = drawOn(bitmap, scaleWithin(bitmap, THUMBNAIL_SIDE));
+    const { canvas } = drawOn(bitmap, size);
+    const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: QUALITY });
+    const thumbnail = drawOn(canvas, scaleWithin(size, THUMBNAIL_SIDE));
     return {
       id: freshPictureId(),
       name: file.name,
@@ -47,12 +31,13 @@ async function readPicture(file: File): Promise<StoredPicture> {
 }
 
 /** Draws the picture on white, so that a picture with see-through corners keeps a paper of its own. */
-function drawOn(bitmap: ImageBitmap, { width, height }: Size): OffscreenCanvasRenderingContext2D {
+function drawOn(picture: ImageBitmap | OffscreenCanvas, { width, height }: Size): OffscreenCanvasRenderingContext2D {
   const paper = new OffscreenCanvas(width, height).getContext("2d");
   if (!paper) throw new Error("This browser cannot draw on a canvas");
   paper.fillStyle = WHITE;
   paper.fillRect(0, 0, width, height);
-  paper.drawImage(bitmap, 0, 0, width, height);
+  paper.imageSmoothingQuality = "high";
+  paper.drawImage(picture, 0, 0, width, height);
   return paper;
 }
 
