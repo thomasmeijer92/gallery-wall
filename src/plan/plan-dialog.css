@@ -566,8 +566,13 @@
     break-inside: avoid;
   }
 
+  .plan-section:first-child,
   .plan-section-wide {
     break-inside: auto;
+  }
+
+  .plan-section :is(h3, h4) {
+    break-after: avoid;
   }
 
   .plan-section-wide > :not(table) {
