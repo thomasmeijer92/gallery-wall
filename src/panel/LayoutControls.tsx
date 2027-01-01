@@ -8,8 +8,16 @@ import { middleNote, middleNotes } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote, reachNotes } from "../design/reach";
 import { headroomOf } from "../layout/headroom";
-import { pinsInForce, setCount, setHeadroom, toggleCount, toggleHeadroom, type Wishes } from "../layout/pins";
-import { countOf, isLocked, type Counted, type Layout, type Pin } from "../layout/solve";
+import {
+  headroomOnItsWay,
+  pinsInForce,
+  setCount,
+  setHeadroom,
+  toggleCount,
+  toggleHeadroom,
+  type Wishes,
+} from "../layout/pins";
+import { countOf, isLocked, type Counted, type Layout, type Pin, type PinnedLength } from "../layout/solve";
 import { SteadyNote } from "./SteadyNote";
 
 interface LayoutControlsProps {
@@ -91,7 +99,7 @@ export function LayoutControls({ design, shown, layout: fitting, onChange }: Lay
           layout={layout}
           spaceAbove={ceiling - hangsFrom}
           hanging={hanging}
-          hungFor={shown.hanging.headroom?.cm ?? null}
+          asked={shown.hanging.headroom}
           onChange={onChange}
         />
         <SteadyNote roomFor={middleNotes(ceiling)}>
@@ -166,15 +174,14 @@ interface HeadroomSliderProps {
   /** From the underside of the gallery wall to the ceiling. */
   readonly spaceAbove: number;
   readonly hanging: Hanging;
-  /** The space that was set when this layout was made. */
-  readonly hungFor: number | null;
+  /** The space that the layout was made for. */
+  readonly asked: PinnedLength | null;
   readonly onChange: (wishes: Wishes) => void;
 }
 
-function HeadroomSlider({ layout, spaceAbove, hanging, hungFor, onChange }: HeadroomSliderProps) {
+function HeadroomSlider({ layout, spaceAbove, hanging, asked, onChange }: HeadroomSliderProps) {
   const { headroom, seed } = hanging;
-  const asked = headroom?.cm ?? null;
-  const { space, stops } = headroomOf(layout, spaceAbove, asked === hungFor ? null : asked);
+  const { space, stops } = headroomOf(layout, spaceAbove, headroomOnItsWay(headroom, asked));
   return (
     <PillSlider
       label="Ruimte tot het plafond"

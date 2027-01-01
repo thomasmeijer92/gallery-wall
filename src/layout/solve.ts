@@ -11,7 +11,7 @@ import { remember } from "./remember";
 export type Counted = "total" | SizeClass;
 
 /** Something that the user has locked. */
-interface Wish {
+export interface Wish {
   /** The seed of the wall that was in view at that moment. */
   readonly seed: number;
   /** The seed of the wall that was in view when the user opened the lock again. That wall stays, and the next is free. */

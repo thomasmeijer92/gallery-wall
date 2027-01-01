@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, layoutRequestFor, type Hanging } from "../design/design";
-import { pinsInForce, setCount, setHeadroom, toggleCount, toggleHeadroom } from "./pins";
+import { headroomOnItsWay, pinsInForce, setCount, setHeadroom, toggleCount, toggleHeadroom } from "./pins";
 import { countOf, isLocked, solveLayout, type Counted, type Layout, type Pin } from "./solve";
 
 const total: Pin = { of: "total", count: 17, seed: 1 };
@@ -57,6 +57,23 @@ describe("the pins in force while a layout for other pins is on its way", () => 
     expect(pinsInForce([small], [small, large], [moved, large])).toEqual([moved]);
   });
 
+  it("keep the count that hangs when only the lock of a pin opens or closes", () => {
+    const open = { ...small, openAt: 1 };
+    const moved = { ...small, count: 9 };
+    expect(pinsInForce([open], [small], [moved])).toEqual([{ ...moved, openAt: 1 }]);
+    expect(pinsInForce([small], [open], [{ ...moved, openAt: 1 }])).toEqual([moved]);
+  });
+
+  it("have the count that the user asks for again, because the newest wish wins", () => {
+    const again = { ...small };
+    expect(pinsInForce([large, again], [small, large], [{ ...small, count: 9 }, large])).toEqual([large, small]);
+  });
+
+  it("have the count that the user asks for again after a wall that had let go of it", () => {
+    const again = { ...small, seed: 7, nth: 2 };
+    expect(pinsInForce([again], [{ ...small, nth: 1, openAt: 1 }], [])).toEqual([again]);
+  });
+
   it("lose a pin as soon as the user lets go of it", () => {
     expect(pinsInForce([large], [large, small], [large, small])).toEqual([large]);
     expect(pinsInForce([], [large], [large])).toEqual([]);
@@ -65,6 +82,23 @@ describe("the pins in force while a layout for other pins is on its way", () => 
   it("know that a lock was opened just now, so that a second press closes it", () => {
     const open = { ...small, openAt: 1 };
     expect(pinsInForce([large, open], [large, small], [large, small])).toEqual([large, open]);
+  });
+});
+
+describe("the space up to the ceiling while its layout is on its way", () => {
+  const set = { cm: 68, seed: 1, nth: 1 };
+
+  it("is the one that the user has just set, also the same one again after a wall that had let go of it", () => {
+    expect(headroomOnItsWay(set, null)).toBe(68);
+    expect(headroomOnItsWay({ ...set, cm: 71 }, set)).toBe(71);
+    expect(headroomOnItsWay({ ...set, seed: 7, nth: 2 }, { ...set, openAt: 1 })).toBe(68);
+  });
+
+  it("is the one on the wall when only its lock opens or closes, or when the user has set none", () => {
+    expect(headroomOnItsWay({ ...set, openAt: 1 }, set)).toBeNull();
+    expect(headroomOnItsWay(set, { ...set, openAt: 1 })).toBeNull();
+    expect(headroomOnItsWay(null, set)).toBeNull();
+    expect(headroomOnItsWay(null, null)).toBeNull();
   });
 });
 

@@ -1,4 +1,4 @@
-import { isLocked, type Pin, type PinnedLength } from "./solve";
+import { isLocked, type Pin, type PinnedLength, type Wish } from "./solve";
 
 /** Everything that the user has set on the sliders. */
 export interface Wishes {
@@ -8,12 +8,28 @@ export interface Wishes {
 
 /**
  * The pins that count now, with the open ones that still hold the wall. A layout knows which of the pins that it was asked
- * for it meets, and with what count. While one for other pins is on its way, a new pin has the count that the user asks for,
- * and an older one the count that hangs. A pin that gave way stays out of sight until a layout meets it again.
+ * for it meets, and with what count. While one for other pins is on its way, a number that the user has just set has the
+ * count that they asked for. An older one has the count that hangs, also when its lock has just opened or closed. A pin
+ * that gave way stays out of sight until a layout meets it again.
  */
 export function pinsInForce(pins: readonly Pin[], asked: readonly Pin[], met: readonly Pin[]): readonly Pin[] {
   if (pins === asked) return met;
-  return pins.flatMap((pin) => (asked.includes(pin) ? met.filter(({ of }) => of === pin.of) : [pin]));
+  return pins.flatMap((pin) => {
+    const before = asked.find(({ of }) => of === pin.of);
+    const isOlder = pin === before || (pin.count === before?.count && onlyLockTurned(pin, before));
+    return isOlder ? met.filter(({ of }) => of === pin.of).map(({ count }) => ({ ...pin, count })) : [pin];
+  });
+}
+
+/** The space up to the ceiling that the user has just set, or null when the one on the wall counts. */
+export function headroomOnItsWay(headroom: PinnedLength | null, asked: PinnedLength | null): number | null {
+  if (!headroom || headroom === asked) return null;
+  return headroom.cm === asked?.cm && onlyLockTurned(headroom, asked) ? null : headroom.cm;
+}
+
+/** For the same number. Who sets it again, because the newest wish wins, leaves the lock as it was. */
+function onlyLockTurned(wish: Wish, before: Wish): boolean {
+  return wish.nth === before.nth && isLocked(wish) !== isLocked(before);
 }
 
 /**
