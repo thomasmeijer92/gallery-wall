@@ -377,6 +377,10 @@ button {
   cursor: pointer;
 }
 
+.panel-warning-retry:active {
+  color: var(--ink-soft);
+}
+
 /** Enough room for a finger around a line of text. */
 .panel-warning-retry::after {
   content: "";
@@ -396,6 +400,10 @@ button {
   background: none;
   color: var(--ink-soft);
   cursor: pointer;
+}
+
+.panel-warning-close:active {
+  color: var(--ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
