@@ -47,7 +47,7 @@ describe.each([
     expect(end).toBeLessThanOrEqual(points);
   });
 
-  it("keeps what stops light inside the room", () => {
+  it("keeps the furniture inside the room", () => {
     for (const { min, max } of furniture.flat()) {
       expect(Math.min(...min)).toBeGreaterThanOrEqual(0);
       expect(max[0]).toBeLessThanOrEqual(measured.wallWidth);

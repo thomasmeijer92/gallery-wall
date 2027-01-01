@@ -5,6 +5,7 @@ import type { Look } from "../design/design";
 import { coloursFor, FINISHES, surfaceMaterial, type Surroundings } from "./finishes";
 import type { RoomModel } from "./model";
 import { tileOf, type PaintName } from "./paint";
+import { SoftShadow } from "./SoftShadow";
 
 interface StillRoomProps {
   readonly model: RoomModel;
@@ -13,7 +14,9 @@ interface StillRoomProps {
   readonly surroundings: Surroundings;
 }
 
-/** Everything in the room that stays put while you design. */
+const ABOVE_FLOOR = 0.08;
+
+/** The room and its furniture: everything that stays put while you design. */
 export function StillRoom({ model, look, textures, surroundings }: StillRoomProps) {
   const invalidate = useThree((state) => state.invalidate);
   const painted = useMemo(
@@ -34,7 +37,16 @@ export function StillRoom({ model, look, textures, surroundings }: StillRoomProp
 
   useEffect(() => () => painted.forEach(({ material }) => material.dispose()), [painted]);
 
-  return painted.map(({ finish, geometry, material, castsShadow }) => (
-    <mesh key={finish} geometry={geometry} material={material} castShadow={castsShadow} receiveShadow />
-  ));
+  return (
+    <>
+      {painted.map(({ finish, geometry, material, castsShadow }) => (
+        <mesh key={finish} geometry={geometry} material={material} castShadow={castsShadow} receiveShadow />
+      ))}
+      {model.footprints.map(({ place: [x, y, z], width, depth, radius, layers }) => (
+        <group key={`${x} ${z}`} position={[x, y + ABOVE_FLOOR, z]} rotation-x={-Math.PI / 2}>
+          <SoftShadow width={width} height={depth} radius={radius} layers={layers} />
+        </group>
+      ))}
+    </>
+  );
 }
