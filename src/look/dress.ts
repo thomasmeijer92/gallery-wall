@@ -1,6 +1,6 @@
 import type { PlacedFrame } from "../layout/solve";
 import { FORMATS } from "../layout/formats";
-import { seededRandom } from "../layout/random";
+import { hashText, seededRandom } from "../layout/random";
 import type { EdgeStyle } from "./contour";
 import { MOTIFS, PAPERS, type Motif } from "./motifs";
 
@@ -93,7 +93,7 @@ function divide<Option extends string>(
   const costOf = (frame: PlacedFrame, option: Option) => {
     const used = [...chosen.values()].filter((other) => other === option).length;
     const clashes = (neighbours.get(frame) ?? []).filter((other) => chosen.get(other) === option).length;
-    const taste = seededRandom(hash(`${seed}-${frame.id}-${option}`)).next();
+    const taste = seededRandom(hashText(`${seed}-${frame.id}-${option}`)).next();
     return clashes * clashOf(option) + (used + 1) / (shareOf(option) * frames.length) + taste;
   };
   for (let sweep = 0; sweep < SWEEPS; sweep++) {
@@ -116,10 +116,4 @@ function isNear(a: PlacedFrame, b: PlacedFrame): boolean {
     a.y - NEAR < b.y + b.height &&
     b.y - NEAR < a.y + a.height
   );
-}
-
-function hash(text: string): number {
-  let value = 2166136261;
-  for (const character of text) value = Math.imul(value ^ (character.codePointAt(0) ?? 0), 16777619);
-  return value >>> 0;
 }
