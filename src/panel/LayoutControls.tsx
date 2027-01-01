@@ -4,12 +4,13 @@ import { scaleOf } from "../controls/scale";
 import type { Unit } from "../controls/unit";
 import { withUnit } from "../design/centimetres";
 import { undersideOf, type Design, type Hanging } from "../design/design";
-import { middleNote } from "../design/eyeLevel";
+import { middleNote, middleNotes } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
-import { reachNote } from "../design/reach";
+import { reachNote, reachNotes } from "../design/reach";
 import { headroomOf } from "../layout/headroom";
 import { pinsInForce, setCount, setHeadroom, toggleCount, toggleHeadroom, type Wishes } from "../layout/pins";
 import { countOf, isLocked, type Counted, type Layout, type Pin } from "../layout/solve";
+import { SteadyNote } from "./SteadyNote";
 
 interface LayoutControlsProps {
   readonly design: Design;
@@ -26,32 +27,47 @@ const COUNTS = [
   { of: "large", label: "Grote lijsten", unit: "groot" },
 ] as const satisfies readonly { of: Counted; label: string; unit: Unit }[];
 
-export function LayoutControls({ design, shown, layout, onChange }: LayoutControlsProps) {
+const COUNT_NOTES = {
+  others: "Zet een aantal vast en de rest past zich aan.",
+  only: "Met deze keuzes past er maar één indeling.",
+  none: "Met deze keuzes past er geen indeling.",
+} as const;
+
+/** Stands in while nothing fits, so that every slider stays in place under the finger that looks for a layout. */
+const BARE_WALL: Layout = {
+  width: 0,
+  height: 0,
+  frames: [],
+  mix: { small: 0, medium: 0, large: 0 },
+  gaps: { min: 0, max: 0 },
+  pins: [],
+  heights: [],
+  hasOthers: false,
+  counts: { total: [0], small: [0], medium: [0], large: [0] },
+};
+
+export function LayoutControls({ design, shown, layout: fitting, onChange }: LayoutControlsProps) {
+  const layout = fitting ?? BARE_WALL;
   const { room, hanging } = design;
+  const { ceiling } = shown.room;
   const hangsFrom = undersideOf(shown.room, shown.hanging);
   return (
     <>
-      {layout && (
-        <div className="control-group">
-          {COUNTS.map(({ of, label, unit }) => (
-            <CountSlider
-              key={of}
-              of={of}
-              label={label}
-              unit={unit}
-              layout={layout}
-              hanging={hanging}
-              asked={shown.hanging.pins}
-              onChange={onChange}
-            />
-          ))}
-          <p className="note">
-            {layout.hasOthers
-              ? "Zet een aantal vast en de rest past zich aan."
-              : "Met deze keuzes past er maar één indeling."}
-          </p>
-        </div>
-      )}
+      <div className="control-group">
+        {COUNTS.map(({ of, label, unit }) => (
+          <CountSlider
+            key={of}
+            of={of}
+            label={label}
+            unit={unit}
+            layout={layout}
+            hanging={hanging}
+            asked={shown.hanging.pins}
+            onChange={onChange}
+          />
+        ))}
+        <SteadyNote roomFor={Object.values(COUNT_NOTES)}>{countNote(layout)}</SteadyNote>
+      </div>
       <div className="control-group">
         <PillSlider
           label="Ruimte tussen de lijsten"
@@ -60,7 +76,7 @@ export function LayoutControls({ design, shown, layout, onChange }: LayoutContro
           unit="cm"
           onChange={(value) => onChange({ gap: value })}
         />
-        {layout && layout.frames.length > 1 && <p className="note">{gapNote(layout)}</p>}
+        <SteadyNote roomFor={GAP_NOTES}>{gapNote(layout)}</SteadyNote>
         <PillSlider
           label="Ruimte boven het bedje"
           value={hanging.clearance}
@@ -68,31 +84,46 @@ export function LayoutControls({ design, shown, layout, onChange }: LayoutContro
           unit="cm"
           onChange={(value) => onChange({ clearance: value })}
         />
-        <p className="note note-reach">{reachNote(undersideOf(room, hanging), room.cot.mattress)}</p>
-        {layout && (
-          <>
-            <HeadroomSlider
-              layout={layout}
-              spaceAbove={shown.room.ceiling - hangsFrom}
-              hanging={hanging}
-              hungFor={shown.hanging.headroom?.cm ?? null}
-              onChange={onChange}
-            />
-            <p className="note">{middleNote(hangsFrom + layout.height / 2, shown.room.ceiling)}</p>
-          </>
-        )}
+        <SteadyNote roomFor={reachNotes(room.cot.mattress)}>
+          {reachNote(undersideOf(room, hanging), room.cot.mattress)}
+        </SteadyNote>
+        <HeadroomSlider
+          layout={layout}
+          spaceAbove={ceiling - hangsFrom}
+          hanging={hanging}
+          hungFor={shown.hanging.headroom?.cm ?? null}
+          onChange={onChange}
+        />
+        <SteadyNote roomFor={middleNotes(ceiling)}>
+          {fitting ? middleNote(hangsFrom + layout.height / 2, ceiling) : "Er hangt nu niets."}
+        </SteadyNote>
       </div>
     </>
   );
 }
 
+function countNote({ frames, hasOthers }: Layout): string {
+  if (frames.length === 0) return COUNT_NOTES.none;
+  return hasOthers ? COUNT_NOTES.others : COUNT_NOTES.only;
+}
+
 /** The gaps in a block give a little, or the outside edges would not run straight. */
-function gapNote({ gaps }: Layout): string {
+function gapNote({ frames, gaps }: Pick<Layout, "frames" | "gaps">): string {
+  return frames.length > 1 ? spaceNote(gaps) : "Dit geldt pas vanaf twee lijsten.";
+}
+
+function spaceNote(gaps: Layout["gaps"]): string {
   const [least, most] = [Math.round(gaps.min), Math.round(gaps.max)];
   if (most === 0) return "De lijsten hangen strak tegen elkaar. Hier en daar zit er hooguit een halve centimeter tussen.";
   const space = least === most ? `ongeveer ${withUnit(most)}` : `${least} tot ${withUnit(most)}`;
   return `Tussen de lijsten zit ${space}, zodat de buitenranden recht lopen.`;
 }
+
+const GAP_NOTES = [
+  { min: 0, max: 0 },
+  { min: 10, max: 10 },
+  { min: 10, max: 15 },
+].map(spaceNote);
 
 interface CountSliderProps {
   readonly of: Counted;
@@ -119,11 +150,13 @@ function CountSlider({ of, label, unit, layout, hanging, asked, onChange }: Coun
       unit={unit}
       onChange={(count) => onChange(setCount(hanging, inForce, pinAt(count)))}
     >
-      <LockButton
-        subject={label}
-        isLocked={own !== undefined}
-        onToggle={() => onChange(toggleCount(hanging, inForce, pinAt(value)))}
-      />
+      {layout.frames.length > 0 && (
+        <LockButton
+          subject={label}
+          isLocked={own !== undefined}
+          onToggle={() => onChange(toggleCount(hanging, inForce, pinAt(value)))}
+        />
+      )}
     </PillSlider>
   );
 }
@@ -150,11 +183,13 @@ function HeadroomSlider({ layout, spaceAbove, hanging, hungFor, onChange }: Head
       unit="cm"
       onChange={(cm) => onChange(setHeadroom(hanging, { cm, seed }))}
     >
-      <LockButton
-        subject="Ruimte tot het plafond"
-        isLocked={headroom !== null && isLocked(headroom)}
-        onToggle={() => onChange(toggleHeadroom(hanging, { cm: space, seed }))}
-      />
+      {layout.frames.length > 0 && (
+        <LockButton
+          subject="Ruimte tot het plafond"
+          isLocked={headroom !== null && isLocked(headroom)}
+          onToggle={() => onChange(toggleHeadroom(hanging, { cm: space, seed }))}
+        />
+      )}
     </PillSlider>
   );
 }

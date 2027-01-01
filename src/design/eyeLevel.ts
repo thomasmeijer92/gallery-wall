@@ -22,3 +22,10 @@ export function middleNote(middle: number, ceiling: number): string {
   }
   return `${height}. Ooghoogte ligt rond ${withUnit(eyeLevel)}. Hang het midden liever niet boven ${withUnit(RATHER_NOT_ABOVE)}.`;
 }
+
+/** Every text that the note about the middle can have in a room. */
+export function middleNotes(ceiling: number): readonly string[] {
+  const eyeLevel = eyeLevelFor(ceiling);
+  const middles = [eyeLevel - 2 * HARD_TO_SEE, eyeLevel, RATHER_NOT_ABOVE, RATHER_NOT_ABOVE + 1];
+  return middles.map((middle) => middleNote(middle, ceiling));
+}

@@ -263,17 +263,19 @@ button {
   text-wrap: pretty;
 }
 
-/* Holds the lines that its longest text needs, so the slider under it stays in place while the numbers change. */
-@media (max-width: 50rem) {
-  .note-reach {
-    min-height: 3em;
-  }
+/* The texts lie on top of each other, so the note is as high as the longest one. Only the text in use shows. */
+.steady-note {
+  display: grid;
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 26.25rem) {
-  .note-reach {
-    min-height: 4.5em;
-  }
+.steady-note > * {
+  grid-area: 1 / 1;
+}
+
+.steady-note > [data-text]::before {
+  content: attr(data-text);
+  visibility: hidden;
 }
 
 .choices {
