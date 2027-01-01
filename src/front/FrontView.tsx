@@ -26,7 +26,7 @@ interface FrontViewProps {
 const FAR = 2000;
 const SKIRTING = 7;
 const SOCKET = { size: 8, height: 30 };
-const SIZE_LABEL_PX = { width: 38, height: 16, bottom: 3, leastSheet: 68 };
+const SIZE_LABEL_PX = { letter: 7.6, height: 16, bottom: 3, leastSheet: 68 };
 
 /** The wall seen straight from the front, to scale. One unit in the drawing is one centimetre. */
 export const FrontView = memo(function FrontView({ design, layout, outfits, pictures }: FrontViewProps) {
@@ -102,7 +102,9 @@ function FrameFront({ frame, outfit: { colour, edge, motif, paper }, picture, cm
   const outline = useMemo(() => toPath(contour(width, height, edge)), [width, height, edge]);
   const shapes = useMemo(() => drawMotif(motif, sheet.width, sheet.height), [motif, sheet.width, sheet.height]);
   const crop = picture && cropFor(picture, sheet.width, sheet.height);
-  const hasLabel = sheet.width / cmPerPixel >= SIZE_LABEL_PX.width && sheet.height / cmPerPixel >= SIZE_LABEL_PX.leastSheet;
+  const size = nameOf(format);
+  const labelWidth = size.length * SIZE_LABEL_PX.letter;
+  const hasLabel = sheet.width / cmPerPixel >= labelWidth && sheet.height / cmPerPixel >= SIZE_LABEL_PX.leastSheet;
   return (
     <g className="frame" style={{ transform: `translate(${x}px, ${-y - height}px)` }}>
       <path className="frame-shadow" d={outline} />
@@ -129,14 +131,14 @@ function FrameFront({ frame, outfit: { colour, edge, motif, paper }, picture, cm
             transform={`translate(${sheet.width / 2} ${sheet.height - SIZE_LABEL_PX.bottom * cmPerPixel}) scale(${cmPerPixel})`}
           >
             <rect
-              x={-SIZE_LABEL_PX.width / 2}
+              x={-labelWidth / 2}
               y={-SIZE_LABEL_PX.height}
-              width={SIZE_LABEL_PX.width}
+              width={labelWidth}
               height={SIZE_LABEL_PX.height}
               rx={SIZE_LABEL_PX.height / 2}
               fill={picture ? "#ffffff" : paper}
             />
-            <text y={-SIZE_LABEL_PX.height / 2}>{nameOf(format)}</text>
+            <text y={-SIZE_LABEL_PX.height / 2}>{size}</text>
           </g>
         )}
       </g>

@@ -30,6 +30,14 @@ describe("the front view", () => {
     }
   });
 
+  it("has room for the measurement beside narrow frames in the corner, clear of the one in the middle", () => {
+    const narrow = { ...room, wallWidth: 1000, from: 960, to: 1000, cot: { ...room.cot, width: 40 } };
+    for (const size of [PHONE, SMALL_PHONE, LAPTOP]) {
+      const { x, width, cmPerPixel } = frontPicture(narrow, size);
+      expect((x + width - 980) / cmPerPixel).toBeGreaterThan(44.9);
+    }
+  });
+
   it("shows the wall as large as it can when the measurements fit beside the frames anyway", () => {
     expect(frontPicture(room, PHONE).width).toBe(room.wallWidth + 24);
     expect(frontPicture(room, LAPTOP).width).toBe(room.wallWidth + 24);

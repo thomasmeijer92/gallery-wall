@@ -1,7 +1,7 @@
 import { withUnit } from "../design/centimetres";
 import type { CSSProperties } from "react";
 import { describeWall } from "../design/describeWall";
-import { centreOf, type Design } from "../design/design";
+import { centreOf, type Cot, type Design } from "../design/design";
 import type { Layout } from "../layout/solve";
 import type { HangingPlan } from "./hangingPlan";
 
@@ -30,6 +30,10 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
   const tick = TICK * scale;
   const widthLabel = up(block.top) - 7 * scale;
   const heightLabel = block.left - 6 * scale;
+  const [width, height] = [block.right - block.left, block.top - block.bottom];
+  const bed = placeInCot(room.cot, LINE * scale);
+  /** Close above the cot the words for the level line go to the side where the wall has the most room beside it. */
+  const isLevelRight = levelLine - room.cot.height < LINE * scale && centreOf(room) < room.wallWidth / 2;
 
   return (
     <svg
@@ -50,15 +54,19 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
         />
         <text
           x={centreOf(room)}
-          y={up((room.cot.mattress + room.cot.height) / 2)}
-          style={noLargerThan(room.cot.width * BED_LABEL_FIT)}
+          y={up((bed.from + bed.to) / 2)}
+          style={noLargerThan(Math.min(room.cot.width * BED_LABEL_FIT, (bed.to - bed.from) * LINE_FIT))}
         >
           bedje
         </text>
       </g>
       <g className="plan-level" aria-hidden="true">
         <line x1={0} y1={up(levelLine)} x2={room.wallWidth} y2={up(levelLine)} />
-        <text x={2 * scale} y={up(levelLine) + 3 * scale}>
+        <text
+          x={isLevelRight ? room.wallWidth - 2 * scale : 2 * scale}
+          y={up(levelLine) + 3 * scale}
+          style={{ textAnchor: isLevelRight ? "end" : "start" }}
+        >
           {`streep op ${withUnit(levelLine)}`}
         </text>
       </g>
@@ -78,8 +86,8 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
         <path
           d={`M${block.left} ${widthLabel - tick}v${2 * tick}M${block.left} ${widthLabel}H${block.right}m0 ${-tick}v${2 * tick}`}
         />
-        <text x={(block.left + block.right) / 2} y={widthLabel - 4 * scale}>
-          {withUnit(block.right - block.left)}
+        <text x={(block.left + block.right) / 2} y={widthLabel - 4 * scale} style={noLongerThan(width, withUnit(width))}>
+          {withUnit(width)}
         </text>
         <path
           d={`M${heightLabel - tick} ${up(block.top)}h${2 * tick}M${heightLabel} ${up(block.top)}V${up(block.bottom)}m${-tick} 0h${2 * tick}`}
@@ -88,8 +96,9 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
           x={heightLabel - 4 * scale}
           y={up((block.bottom + block.top) / 2)}
           transform={`rotate(-90 ${heightLabel - 4 * scale} ${up((block.bottom + block.top) / 2)})`}
+          style={noLongerThan(height, withUnit(height))}
         >
-          {withUnit(block.top - block.bottom)}
+          {withUnit(height)}
         </text>
       </g>
     </svg>
@@ -99,4 +108,21 @@ export function PlanDrawing({ design: { room }, layout, plan: { frames, block, l
 /** Keeps a text inside what it names. The style sheet sets the size, which is larger on a phone. */
 function noLargerThan(size: number): CSSProperties {
   return { "--fit": size } as CSSProperties;
+}
+
+/** About how wide a letter is, as a part of its size. */
+const LETTER = 0.6;
+
+/** Keeps a text on the line that it measures. */
+function noLongerThan(length: number, text: string): CSSProperties {
+  return noLargerThan(length / (text.length * LETTER));
+}
+
+/** The height that a line of words needs with the letters of a phone, and the part of a height that the letters may fill. */
+const LINE = 17;
+const LINE_FIT = 0.75;
+
+/** The part of the cot above the mattress, or the part under it when the mattress lies close to the rail. */
+function placeInCot({ height, mattress }: Cot, line: number): { readonly from: number; readonly to: number } {
+  return height - mattress < Math.min(line, mattress) ? { from: 0, to: mattress } : { from: mattress, to: height };
 }
