@@ -139,7 +139,7 @@ interface CountSliderProps {
 
 function CountSlider({ of, label, unit, layout, hanging, asked, onChange }: CountSliderProps) {
   const inForce = pinsInForce(hanging.pins, asked, layout.pins);
-  const own = inForce.find((pin) => pin.of === of);
+  const own = inForce.find((pin) => pin.of === of && isLocked(pin));
   const value = own?.count ?? countOf(layout.mix, of);
   const pinAt = (count: number): Pin => ({ of, count, seed: hanging.seed });
   return (

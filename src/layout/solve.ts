@@ -27,6 +27,8 @@ export interface Pin extends Wish {
 /** A length that the user has set. */
 export interface PinnedLength extends Wish {
   readonly cm: number;
+  /** The numbers that the user has set since. */
+  readonly olderThan?: readonly Counted[];
 }
 
 export interface LayoutRequest {
@@ -59,7 +61,7 @@ export interface Layout {
   readonly frames: readonly PlacedFrame[];
   readonly mix: Mix;
   readonly gaps: Range;
-  /** The pins that this layout meets, each moved to the nearest count that fits. */
+  /** The pins that this layout meets, each moved to the nearest count that fits. An open one is met while it holds the wall. */
   readonly pins: readonly Pin[];
   /**
    * The numbers of frames that a layout of this height can have, and those of this layout, lowest first. A number
@@ -111,7 +113,7 @@ export function solveLayout(request: LayoutRequest): Layout | null {
   const isHeld = ({ openAt }: Wish) => openAt === seed;
   if (!free || !(pins.some(isHeld) || (height && isHeld(height)))) return free;
   const inView = wallFor((wish) => isLocked(wish) || isHeld(wish));
-  return inView && { ...keptInView(inView, free), pins: inView.pins.filter(isLocked) };
+  return inView && keptInView(inView, free);
 }
 
 export function isLocked({ openAt }: Wish): boolean {
@@ -139,19 +141,29 @@ function withInView(counts: Layout["counts"], mix: Mix): Layout["counts"] {
 /**
  * The layout without one of the wishes, when the user made that wish with this layout in view and it is met already.
  * Any later seed hangs a new wall, or the next one would often be this one again.
+ * The newest wish goes first. A wall without an older one can meet that by chance, and it was never in view.
  */
 function wallInView(request: LayoutRequest): Layout | null {
-  const { height, pins, seed } = request;
-  if (height?.seed === seed) {
-    const free = solveWishes({ ...request, height: null });
-    if (free && Math.round(height.cm - free.height) === 0) return free;
-  }
+  const newest = request.pins.at(-1);
+  const isHeightNewest = !newest || !request.height?.olderThan?.includes(newest.of);
+  return isHeightNewest
+    ? (withoutHeight(request) ?? withoutNewestPin(request))
+    : (withoutNewestPin(request) ?? withoutHeight(request));
+}
+
+function withoutHeight(request: LayoutRequest): Layout | null {
+  const { height, seed } = request;
+  if (height?.seed !== seed) return null;
+  const before = solveWishes({ ...request, height: null });
+  return before && Math.round(height.cm - before.height) === 0 ? before : null;
+}
+
+function withoutNewestPin(request: LayoutRequest): Layout | null {
+  const { pins, seed } = request;
   const newest = pins.at(-1);
-  if (newest?.seed === seed) {
-    const before = solveWishes({ ...request, pins: pins.slice(0, -1) });
-    if (before && countOf(before.mix, newest.of) === newest.count) return { ...before, pins: [...before.pins, newest] };
-  }
-  return null;
+  if (newest?.seed !== seed) return null;
+  const before = solveWishes({ ...request, pins: pins.slice(0, -1) });
+  return before && countOf(before.mix, newest.of) === newest.count ? { ...before, pins: [...before.pins, newest] } : null;
 }
 
 const wallOnce = remember<Layout | null>(REMEMBERED_WALLS);

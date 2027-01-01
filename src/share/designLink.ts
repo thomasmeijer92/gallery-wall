@@ -110,7 +110,13 @@ function hangingFrom(value: unknown): Hanging | null {
 function headroomFrom(value: unknown, now: number): PinnedLength | null {
   const wish = isRecord(value) ? value : { cm: value };
   const headroom = numberFrom(wish["cm"]);
-  return headroom === null ? null : { cm: Math.max(0, Math.round(headroom)), ...lockFrom(wish, now) };
+  if (headroom === null) return null;
+  const since = Array.isArray(wish["olderThan"]) ? wish["olderThan"].filter(isCounted) : [];
+  return {
+    cm: Math.max(0, Math.round(headroom)),
+    ...lockFrom(wish, now),
+    ...(since.length > 0 && { olderThan: [...new Set(since)] }),
+  };
 }
 
 function lockFrom({ seed, openAt }: Readonly<Record<string, unknown>>, now: number): Pick<Pin, "seed" | "openAt"> {
