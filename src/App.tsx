@@ -17,6 +17,7 @@ import { usePictures } from "./pictures/usePictures";
 import { CopyLinkButton } from "./share/CopyLinkButton";
 import { useLinkedDesign } from "./share/useLinkedDesign";
 import { Stage } from "./Stage";
+import { Warning } from "./Warning";
 
 type PanelTab = "layout" | "style" | "pictures" | "room";
 
@@ -44,9 +45,10 @@ export function App() {
     setTab("pictures");
   });
 
+  const [hasRoomFailed, setRoomFailed] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
-  const closeWarning = () => {
-    forget();
+  const close = (hide: () => void) => () => {
+    hide();
     title.current?.focus();
   };
 
@@ -62,6 +64,7 @@ export function App() {
         outfits={outfits}
         pictures={hung}
         isReceiving={isReceiving}
+        onRoomFail={() => setRoomFailed(true)}
         onShuffle={() => changeHanging({ seed: design.hanging.seed + 1 })}
       />
       <aside className="panel">
@@ -70,14 +73,14 @@ export function App() {
           <CopyLinkButton link={link} />
         </div>
         {wasBroken && (
-          <p className="panel-warning" role="status">
+          <Warning onClose={close(forget)}>
             Deze link werkt niet, misschien mist er een stuk. Je ziet nu het voorbeeld.
-            <button className="panel-warning-close" type="button" onClick={closeWarning} aria-label="Melding sluiten">
-              <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M6 6l8 8M14 6l-8 8" />
-              </svg>
-            </button>
-          </p>
+          </Warning>
+        )}
+        {hasRoomFailed && (
+          <Warning onRetry={() => window.location.reload()} onClose={close(() => setRoomFailed(false))}>
+            De kamer kon niet laden. Je ziet nu het vooraanzicht.
+          </Warning>
         )}
         <div className="panel-tabs">
           <Tabs label="Instellingen" tabs={PANEL_TABS} selected={tab} onSelect={setTab} controls="settings" />

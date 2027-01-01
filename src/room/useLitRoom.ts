@@ -1,4 +1,4 @@
-import { useThree } from "@react-three/fiber";
+import { flushSync, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import { BufferAttribute, Color, DataArrayTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat } from "three";
 import type { Room } from "../design/design";
@@ -14,6 +14,9 @@ const SUN = unit([-0.74, 0.4, 0.54]);
 const FLOOR: Triple = [0.5, 0.37, 0.24];
 const CEILING: Triple = [0.86, 0.85, 0.83];
 const FURNITURE: Triple = [0.62, 0.6, 0.56];
+
+/** Milliseconds without a change after which someone has made up their mind. */
+const PAUSE = 120;
 
 /** Points on the gallery wall where the light is known, for the frames that move over it. */
 const GRID = { columns: 38, rows: 27, away: 1.4 };
@@ -34,7 +37,9 @@ export interface LitRoom {
  * Builds the room and works out its daylight on another thread.
  * It keeps the room that was ready before until the new one has its light.
  */
-export function useLitRoom(room: Room, wallColour: string, surroundings: Surroundings): LitRoom | null {
+export function useLitRoom(wantedRoom: Room, wantedWall: string, surroundings: Surroundings): LitRoom | null {
+  const room = useRested(wantedRoom);
+  const wallColour = useRested(wantedWall);
   const [lit, setLit] = useState<LitRoom | null>(null);
   const [hasFailed, setFailed] = useState(false);
   const invalidate = useThree((state) => state.invalidate);
@@ -44,7 +49,8 @@ export function useLitRoom(room: Room, wallColour: string, surroundings: Surroun
     const worker = new LightWorker();
     worker.onmessage = ({ data }: MessageEvent<LightAnswer>) => {
       shine(data, model, room, surroundings);
-      setLit({ room, model });
+      // At once, because a frame in between would show the new light on the old room.
+      flushSync(() => setLit({ room, model }));
       invalidate();
     };
     worker.onerror = () => setFailed(true);
@@ -57,6 +63,16 @@ export function useLitRoom(room: Room, wallColour: string, surroundings: Surroun
 
   if (hasFailed) throw new Error("The daylight could not be worked out");
   return lit;
+}
+
+/** The value as soon as it stops changing, so that a drag does not build and light a room for every step. */
+function useRested<Value extends Room | string>(value: Value): Value {
+  const [rested, setRested] = useState(value);
+  useEffect(() => {
+    const pause = setTimeout(() => setRested(value), PAUSE);
+    return () => clearTimeout(pause);
+  }, [value]);
+  return rested;
 }
 
 function questionFor(model: RoomModel, room: Room, wallColour: string): LightQuestion {
@@ -87,7 +103,14 @@ function shine({ light, sun, sky, room: indoors }: LightAnswer, model: RoomModel
   let at = 0;
   for (const { geometry } of model.surfaces) {
     const length = geometry.getAttribute("position").count * 3;
-    geometry.setAttribute("light", new BufferAttribute(light.subarray(at, at + length), 3));
+    const own = light.subarray(at, at + length);
+    const known = geometry.getAttribute("light");
+    if (known instanceof BufferAttribute) {
+      known.copyArray(own);
+      known.needsUpdate = true;
+    } else {
+      geometry.setAttribute("light", new BufferAttribute(own, 3));
+    }
     at += length;
   }
   const { near, far, bottom, top, blind } = model.opening;

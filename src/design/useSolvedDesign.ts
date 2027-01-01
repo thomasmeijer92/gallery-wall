@@ -39,9 +39,13 @@ export function useSolvedDesign(design: Design) {
   return { shown, layout: solved.layout, isUpToDate };
 }
 
-/** Holds back all questions but the newest while one is under way, so a slow device skips steps and does not fall behind. */
-function startSolver(onSolved: (solved: Solved) => void): Solver {
+/**
+ * Holds back all questions but the newest while one is under way, so a slow device skips steps and does not fall behind.
+ * When the other thread fails, this one answers, so that the controls keep working.
+ */
+export function startSolver(onSolved: (solved: Solved) => void): Solver {
   const worker = new SolverWorker();
+  let hasFailed = false;
   let underWay: Question | null = null;
   let newest: Question | null = null;
 
@@ -57,9 +61,22 @@ function startSolver(onSolved: (solved: Solved) => void): Solver {
     newest = null;
   };
 
+  worker.onerror = () => {
+    worker.terminate();
+    hasFailed = true;
+    const unanswered = newest ?? underWay;
+    if (unanswered) solveHere(unanswered);
+  };
+
+  /** Outside the caller, so that an error in one layout does not take the page down. */
+  function solveHere({ room, hanging }: Question) {
+    setTimeout(() => onSolved({ room, hanging, layout: solveLayout(layoutRequestFor(room, hanging)) }));
+  }
+
   return {
     ask(question) {
-      if (underWay) newest = question;
+      if (hasFailed) solveHere(question);
+      else if (underWay) newest = question;
       else send(question);
     },
     stop: () => worker.terminate(),

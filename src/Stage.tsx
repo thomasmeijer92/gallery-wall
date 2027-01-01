@@ -26,14 +26,21 @@ interface StageProps {
   readonly pictures: ReadonlyMap<string, Picture>;
   /** True while the visitor holds photos above the page. */
   readonly isReceiving: boolean;
+  /** The front view takes over when the room breaks. */
+  readonly onRoomFail: () => void;
   readonly onShuffle: () => void;
 }
 
-export function Stage({ design, layout, outfits, pictures, isReceiving, onShuffle }: StageProps) {
+export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFail, onShuffle }: StageProps) {
   const [hasRoom, setHasRoom] = useState(() => canDrawRoom());
   const [wanted, setWanted] = useState<View>(() => (canDrawRoom(QUICKLY) ? "room" : "front"));
   const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
   const view = hasRoom ? wanted : "front";
+
+  const giveUpRoom = () => {
+    setHasRoom(false);
+    onRoomFail();
+  };
 
   const show = (next: View) => {
     setWanted(next);
@@ -46,7 +53,7 @@ export function Stage({ design, layout, outfits, pictures, isReceiving, onShuffl
         <div id="view" role={hasRoom ? "tabpanel" : undefined} aria-label={hasRoom ? labelOf(VIEWS, view) : undefined}>
           {hasRoom && hasSeenRoom && (
             <div className="stage-picture" hidden={view !== "room"}>
-              <Boundary onFail={() => setHasRoom(false)}>
+              <Boundary onFail={giveUpRoom}>
                 <Suspense fallback={<Loading />}>
                   <RoomView
                     design={design}

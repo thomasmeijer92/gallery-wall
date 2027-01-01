@@ -11,6 +11,7 @@ import { newSurroundings } from "./finishes";
 import { HangingFrame } from "./HangingFrame";
 import { Outdoors } from "./Outdoors";
 import { paintTextures } from "./paint";
+import { sharpnessOn } from "./photo";
 import { PhotoCamera } from "./PhotoCamera";
 import { StillRoom } from "./StillRoom";
 import { useLitRoom } from "./useLitRoom";
@@ -24,17 +25,31 @@ interface RoomViewProps {
   readonly isShown: boolean;
 }
 
+/** Milliseconds for the browser to give a lost graphics card back. After that a new canvas asks for one. */
+const PATIENCE = 5000;
+
 /** The room as a photo from one fixed place. One unit in the scene is one centimetre. */
 export default function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps) {
   const [isLit, setLit] = useState(false);
+  const [isLost, setLost] = useState(false);
   const [restarts, setRestarts] = useState(0);
   const showLight = useCallback(() => setLit(true), []);
+  const hideLight = useCallback(() => {
+    setLit(false);
+    setLost(true);
+  }, []);
 
   /** The painted textures only exist on the graphics card, so they are gone when the browser takes it away. */
-  const startAgain = () => {
-    setLit(false);
+  const startAgain = useCallback(() => {
+    setLost(false);
     setRestarts((count) => count + 1);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!isLost) return;
+    const patience = setTimeout(startAgain, PATIENCE);
+    return () => clearTimeout(patience);
+  }, [isLost, startAgain]);
 
   return (
     <>
@@ -44,18 +59,37 @@ export default function RoomView({ design, layout, outfits, pictures, isShown }:
         data-lit={isLit || undefined}
         frameloop={isShown ? "demand" : "never"}
         shadows={{ type: PCFShadowMap }}
-        dpr={[1.5, 2]}
+        dpr={sharpnessOn(screen)}
         camera={{ manual: true, position: [0, 0, 100], rotation: [0, 0, 0] }}
         gl={{ toneMapping: NeutralToneMapping }}
-        onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextrestored", startAgain)}
         role="img"
         aria-label={`De kamer ${describeWall(layout, undersideOf(design.room, design.hanging), pictures.size)}`}
       >
+        <GraphicsCard onLost={hideLight} onBack={startAgain} />
         <Scene design={design} layout={layout} outfits={outfits} pictures={pictures} onLit={showLight} />
       </Canvas>
       {!isLit && <Loading />}
     </>
   );
+}
+
+interface GraphicsCardProps {
+  readonly onLost: () => void;
+  readonly onBack: () => void;
+}
+
+/** Tells when the browser takes the graphics card away and when it gives it back. */
+function GraphicsCard({ onLost, onBack }: GraphicsCardProps) {
+  const canvas = useThree((state) => state.gl.domElement);
+  useEffect(() => {
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onBack);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onBack);
+    };
+  }, [canvas, onLost, onBack]);
+  return null;
 }
 
 interface SceneProps extends Omit<RoomViewProps, "isShown"> {

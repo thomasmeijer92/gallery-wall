@@ -306,6 +306,31 @@ button {
   text-wrap: pretty;
 }
 
+.panel-warning p {
+  flex: 1;
+  margin: 0;
+}
+
+.panel-warning-retry {
+  display: block;
+  position: relative;
+  margin-top: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/** Enough room for a finger around a line of text. */
+.panel-warning-retry::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.5rem;
+}
+
 .panel-warning-close {
   display: grid;
   flex: none;
