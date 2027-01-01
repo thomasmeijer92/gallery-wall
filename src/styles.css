@@ -5,6 +5,10 @@
   --track: #f1f1f1;
   --line: #e4e4e4;
   --radius-stage: 28px;
+  --tabs-height: 5rem;
+  --notch-left: env(safe-area-inset-left, 0px);
+  --notch-right: env(safe-area-inset-right, 0px);
+  --home-bar: env(safe-area-inset-bottom, 0px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -19,6 +23,7 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -59,12 +64,12 @@ button {
 
 .app {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 24.5rem;
+  grid-template-columns: minmax(0, 1fr) calc(24.5rem + var(--notch-right));
   height: 100dvh;
 }
 
 .stage {
-  padding: 0.75rem 0 0.75rem 0.75rem;
+  padding: 0.75rem 0 0.75rem max(0.75rem, var(--notch-left));
   background: var(--paper);
 }
 
@@ -183,10 +188,13 @@ button {
 }
 
 .button-row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.button-row .button {
+  flex: 1 1 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -237,7 +245,8 @@ button {
 .panel {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem;
+  scroll-padding-top: var(--tabs-height);
+  padding: 1.5rem calc(1.5rem + var(--notch-right)) calc(1.5rem + var(--home-bar)) 1.5rem;
 }
 
 .panel-tabs {
@@ -251,14 +260,16 @@ button {
 
 .settings {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
   padding-top: 0.8125rem;
 }
 
 .panel-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem 0.5rem;
 }
 
@@ -300,9 +311,13 @@ button {
   }
 }
 
-@media (max-width: 56rem) {
-  .app {
+@media (max-width: 41.5rem), (max-width: 56rem) and (min-height: 30rem) {
+  html {
     --stage-height: min(52svh, 90vw);
+    scroll-padding-top: calc(var(--stage-height) + var(--tabs-height));
+  }
+
+  .app {
     display: block;
     height: auto;
   }
@@ -319,6 +334,23 @@ button {
     border-radius: 0 0 var(--radius-stage) var(--radius-stage);
   }
 
+  .panel-tabs {
+    top: var(--stage-height);
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+  }
+
+  .panel {
+    padding: 1.25rem 1.25rem calc(2rem + var(--home-bar));
+    overflow: visible;
+  }
+}
+
+@media (max-width: 56rem) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) calc(21rem + var(--notch-right));
+  }
+
   .stage-shuffle {
     justify-content: center;
     width: 2.75rem;
@@ -328,15 +360,15 @@ button {
   .stage-shuffle span {
     display: none;
   }
+}
 
-  .panel-tabs {
-    top: var(--stage-height);
-    margin-inline: -1.25rem;
-    padding-inline: 1.25rem;
+/* A keyboard on the screen leaves half a phone. The picture and the field you type in both have to fit. */
+@media (max-width: 41.5rem) and (max-height: 30rem) {
+  html {
+    scroll-padding-top: calc(var(--stage-height) + 2.5rem);
   }
 
-  .panel {
-    padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom, 0px));
-    overflow: visible;
+  .panel-tabs {
+    position: static;
   }
 }

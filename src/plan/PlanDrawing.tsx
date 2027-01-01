@@ -1,5 +1,6 @@
+import { withUnit } from "../design/centimetres";
+import type { CSSProperties } from "react";
 import { centreOf, type Design } from "../design/design";
-import { centimetres } from "./centimetres";
 import type { HangingPlan } from "./hangingPlan";
 
 interface PlanDrawingProps {
@@ -7,10 +8,9 @@ interface PlanDrawingProps {
   readonly plan: HangingPlan;
 }
 
-/** Text sizes and distances in centimetres on a wall of BASE_WALL wide. A wider wall is drawn smaller, so they grow along. */
+/** Distances in centimetres on a wall of BASE_WALL wide. A wider wall is drawn smaller, so they grow along with it. */
 const BASE_WALL = 380;
-const MARGIN = { side: 20, top: 22 };
-const TEXT = 10;
+const MARGIN = { side: 26, top: 22 };
 const TICK = 2.5;
 /** Keeps the line of the floor inside the picture. */
 const FLOOR_LINE = 1;
@@ -24,7 +24,6 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
   const cotLeft = centreOf(room) - room.cot.width / 2;
   const scale = Math.max(1, room.wallWidth / BASE_WALL);
   const margin = { side: MARGIN.side * scale, top: MARGIN.top * scale };
-  const text = TEXT * scale;
   const tick = TICK * scale;
   const widthLabel = up(block.top) - 7 * scale;
   const heightLabel = block.left - 6 * scale;
@@ -32,6 +31,7 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
   return (
     <svg
       className="plan-drawing"
+      style={{ "--scale": scale } as CSSProperties}
       viewBox={`${-margin.side} ${-margin.top} ${room.wallWidth + 2 * margin.side} ${room.ceiling + margin.top + FLOOR_LINE}`}
       role="img"
       aria-label={`Vooraanzicht van de muur met ${frames.length} genummerde lijsten`}
@@ -48,15 +48,15 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
         <text
           x={centreOf(room)}
           y={up((room.cot.mattress + room.cot.height) / 2)}
-          fontSize={Math.min(text, room.cot.width * BED_LABEL_FIT)}
+          style={noLargerThan(room.cot.width * BED_LABEL_FIT)}
         >
           bedje
         </text>
       </g>
       <g className="plan-level">
         <line x1={0} y1={up(levelLine)} x2={room.wallWidth} y2={up(levelLine)} />
-        <text x={2 * scale} y={up(levelLine) + 11 * scale} fontSize={text}>
-          {`streep op ${centimetres(levelLine)} cm`}
+        <text x={2 * scale} y={up(levelLine) + 3 * scale}>
+          {`streep op ${withUnit(levelLine)}`}
         </text>
       </g>
       {frames.map(({ step, left, right, bottom, top }) => (
@@ -65,7 +65,7 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
           <text
             x={(left + right) / 2}
             y={up((bottom + top) / 2)}
-            fontSize={Math.min(text, Math.min(right - left, top - bottom) * NUMBER_FIT)}
+            style={noLargerThan(Math.min(right - left, top - bottom) * NUMBER_FIT)}
           >
             {step}
           </text>
@@ -75,8 +75,8 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
         <path
           d={`M${block.left} ${widthLabel - tick}v${2 * tick}M${block.left} ${widthLabel}H${block.right}m0 ${-tick}v${2 * tick}`}
         />
-        <text x={(block.left + block.right) / 2} y={widthLabel - 4 * scale} fontSize={text}>
-          {`${centimetres(block.right - block.left)} cm`}
+        <text x={(block.left + block.right) / 2} y={widthLabel - 4 * scale}>
+          {withUnit(block.right - block.left)}
         </text>
         <path
           d={`M${heightLabel - tick} ${up(block.top)}h${2 * tick}M${heightLabel} ${up(block.top)}V${up(block.bottom)}m${-tick} 0h${2 * tick}`}
@@ -84,12 +84,16 @@ export function PlanDrawing({ design: { room }, plan: { frames, block, levelLine
         <text
           x={heightLabel - 4 * scale}
           y={up((block.bottom + block.top) / 2)}
-          fontSize={text}
           transform={`rotate(-90 ${heightLabel - 4 * scale} ${up((block.bottom + block.top) / 2)})`}
         >
-          {`${centimetres(block.top - block.bottom)} cm`}
+          {withUnit(block.top - block.bottom)}
         </text>
       </g>
     </svg>
   );
+}
+
+/** Keeps a text inside what it names. The style sheet sets the size, which is larger on a phone. */
+function noLargerThan(size: number): CSSProperties {
+  return { "--fit": size } as CSSProperties;
 }
