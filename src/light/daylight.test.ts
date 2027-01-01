@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { simulateDaylight, type DaylitRoom } from "./daylight";
+import type { Triple } from "./triple";
+
+const GREY: Triple = [0.6, 0.6, 0.6];
+const ROOM: DaylitRoom = {
+  size: [380, 270, 320],
+  window: { near: 55, far: 195, bottom: 20, top: 230, blind: 130 },
+  sun: [-0.74, 0.4, 0.54],
+  reflectance: { walls: GREY, floor: GREY, ceiling: GREY, furniture: GREY },
+  furniture: [],
+};
+const TOWARDS_ROOM: Triple = [0, 0, 1];
+const UP: Triple = [0, 1, 0];
+
+const green = ([, value]: Triple) => value;
+
+describe("simulateDaylight", () => {
+  const daylight = simulateDaylight(ROOM);
+
+  it("makes the gallery wall darker the further it is from the window", () => {
+    const [near = 0, middle = 0, far = 0] = [60, 190, 340].map((x) => green(daylight.at([x, 150, 0], TOWARDS_ROOM)));
+    expect(near).toBeGreaterThan(middle);
+    expect(middle).toBeGreaterThan(far);
+    expect(far).toBeGreaterThan(0);
+  });
+
+  it("reaches corners that see no window, because light bounces between the walls", () => {
+    expect(green(daylight.at([0, 250, 300], [1, 0, 0]))).toBeGreaterThan(0.05);
+  });
+
+  it("gets brighter when the walls send back more light", () => {
+    const white: Triple = [0.85, 0.85, 0.85];
+    const bright = simulateDaylight({ ...ROOM, reflectance: { ...ROOM.reflectance, walls: white } });
+    expect(green(bright.at([340, 150, 0], TOWARDS_ROOM))).toBeGreaterThan(green(daylight.at([340, 150, 0], TOWARDS_ROOM)));
+  });
+
+  it("puts a shadow under furniture", () => {
+    const box = [{ min: [150, 10, 100], max: [250, 60, 200] }] as const;
+    const furnished = simulateDaylight({ ...ROOM, furniture: [box] });
+    expect(green(furnished.at([200, 0, 150], UP))).toBeLessThan(green(daylight.at([200, 0, 150], UP)) / 2);
+  });
+
+  it("gives every surface a finite amount of light, also right in the corners", () => {
+    const corner = daylight.at([0, 0, 0], UP);
+    expect(corner.every((value) => Number.isFinite(value) && value >= 0)).toBe(true);
+  });
+});
