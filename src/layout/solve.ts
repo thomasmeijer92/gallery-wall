@@ -1,3 +1,4 @@
+import { nearest } from "../nearest";
 import { appeal, mixCost, type Wall } from "./appeal";
 import { buildBlocks, countFrames, overlap, type Block, type Flex, type Mix, type Range } from "./blocks";
 import { optionsPerHeight, type HeightOption } from "./columns";
@@ -46,7 +47,8 @@ export interface Layout {
   readonly gaps: Range;
   /** The pins that this layout meets, each moved to the nearest count that fits. */
   readonly pins: readonly Pin[];
-  readonly limits: Readonly<Record<Counted, Range>>;
+  /** The numbers of frames that a layout of this height can have, lowest first. A number between them can be missing. */
+  readonly counts: Readonly<Record<Counted, readonly number[]>>;
   /** Every height that a block on this wall can have, lowest first, whatever height the user has set. */
   readonly heights: readonly number[];
 }
@@ -104,7 +106,7 @@ export function solveLayout(request: LayoutRequest): Layout | null {
     mix,
     gaps: spread(placement.gaps),
     pins,
-    limits: limitsOf(candidates),
+    counts: countsOf(candidates),
     heights,
   };
 }
@@ -174,10 +176,6 @@ function honour(pins: readonly Pin[], candidates: readonly Candidate[]) {
   return { pins: met, matching };
 }
 
-function nearest(counts: readonly number[], wanted: number): number {
-  return counts.reduce((best, count) => (Math.abs(count - wanted) < Math.abs(best - wanted) ? count : best));
-}
-
 function arrange(columns: readonly Block[], request: LayoutRequest, gap: Flex, random: Random): Placement {
   const ordered = ownedToTheEnds(columns, random);
   const height = overlap(...ordered.map((column) => column.height));
@@ -232,9 +230,10 @@ function isSameHeight(height: number, step: number): boolean {
   return height >= step && height < step + SAME_HEIGHT;
 }
 
-function limitsOf(candidates: readonly Candidate[]): Layout["limits"] {
-  const limit = (counted: Counted) => spread(candidates.map(({ mix }) => countOf(mix, counted)));
-  return { total: limit("total"), small: limit("small"), medium: limit("medium"), large: limit("large") };
+function countsOf(candidates: readonly Candidate[]): Layout["counts"] {
+  const counts = (counted: Counted) =>
+    [...new Set(candidates.map(({ mix }) => countOf(mix, counted)))].sort((a, b) => a - b);
+  return { total: counts("total"), small: counts("small"), medium: counts("medium"), large: counts("large") };
 }
 
 function spread(values: readonly number[]): Range {

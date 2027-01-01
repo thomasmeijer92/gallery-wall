@@ -9,13 +9,13 @@ const LAYOUT: Layout = {
   mix: { small: 2, medium: 2, large: 1 },
   gaps: { min: 5, max: 5 },
   pins: [],
-  limits: {
-    total: { min: 3, max: 9 },
-    small: { min: 0, max: 5 },
-    medium: { min: 0, max: 4 },
-    large: { min: 0, max: 2 },
-  },
   heights: [120],
+  counts: {
+    total: [3, 5, 7, 8, 9],
+    small: [0, 1, 2, 3, 4, 5],
+    medium: [0, 1, 2, 3, 4],
+    large: [0, 1, 2],
+  },
 };
 
 describe("pinsForPictures", () => {
@@ -37,6 +37,7 @@ describe("pinsForPictures", () => {
 
   it("stays away when no layout of this wall holds that many", () => {
     expect(pinsForPictures(LAYOUT, [], 2)).toBeNull();
+    expect(pinsForPictures(LAYOUT, [], 4)).toBeNull();
     expect(pinsForPictures(LAYOUT, [], 10)).toBeNull();
   });
 

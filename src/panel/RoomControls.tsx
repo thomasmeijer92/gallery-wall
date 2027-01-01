@@ -16,8 +16,6 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
   const canUndo = undo !== null && design === EXAMPLE_DESIGN;
   const { hanging } = design;
   const changeHanging = (change: Partial<Hanging>) => onChange({ ...design, hanging: { ...hanging, ...change } });
-  const count = limitOf(design, "ownedCount");
-  const rim = limitOf(design, "rim");
 
   function toggleFormat(format: FormatId) {
     const kept = hanging.formats.filter((other) => other !== format);
@@ -68,9 +66,8 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
         <PillSlider
           label="Aantal"
           value={hanging.owned.count}
-          min={count.min}
-          max={count.max}
-          unit="lijsten"
+          scale={limitOf(design, "ownedCount")}
+          unit={["lijst", "lijsten"]}
           onChange={(value) => changeHanging({ owned: { ...hanging.owned, count: value } })}
         />
         <fieldset className="choices">
@@ -102,8 +99,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
         <PillSlider
           label="Rand rond de foto"
           value={hanging.rim}
-          min={rim.min}
-          max={rim.max}
+          scale={limitOf(design, "rim")}
           unit="cm"
           onChange={(value) => changeHanging({ rim: value })}
         />
