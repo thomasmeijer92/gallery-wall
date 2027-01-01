@@ -22,6 +22,7 @@
 .lock svg {
   width: 0.875rem;
   height: 0.875rem;
+  overflow: visible;
 }
 
 .lock-shackle {

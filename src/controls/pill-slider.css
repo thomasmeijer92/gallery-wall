@@ -34,11 +34,11 @@
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  transition: --share 320ms var(--ease-out);
+  transition: --share 280ms var(--ease-out);
 }
 
 .pill[data-motion="catch-up"] {
-  transition-duration: 140ms;
+  transition-duration: var(--catch-up);
 }
 
 .pill[data-motion="track"],

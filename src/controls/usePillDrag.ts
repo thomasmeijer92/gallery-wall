@@ -43,7 +43,9 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
   const catchUp = useRef<ReturnType<typeof setTimeout>>(undefined);
   const scrolledAt = useRef(-Infinity);
   const [isDragging, setIsDragging] = useState(false);
-  const [initialStyle] = useState(() => ({ "--share": share.current }) as CSSProperties);
+  const [initialStyle] = useState(
+    () => ({ "--share": share.current, "--catch-up": `${CATCH_UP_MS}ms` }) as CSSProperties,
+  );
 
   function draw(next: number, motion: Motion) {
     share.current = next;
@@ -121,7 +123,10 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
       setMotion("at-once");
       hideFocusRing(false);
     },
-    onBlur: () => hideFocusRing(false),
+    onBlur() {
+      if (!drag.current) setMotion("settle");
+      hideFocusRing(false);
+    },
     pillProps: {
       style: initialStyle,
       "data-dragging": isDragging || undefined,
