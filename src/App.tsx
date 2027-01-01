@@ -55,6 +55,11 @@ export function App() {
     hide();
     title.current?.focus();
   };
+  /** The tabs above the picture go away with the room, also while the keyboard is on one of them. */
+  const loseRoom = () => {
+    if (document.activeElement?.closest("main [role=tablist]")) title.current?.focus();
+    setRoomFailed(true);
+  };
 
   const changeHanging = (change: Partial<Hanging>) =>
     setDesign((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
@@ -71,7 +76,7 @@ export function App() {
         outfits={outfits}
         pictures={hung}
         isReceiving={isReceiving}
-        onRoomFail={() => setRoomFailed(true)}
+        onRoomFail={loseRoom}
         onShuffle={shuffle}
       />
       <aside className="panel" ref={panel}>
