@@ -108,9 +108,14 @@ function hangingFrom(value: unknown): Hanging | null {
 
 /** An older link holds only the centimetres. */
 function headroomFrom(value: unknown, now: number): PinnedLength | null {
-  const { cm, seed } = isRecord(value) ? value : { cm: value };
-  const headroom = numberFrom(cm);
-  return headroom === null ? null : { cm: Math.max(0, Math.round(headroom)), seed: seedFrom(seed) ?? now };
+  const wish = isRecord(value) ? value : { cm: value };
+  const headroom = numberFrom(wish["cm"]);
+  return headroom === null ? null : { cm: Math.max(0, Math.round(headroom)), ...lockFrom(wish, now) };
+}
+
+function lockFrom({ seed, openAt }: Readonly<Record<string, unknown>>, now: number): Pick<Pin, "seed" | "openAt"> {
+  const opened = seedFrom(openAt);
+  return { seed: seedFrom(seed) ?? now, ...(opened !== null && { openAt: opened }) };
 }
 
 function ownedFrom(value: unknown): Hanging["owned"] | null {
@@ -133,7 +138,7 @@ function pinsFrom(value: unknown, now: number): readonly Pin[] {
     const of = entry["of"];
     const count = numberFrom(entry["count"]);
     if (!isCounted(of) || count === null || count < 0 || count > MOST_COUNT) return [];
-    return { of, count: Math.round(count), seed: seedFrom(entry["seed"]) ?? now };
+    return { of, count: Math.round(count), ...lockFrom(entry, now) };
   });
 }
 

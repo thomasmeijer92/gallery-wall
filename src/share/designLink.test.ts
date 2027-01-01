@@ -58,6 +58,20 @@ describe("a link with a design in it", () => {
     expect(decodeDesign(encodeDesign(own))).toEqual(own);
   });
 
+  it("remembers which locks were opened on this wall, so that the same wall hangs", () => {
+    const { hanging } = EXAMPLE_DESIGN;
+    const opened: Design = {
+      ...EXAMPLE_DESIGN,
+      hanging: {
+        ...hanging,
+        headroom: { cm: 40, seed: 2, openAt: 5 },
+        pins: [{ of: "small", count: 3, seed: 1, openAt: 5 }, { of: "large", count: 2, seed: 4 }],
+        seed: 5,
+      },
+    };
+    expect(decodeDesign(encodeDesign(opened))).toEqual(opened);
+  });
+
   it("still works after the button for another layout has counted past the largest measurement", () => {
     const seed = 100001;
     const { hanging, look } = EXAMPLE_DESIGN;

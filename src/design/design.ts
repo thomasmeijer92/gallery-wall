@@ -129,7 +129,7 @@ export function layoutRequestFor(room: Room, hanging: Hanging): LayoutRequest {
     maxWidth: room.to - room.from,
     maxHeight,
     idealHeight: Math.min(aroundEyeLevel, maxHeight),
-    height: headroom && { cm: spaceAbove - headroom.cm, seed: headroom.seed },
+    height: headroom && { ...headroom, cm: spaceAbove - headroom.cm },
     gap,
     rim,
     formats,
