@@ -190,6 +190,7 @@ button {
 }
 
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -212,6 +213,13 @@ button {
 
 .button:active {
   scale: 0.97;
+}
+
+/** A browser drops a click when the button has shrunk away from under the pointer. */
+:is(.button, .edge, .format):active::before {
+  content: "";
+  position: absolute;
+  inset: -1.6%;
 }
 
 .button-quiet {
