@@ -24,8 +24,6 @@ interface Drag {
 type Motion = "settle" | "catch-up" | "track" | "at-once";
 
 const GRAB_RADIUS = 28;
-/** How far the fill reaches past the middle of its grip. */
-const FILL_PAST_GRIP = 17;
 const CATCH_UP_MS = 140;
 const GLIDE_MS = 100;
 
@@ -75,7 +73,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
     if (!mostLabel.current || !rail.current) return;
     const observer = new ResizeObserver(() => {
       if (!mostLabel.current || !rail.current?.offsetWidth) return;
-      const room = mostLabel.current.offsetLeft - rail.current.offsetLeft - FILL_PAST_GRIP;
+      const room = mostLabel.current.offsetLeft - rail.current.offsetLeft;
       const reached = room / rail.current.offsetWidth;
       mostLabel.current.style.setProperty("--reached", String(reached));
     });

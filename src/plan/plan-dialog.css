@@ -35,6 +35,7 @@
   min-height: 2.75rem;
   justify-content: center;
   padding: 0.5rem 1rem;
+  font-size: min(0.9375rem, 7vw);
   white-space: normal;
 }
 
@@ -118,7 +119,7 @@
 
 .plan-title {
   flex: 1 1 0;
-  font-size: 1.125rem;
+  font-size: min(1.125rem, 7.5vw);
   font-weight: 600;
   letter-spacing: -0.015em;
 }
@@ -128,9 +129,10 @@
 }
 
 .plan-close {
-  width: 2.75rem;
+  width: min(2.75rem, 14vw);
+  min-height: min(2.75rem, 14vw);
   flex-shrink: 0;
-  padding-inline: 0;
+  padding: 0;
 }
 
 .plan-body {
@@ -348,7 +350,8 @@
 
   .plan-bar {
     flex-wrap: wrap;
-    padding: 1rem 1.25rem;
+    gap: min(1rem, 5vw);
+    padding: 1rem var(--side);
   }
 
   .plan-save {
@@ -358,12 +361,12 @@
   }
 
   .plan-body {
-    padding: 1.25rem 1.25rem calc(1.25rem + var(--home-bar));
+    padding: 1.25rem var(--side) calc(1.25rem + var(--home-bar));
   }
 
   .plan-drawing {
-    width: calc(100% + 2.5rem);
-    margin-inline: -1.25rem;
+    width: calc(100% + 2 * var(--side));
+    margin-inline: calc(-1 * var(--side));
   }
 
   .plan-table,
@@ -381,7 +384,7 @@
 
   .plan-table tbody tr {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(8.25rem, 100%), 1fr));
     gap: 0.25rem 1rem;
     margin-bottom: 0.75rem;
     padding: 0.875rem 1rem;
@@ -453,6 +456,21 @@
 
   .plan-bar {
     position: static;
+  }
+}
+
+@media screen and (max-width: 16rem) {
+  .plan-body :is(h3, li, p, td) {
+    hyphens: auto;
+    hyphenate-limit-chars: 12;
+    overflow-wrap: anywhere;
+  }
+
+  .plan-table td {
+    gap: 0.25rem;
+    overflow-wrap: normal;
+    text-align: left;
+    white-space: normal;
   }
 }
 

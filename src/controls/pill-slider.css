@@ -20,13 +20,13 @@
 
 .pill {
   --inset: 0.3125rem;
-  --fill-least: 8.25rem;
-  --grip-inset: 1.0625rem;
+  --fill-least: calc(22em / 3);
+  --grip-inset: calc(17em / 18);
   position: relative;
   height: 3.5rem;
   border-radius: 999px;
   background: var(--track);
-  font-size: 1.125rem;
+  font-size: min(1.125rem, 7vw);
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1;
@@ -69,6 +69,7 @@
   inset: 0 1.125rem 0 auto;
   display: flex;
   align-items: center;
+  padding-left: var(--grip-inset);
   color: var(--ink-soft);
   opacity: min(1 - var(--share), 5 * (var(--reached, 1) - var(--share)));
 }
@@ -84,7 +85,7 @@
   align-items: center;
   gap: 0.28em;
   height: 100%;
-  padding-left: 1rem;
+  padding-left: calc(8em / 9);
   background: var(--ink);
   color: #ffffff;
   white-space: nowrap;
