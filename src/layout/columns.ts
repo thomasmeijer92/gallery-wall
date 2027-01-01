@@ -15,7 +15,8 @@ export interface WallSpace {
 export interface HeightOption {
   readonly height: number;
   readonly mixes: readonly Mix[];
-  readonly draw: (mix: Mix, random: Random) => Block[];
+  /** Gives what draws such a way at random. That remembers what it worked out, so it gets quicker with every try. */
+  readonly drawer: (mix: Mix) => (random: Random) => Block[];
 }
 
 interface Column {
@@ -23,6 +24,13 @@ interface Column {
   readonly owned: number;
   readonly narrowest: number;
   readonly blocks: readonly Block[];
+}
+
+/** A column that can hang next, and the least width that the frames after it take. */
+interface Step {
+  readonly column: Column;
+  readonly rest: Mix;
+  readonly restWidth: number;
 }
 
 const MOST_FRAMES = 30;
@@ -86,26 +94,40 @@ function heightOption(height: number, columns: readonly Column[], space: WallSpa
     return narrowest[stateIndex(mix, ownedCount)] ?? Infinity;
   }
 
-  function draw(target: Mix, random: Random): Block[] {
-    const chosen: Block[] = [];
-    let left = target;
-    let ownedLeft = owned;
-    let used = 0;
-    while (countFrames(left) > 0) {
-      const options = columns.flatMap((column) => {
-        const rest = subtractMix(left, column.mix);
-        if (!rest) return [];
-        const room = maxWidth - used - column.narrowest - gap.min - narrowestRest(rest, ownedLeft - column.owned);
-        return room >= -EPSILON ? { column, rest, room } : [];
-      });
-      const { column, rest, room } = random.pick(options);
-      const block = random.pick(column.blocks.filter((b) => b.width.min <= column.narrowest + room + EPSILON));
-      chosen.push(block);
-      left = rest;
-      ownedLeft = Math.max(0, ownedLeft - column.owned);
-      used += block.width.min + gap.min;
+  function drawer(target: Mix) {
+    const known = new Map<number, readonly Step[]>();
+    function stepsFrom(left: Mix, ownedLeft: number): readonly Step[] {
+      const index = stateIndex(left, ownedLeft);
+      const steps = known.get(index) ?? columns.flatMap((column) => stepWith(column, left, ownedLeft) ?? []);
+      known.set(index, steps);
+      return steps;
     }
-    return chosen;
+
+    return (random: Random) => {
+      const chosen: Block[] = [];
+      let left = target;
+      let ownedLeft = owned;
+      let used = 0;
+      while (countFrames(left) > 0) {
+        const roomWith = ({ column, restWidth }: Step) => maxWidth - used - column.narrowest - gap.min - restWidth;
+        const step = random.pick(stepsFrom(left, ownedLeft).filter((one) => roomWith(one) >= -EPSILON));
+        const { column, rest } = step;
+        const widest = column.narrowest + roomWith(step) + EPSILON;
+        const block = random.pick(column.blocks.filter(({ width }) => width.min <= widest));
+        chosen.push(block);
+        left = rest;
+        ownedLeft = Math.max(0, ownedLeft - column.owned);
+        used += block.width.min + gap.min;
+      }
+      return chosen;
+    };
+  }
+
+  function stepWith(column: Column, left: Mix, ownedLeft: number): Step | null {
+    const rest = subtractMix(left, column.mix);
+    if (!rest) return null;
+    const restWidth = narrowestRest(rest, ownedLeft - column.owned);
+    return restWidth < Infinity ? { column, rest, restWidth } : null;
   }
 
   function narrowestRest(rest: Mix, ownedAtLeast: number): number {
@@ -115,7 +137,7 @@ function heightOption(height: number, columns: readonly Column[], space: WallSpa
     return width;
   }
 
-  return { height, mixes, draw };
+  return { height, mixes, drawer };
 }
 
 function subtractMix(a: Mix, b: Mix): Mix | null {

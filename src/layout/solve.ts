@@ -187,8 +187,9 @@ function hang(request: LayoutRequest): Layout | null {
   const isOnlyMix = mixes.length === 1;
   const random = seededRandom(isOnlyMix ? 0 : request.seed);
   const landscapeShare = 0.3 + random.next() * 0.3;
+  const drawers = options.map((option) => option.drawer(mix));
   const tries = Array.from({ length: TRIES }, () => {
-    const placement = arrange(random.pick(options).draw(mix, random), request, gap, random);
+    const placement = arrange(random.pick(drawers)(random), request, gap, random);
     return { placement, score: appeal(placement, wall, landscapeShare) + random.next() * WHIM };
   });
   const ways = goodWays(tries);
