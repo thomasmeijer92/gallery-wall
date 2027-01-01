@@ -54,6 +54,7 @@ export function ColourField({ label, value, onChange }: ColourFieldProps) {
           autoCapitalize="none"
           autoComplete="off"
           autoCorrect="off"
+          enterKeyHint="done"
           spellCheck={false}
           aria-describedby={hintId}
           value={draft ?? value}
