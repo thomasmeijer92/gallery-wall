@@ -67,6 +67,14 @@ describe("the frames the user already has", () => {
     expect(fitsOnlyOwned(layout)).toBe(true);
   });
 
+  it("do not hang alone on a narrow wall where more fits, unless the user asks for that", () => {
+    for (const [maxWidth, seed] of [[119, 7], [125, 27], [129, 7]] as const) {
+      const narrow = { maxWidth, maxHeight: 105, idealHeight: 75, seed };
+      expect(solve(narrow).frames.length).toBeGreaterThan(2);
+      expect(solve({ ...narrow, pins: [total(2)] }).frames.map((frame) => frame.owned)).toEqual([true, true]);
+    }
+  });
+
   it("can hang alone because few frames are asked for, while more would fit", () => {
     const layout = solve({ owned: { format: "10x15", count: 2 }, pins: [total(2)] });
     expect(layout.frames.every((frame) => frame.owned)).toBe(true);
