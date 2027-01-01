@@ -14,8 +14,10 @@ import { SoftShadow, type ShadowLayer } from "./SoftShadow";
 
 interface HangingFrameProps {
   readonly frame: PlacedFrame;
-  /** From the left corner of the wall to the left side of the whole block. */
-  readonly fromLeft: number;
+  /** From the middle of the cot, which stands still while the block grows. */
+  readonly x: number;
+  /** From the left corner of the wall to the middle of the cot. */
+  readonly centre: number;
   readonly outfit: Outfit;
   /** Hangs in the frame instead of its motif. */
   readonly picture: Picture | null;
@@ -23,13 +25,14 @@ interface HangingFrameProps {
   readonly surroundings: Surroundings;
 }
 
-export function HangingFrame({ frame, fromLeft, outfit, picture, textures, surroundings }: HangingFrameProps) {
+export function HangingFrame({ frame, x, centre, outfit, picture, textures, surroundings }: HangingFrameProps) {
   const { colour, edge } = outfit;
   const { width, height } = frame;
   const face = FACE_WIDTH[edge];
   const depth = depthOf(width, height);
-  const middle = fromLeft + frame.x + width / 2;
-  const shadow = useMemo(() => shadowOf(depth, middle, edge), [depth, middle, edge]);
+  const middle = x + width / 2;
+  const fromWindow = centre + middle;
+  const shadow = useMemo(() => shadowOf(depth, fromWindow, edge), [depth, fromWindow, edge]);
 
   const wood = useMemo(() => {
     const paint = isWood(colour) ? "beech" : "lacquer";
@@ -49,7 +52,7 @@ export function HangingFrame({ frame, fromLeft, outfit, picture, textures, surro
   useEffect(() => () => wood.dispose(), [wood]);
 
   return (
-    <group ref={useGlide(frame.x + width / 2, frame.y + height / 2)}>
+    <group ref={useGlide(middle, frame.y + height / 2)}>
       <group position-z={0.08}>
         <SoftShadow width={width} height={height} layers={shadow} />
       </group>
@@ -86,14 +89,17 @@ function shadowOf(depth: number, fromWindow: number, edge: EdgeStyle): readonly 
 }
 
 const SPEED = 13;
+/** Seconds. The clock counts from the last picture, and the room can have stood still for a long time by then. */
+const FIRST_STEP = 1 / 60;
 const CLOSE_ENOUGH = 0.02;
-const START_SCALE = 0.86;
+const START_SCALE = 0.9;
 
 const prefersStill = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** Moves a group to its new place when the layout changes. It starts at its first place, a little smaller. */
 function useGlide(x: number, y: number) {
   const group = useRef<Group>(null);
+  const isMoving = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
 
   useLayoutEffect(() => {
@@ -107,12 +113,13 @@ function useGlide(x: number, y: number) {
     if (!group.current) return;
     const { position, scale } = group.current;
     const away = Math.max(Math.abs(position.x - x), Math.abs(position.y - y), Math.abs(scale.x - 1) * 50);
+    const step = isMoving.current ? Math.min(delta, 0.05) : FIRST_STEP;
+    isMoving.current = away > 0;
     if (away === 0) return;
     if (away < CLOSE_ENOUGH || prefersStill.matches) {
       position.set(x, y, 0);
       scale.setScalar(1);
     } else {
-      const step = Math.min(delta, 0.05);
       position.set(MathUtils.damp(position.x, x, SPEED, step), MathUtils.damp(position.y, y, SPEED, step), 0);
       scale.setScalar(MathUtils.damp(scale.x, 1, SPEED, step));
     }

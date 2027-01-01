@@ -109,17 +109,17 @@ function Scene({ design: { room: wanted, hanging, look }, layout, outfits, pictu
 
   if (!lit) return null;
   const { room, model } = lit;
-  const fromLeft = centreOf(room) - (layout?.width ?? 0) / 2;
+  const centre = centreOf(room);
   return (
     <>
       <PhotoCamera room={room} />
       <Outdoors room={room} surroundings={surroundings} />
       <StillRoom model={model} look={look} textures={textures} surroundings={surroundings} />
-      <group position={[fromLeft, undersideOf(room, hanging), 0]}>
+      <group position={[centre, undersideOf(room, hanging), 0]}>
         {layout?.frames.map((frame) => {
           const outfit = outfits.get(frame.id);
           const picture = pictures.get(frame.id) ?? null;
-          const shared = { fromLeft, textures, surroundings };
+          const shared = { x: frame.x - layout.width / 2, centre, textures, surroundings };
           return outfit && <HangingFrame key={frame.id} frame={frame} outfit={outfit} picture={picture} {...shared} />;
         })}
       </group>

@@ -65,14 +65,15 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
       <CotFront cot={room.cot} x={centreOf(room) - room.cot.width / 2} floor={room.ceiling} />
       {layout && (
         <>
-          <g transform={`translate(${centreOf(room) - layout.width / 2} ${room.ceiling - underside})`} aria-hidden="true">
-            {layout.frames.map((frame) => {
+          <g transform={`translate(${centreOf(room)} ${room.ceiling - underside})`} aria-hidden="true">
+            {layout.frames.toSorted(byId).map((frame) => {
               const outfit = outfits.get(frame.id);
               return (
                 outfit && (
                   <FrameFront
                     key={frame.id}
                     frame={frame}
+                    x={frame.x - layout.width / 2}
                     outfit={outfit}
                     picture={pictures.get(frame.id) ?? null}
                     cmPerPixel={cmPerPixel}
@@ -88,15 +89,22 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
   );
 });
 
+/** React takes an element out of the page to give it another rank, and that ends its glide. */
+function byId(a: PlacedFrame, b: PlacedFrame): number {
+  return a.id < b.id ? -1 : 1;
+}
+
 interface FrameFrontProps {
   readonly frame: PlacedFrame;
+  /** From the middle of the cot, which stands still while the block grows. */
+  readonly x: number;
   readonly outfit: Outfit;
   readonly picture: Picture | null;
   readonly cmPerPixel: number;
 }
 
-function FrameFront({ frame, outfit: { colour, edge, motif, paper }, picture, cmPerPixel }: FrameFrontProps) {
-  const { x, y, width, height, format } = frame;
+function FrameFront({ frame, x, outfit: { colour, edge, motif, paper }, picture, cmPerPixel }: FrameFrontProps) {
+  const { y, width, height, format } = frame;
   const face = FACE_WIDTH[edge];
   const sheet = { width: width - 2 * face, height: height - 2 * face };
   const outline = useMemo(() => toPath(contour(width, height, edge)), [width, height, edge]);
