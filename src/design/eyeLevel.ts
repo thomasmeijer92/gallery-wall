@@ -14,7 +14,7 @@ export function eyeLevelFor(ceiling: number): number {
 /** Says how high the middle of the gallery wall hangs and how that compares to eye level. */
 export function middleNote(middle: number, ceiling: number): string {
   const eyeLevel = eyeLevelFor(ceiling);
-  const height = `Het midden hangt op ${withUnit(Math.round(middle))}`;
+  const height = `Het midden komt op ${withUnit(Math.round(middle))}`;
   if (middle < eyeLevel - HARD_TO_SEE) return `${height}. Dat is onder ooghoogte, die ligt rond ${withUnit(eyeLevel)}.`;
   if (middle <= eyeLevel + HARD_TO_SEE) return `${height}, op ooghoogte.`;
   if (middle <= RATHER_NOT_ABOVE) {

@@ -10,7 +10,7 @@ const GRIP_REACH = { two: 99, three: 110 } as const;
 export function reachNote(underside: number, mattress: number): string {
   const two = mattress + GRIP_REACH.two;
   const three = mattress + GRIP_REACH.three;
-  const height = `De onderkant hangt op ${withUnit(underside)}.`;
+  const height = `De onderkant komt op ${withUnit(underside)}.`;
   if (underside > three) {
     return `${height} Een kind van 3 reikt vanaf de matras gemiddeld tot ${withUnit(three)}. Ongeveer de helft reikt hoger.`;
   }

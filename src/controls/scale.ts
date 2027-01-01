@@ -27,7 +27,9 @@ export function valueAt(share: number, { min, max, step, stops }: Scale): number
 
 /** Whether a place on the slider is less than half a step away from a value. */
 export function isAt(share: number, value: number, scale: Scale): boolean {
-  return Math.abs(share - shareOf(value, scale)) * (scale.max - scale.min) <= scale.step / 2;
+  const range = scale.max - scale.min;
+  const away = Math.abs(share - shareOf(value, scale));
+  return range > 0 ? away * range <= scale.step / 2 : away === 0;
 }
 
 /** The value for a key press that asks for a step. It passes over the missing steps, so a key always gets further. */
