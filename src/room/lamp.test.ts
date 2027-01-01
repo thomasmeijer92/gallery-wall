@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { EXAMPLE_DESIGN, type Room } from "../design/design";
+import { lampPlace, lampSurfaces } from "./lamp";
+import { composePhoto } from "./photo";
+import { sizeOf, wrongWayRound } from "./testGeometry";
+
+const { room } = EXAMPLE_DESIGN;
+const surfacesIn = (measured: Room) => {
+  const lamp = lampPlace(measured);
+  return lamp ? lampSurfaces(lamp) : [];
+};
+
+const WIDTHS = [200, 380, 800];
+const CEILINGS = [230, 265, 400];
+const DEPTHS = [200, 320, 700];
+const ROOMS = WIDTHS.flatMap((wallWidth) => CEILINGS.flatMap((ceiling) => DEPTHS.map((depth) => ({ ...room, wallWidth, ceiling, depth }))));
+
+describe("the lamp", () => {
+  it("hangs from the ceiling and leaves the whole gallery wall in view, in every room", () => {
+    const hanging = ROOMS.map((measured) => ({ measured, surfaces: surfacesIn(measured) })).filter(({ surfaces }) => surfaces.length > 0);
+    expect(hanging.length).toBeGreaterThan(ROOMS.length / 2);
+    for (const { measured, surfaces } of hanging) {
+      const [, height, far] = composePhoto(measured, 1).eye;
+      const seenAt = surfaces.flatMap(({ geometry }) => {
+        const place = geometry.getAttribute("position");
+        return Array.from({ length: place.count }, (_, i) => height + ((place.getY(i) - height) * far) / (far - place.getZ(i)));
+      });
+      expect(Math.min(...seenAt)).toBeGreaterThan(measured.ceiling - 0.01);
+      expect(Math.max(...surfaces.map(({ geometry }) => sizeOf(geometry).max[1] ?? 0))).toBeCloseTo(measured.ceiling, 3);
+    }
+  });
+
+  it("faces outwards, also on the inside of its shade", () => {
+    expect(surfacesIn(room).map(({ geometry }) => wrongWayRound(geometry))).toEqual([0, 0, 0, 0]);
+  });
+
+  it("stays away when it would hang in front of the wall", () => {
+    expect(surfacesIn({ ...room, depth: 130 })).toEqual([]);
+  });
+});

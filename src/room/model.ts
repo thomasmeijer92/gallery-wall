@@ -10,6 +10,7 @@ import { curtainSurface } from "./curtain";
 import { books, knobs, ornaments, rug, sockets } from "./decor";
 import { footprintsIn, type Footprint } from "./footprints";
 import { cabinetParts, cabinetPlaces, cotParts } from "./furniture";
+import { lampPlace, lampSurfaces } from "./lamp";
 import { chairPiece, seatPlace, tableSolids, tableSurfaces } from "./seat";
 import { evenly, softBox } from "./shapes";
 import { shellSurfaces, skirting } from "./shell";
@@ -36,6 +37,7 @@ export function modelRoom(room: Room): RoomModel {
   const opening = openingOf(room.window);
   const places = cabinetPlaces(room);
   const seat = seatPlace(room);
+  const lamp = lampPlace(room);
   const furniture: readonly Piece<Part>[] = [
     { parts: cotParts(room) },
     ...places.map((from) => ({ parts: cabinetParts(room.wallWidth, from) })),
@@ -55,6 +57,7 @@ export function modelRoom(room: Room): RoomModel {
     ...furniture.flatMap(({ parts, turn }) => parts.map((part) => asSurface(part, turn))),
     ...parts.map((part) => asSurface(part)),
     ...(seat ? tableSurfaces(seat) : []),
+    ...(lamp ? lampSurfaces(lamp) : []),
     ...holes,
     ...places.flatMap((from) => knobs(room.wallWidth, from)),
     ...ornaments(room.wallWidth, places),

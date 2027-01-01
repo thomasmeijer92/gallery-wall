@@ -30,7 +30,8 @@ export type FinishName =
   | "cover"
   | "rug"
   | "boucle"
-  | "steel";
+  | "steel"
+  | "wicker";
 
 interface Finish {
   readonly paint: PaintName;
@@ -59,6 +60,7 @@ export const FINISHES: Record<FinishName, Finish> = {
   rug: { paint: "jute", gloss: 0, blur: 0.5 },
   boucle: { paint: "boucle", gloss: 0, blur: 0.5, castsShadow: true },
   steel: { paint: "plaster", gloss: 0.035, blur: 0.22, castsShadow: true },
+  wicker: { paint: "wicker", gloss: 0, blur: 0.5 },
 };
 
 /** The colour of every finish. White ones have their colour in the texture already. */
@@ -79,6 +81,7 @@ export function coloursFor({ wall, accent, curtain }: Look): Record<FinishName, 
     rug: "#ffffff",
     boucle: "#e8dccb",
     steel: "#202021",
+    wicker: "#ffffff",
   };
 }
 

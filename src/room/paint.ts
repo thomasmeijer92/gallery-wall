@@ -11,7 +11,7 @@ import {
 } from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 
-export type PaintName = "oak" | "beech" | "linen" | "cotton" | "boucle" | "jute" | "plaster" | "lacquer";
+export type PaintName = "oak" | "beech" | "linen" | "cotton" | "boucle" | "jute" | "wicker" | "plaster" | "lacquer";
 
 interface Paint {
   /** Centimetres that one tile covers. */
@@ -137,6 +137,22 @@ const PAINTS: Record<PaintName, Paint> = {
       tint *= 0.82 + 0.36 * fibre;
       tint *= 0.9 + 0.2 * dice(vec2(braid, floor(along) + 300.0));`,
   },
+  /** Upright canes, with rows of thinner ones woven through them at the top, halfway, and at the rim. */
+  wicker: {
+    tile: [32, 32],
+    pixels: [1024, 1024],
+    glsl: /* glsl */ `
+      float cane = at.x / 2.0;
+      float row = floor(at.y / 0.55);
+      float over = cos(3.14159 * (cane + row));
+      float strand = 1.0 - pow(abs(fract(at.y / 0.55) - 0.5) * 2.0, 2.0);
+      vec3 weave = vec3(0.42, 0.235, 0.112) * (0.3 + 0.7 * strand) * (0.66 + 0.34 * over);
+      weave *= 0.7 + 0.6 * dice(vec2(mod(row, 58.0), floor(mod(cane + row, 16.0) / 2.0)));
+      float stick = 1.0 - smoothstep(0.17, 0.3, abs(fract(cane) - 0.5));
+      vec3 open = mix(vec3(0.028, 0.016, 0.009), vec3(0.31, 0.165, 0.076) * (0.7 + 0.6 * dice(vec2(floor(cane), 90.0))), stick);
+      float woven = step(at.y, 3.3) + step(9.35, at.y) * step(at.y, 12.1) + step(17.6, at.y);
+      tint = mix(open, weave, woven) * (0.85 + 0.3 * noise(at * 3.0));`,
+  },
   plaster: {
     tile: [128, 128],
     pixels: [1024, 1024],
@@ -166,6 +182,7 @@ export function paintTextures(renderer: WebGLRenderer): Record<PaintName, Textur
     cotton: drawn("cotton"),
     boucle: drawn("boucle"),
     jute: drawn("jute"),
+    wicker: drawn("wicker"),
     plaster: drawn("plaster"),
     lacquer: drawn("lacquer"),
   };

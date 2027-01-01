@@ -73,8 +73,11 @@ export interface Ring {
   readonly open?: number;
 }
 
-/** A round shape around an axis, like something made on a lathe. The rings run from its outer edge to its tip. */
-export function turned(foot: Triple, axis: Triple, rings: readonly Ring[], segments = 24): BufferGeometry {
+/**
+ * A round shape around an axis, like something made on a lathe. The rings run from its outer edge to its tip.
+ * Its texture lies flat across the axis, or goes once around the shape when it gets the centimetres for that.
+ */
+export function turned(foot: Triple, axis: Triple, rings: readonly Ring[], segments = 24, girth?: number): BufferGeometry {
   const [side, up] = basisAround(axis);
   const mesh = new MeshBuilder();
   mesh.grid(evenly(0, 2 * Math.PI, (2 * Math.PI) / segments), [...rings.keys()], (angle, index) => {
@@ -84,7 +87,10 @@ export function turned(foot: Triple, axis: Triple, rings: readonly Ring[], segme
     return {
       place: plus(plus(foot, axis, out), round, radius),
       normal: plus(plus([0, 0, 0], axis, Math.cos(lean)), round, Math.sin(lean)),
-      uv: [Math.cos(angle) * radius + out, Math.sin(angle) * radius + out],
+      uv:
+        girth === undefined
+          ? [Math.cos(angle) * radius + out, Math.sin(angle) * radius + out]
+          : [(angle / (2 * Math.PI)) * girth, out],
       open,
     };
   });
