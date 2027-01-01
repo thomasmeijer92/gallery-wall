@@ -143,18 +143,24 @@ const RUG = { radius: 68, thick: 1.4, fromWall: 118, clear: 3 };
 const FROM_CHAIR = { x: 12, z: 26 };
 const RUG_SEGMENTS = 72;
 
-/** The rug lies under the chair, or else in front of the cot. It stays clear of the legs of the cot and of the walls. */
+/**
+ * The rug lies under the chair, or else in front of the cot. It stays clear of the legs of the cot and of the walls.
+ * Next to a cot that reaches further into the room than the chair, it stays small enough to fit beside it.
+ */
 export function rugPlace(room: Room) {
   const { left, right, front, post } = cotPlace(room);
   const seat = seatPlace(room);
-  const radius = Math.min(RUG.radius, room.wallWidth / 4);
+  const [wantedX, wantedZ] = seat
+    ? [seat.chair.x + FROM_CHAIR.x, seat.chair.z + FROM_CHAIR.z]
+    : [centreOf(room) + Math.min(RUG.radius, room.wallWidth / 4) * 0.35, RUG.fromWall];
+  const isBesideCot = seat !== null && front > seat.chair.z;
+  const end = isBesideCot ? left : room.wallWidth - CABINET.depth;
+  const radius = Math.min(RUG.radius, room.wallWidth / 4, end / 2 - RUG.clear);
   const around = radius + RUG.clear;
-  const wanted = seat ? seat.chair.x + FROM_CHAIR.x : centreOf(room) + radius * 0.35;
-  const x = Math.max(around, Math.min(wanted, room.wallWidth - CABINET.depth - around));
+  const x = Math.max(around, Math.min(wantedX, end - around));
   const beside = Math.min(...[left, right - post].map((leg) => Math.max(0, leg - x, x - leg - post)));
-  const past = Math.sqrt(Math.max(0, around ** 2 - beside ** 2));
-  const z = Math.max(seat ? seat.chair.z + FROM_CHAIR.z : RUG.fromWall, front + past);
-  return { centre: [x, 0, z] as const satisfies Triple, radius, top: RUG.thick };
+  const past = front + Math.sqrt(Math.max(0, around ** 2 - beside ** 2));
+  return { centre: [x, 0, isBesideCot ? wantedZ : Math.max(wantedZ, past)] as const satisfies Triple, radius, top: RUG.thick };
 }
 
 export function rug(room: Room): Surface {
