@@ -4,6 +4,7 @@ import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
 import { fixedFormat, FORMATS, FORMAT_IDS, nameOf, needsCompany, switchFormat } from "../layout/formats";
+import { SteadyNote } from "./SteadyNote";
 import "./room-controls.css";
 
 interface RoomControlsProps {
@@ -109,11 +110,9 @@ export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, on
           ))}
         </div>
         {fixed && <p className="note">{fixedNote(hanging)}</p>}
-        {fitsOnlyOwned && (
-          <p className="note">
-            Naast je eigen {hanging.owned.count === 1 ? "lijst" : "lijsten"} past er nu niets.
-          </p>
-        )}
+        <SteadyNote roomFor={[onlyOwnedNote(hanging)]}>
+          {fitsOnlyOwned ? onlyOwnedNote(hanging) : "De tool kiest uit de formaten die aanstaan."}
+        </SteadyNote>
         <PillSlider
           label="Rand links en rechts samen"
           value={hanging.rim}
@@ -155,6 +154,10 @@ export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, on
 function fixedNote({ owned: { format, count } }: Hanging): string {
   if (count === 0 || !needsCompany(format)) return "Minstens één formaat blijft aan.";
   return `${nameOf(format)} doet altijd mee, want die heb je al. Zo klein hangt alleen mooi met meer van dezelfde maat.`;
+}
+
+function onlyOwnedNote({ owned: { count } }: Hanging): string {
+  return `Naast je eigen ${count === 1 ? "lijst" : "lijsten"} past er nu niets.`;
 }
 
 function outsideNote({ owned: { format }, rim }: Hanging): string {
