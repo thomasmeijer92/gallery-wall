@@ -1,18 +1,20 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
-import { FORMAT_IDS, type FormatId } from "../layout/formats";
+import { FORMATS, FORMAT_IDS, type FormatId } from "../layout/formats";
 import "./room-controls.css";
 
 interface RoomControlsProps {
   readonly design: Design;
   readonly onChange: (design: Design) => void;
+  /** The design from before the example came back, until the user undoes that. */
+  readonly undo: Design | null;
+  readonly onUndoChange: (undo: Design | null) => void;
 }
 
-export function RoomControls({ design, onChange }: RoomControlsProps) {
-  const [undo, setUndo] = useState<Design | null>(null);
+export function RoomControls({ design, onChange, undo, onUndoChange }: RoomControlsProps) {
   const canUndo = undo !== null && design === EXAMPLE_DESIGN;
   const { hanging } = design;
   const changeHanging = (change: Partial<Hanging>) => onChange({ ...design, hanging: { ...hanging, ...change } });
@@ -35,6 +37,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
           <RoomNumber design={design} of="wallWidth" label="Breedte" onChange={onChange} />
           <RoomNumber design={design} of="depth" label="Diepte" onChange={onChange} />
           <RoomNumber design={design} of="ceiling" label="Plafond" onChange={onChange} />
+          <p className="note room-wide">Meet de breedte langs de muur waar de lijsten komen.</p>
         </div>
       </Group>
       <Group legend="Plek voor de lijsten">
@@ -87,7 +90,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
           </div>
         </fieldset>
       </Group>
-      <Group legend="Formaten die mee mogen doen">
+      <Group legend="Formaten om uit te kiezen">
         <div className="formats">
           {FORMAT_IDS.map((format) => (
             <label key={format} className="format">
@@ -97,12 +100,13 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
           ))}
         </div>
         <PillSlider
-          label="Rand rond de foto"
+          label="Rand links en rechts samen"
           value={hanging.rim}
           scale={limitOf(design, "rim")}
           unit="cm"
           onChange={(value) => changeHanging({ rim: value })}
         />
+        <p className="note">{outsideNote(hanging)}</p>
       </Group>
       <div className="button-row">
         {canUndo && undo !== null ? (
@@ -111,7 +115,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
             type="button"
             onClick={() => {
               onChange(undo);
-              setUndo(null);
+              onUndoChange(null);
             }}
           >
             Ongedaan maken
@@ -121,7 +125,7 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
             className="button button-quiet"
             type="button"
             onClick={() => {
-              setUndo(design);
+              onUndoChange(design);
               onChange(EXAMPLE_DESIGN);
             }}
           >
@@ -131,6 +135,11 @@ export function RoomControls({ design, onChange }: RoomControlsProps) {
       </div>
     </>
   );
+}
+
+function outsideNote({ owned: { format }, rim }: Hanging): string {
+  const { short, long } = FORMATS[format];
+  return `Een lijst van ${format.replace("x", "×")} is aan de buitenkant ${short + rim} bij ${long + rim} cm.`;
 }
 
 interface GroupProps {

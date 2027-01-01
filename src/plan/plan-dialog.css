@@ -4,6 +4,31 @@
   border-top: 1px solid var(--line);
 }
 
+/* Beside a high picture the way to the plan stays in sight, at the same place on every tab. */
+@media (min-width: 56.01rem) and (min-height: 40rem) {
+  .panel:has(.plan-open) {
+    display: flex;
+    flex-direction: column;
+    scroll-padding-bottom: 6rem;
+  }
+
+  .panel:has(.plan-open) > * {
+    flex: none;
+  }
+
+  .panel .settings {
+    padding-bottom: 1.75rem;
+  }
+
+  .plan-open {
+    position: sticky;
+    bottom: calc(-1.5rem - var(--home-bar));
+    margin: auto -1.5rem calc(-1.5rem - var(--home-bar));
+    padding: 1rem 1.5rem calc(1.5rem + var(--home-bar));
+    background: var(--paper);
+  }
+}
+
 .plan-open-button {
   width: 100%;
   height: auto;

@@ -6,10 +6,12 @@ import { EdgePicker } from "./EdgePicker";
 
 interface StyleControlsProps {
   readonly style: FrameStyle;
+  /** False when every frame on the wall is still to buy. */
+  readonly hasOwned: boolean;
   readonly onChange: (style: FrameStyle) => void;
 }
 
-export function StyleControls({ style, onChange }: StyleControlsProps) {
+export function StyleControls({ style, hasOwned, onChange }: StyleControlsProps) {
   return (
     <>
       <EdgePicker value={style.edge} onChange={(edge) => onChange({ ...style, edge })} />
@@ -22,19 +24,21 @@ export function StyleControls({ style, onChange }: StyleControlsProps) {
       />
       <div className="button-row">
         <button className="button button-quiet" type="button" onClick={() => onChange({ ...style, seed: style.seed + 1 })}>
-          Anders verdelen
+          Wissel kleuren
         </button>
         <button className="button button-quiet" type="button" onClick={() => onChange(surprise(style))}>
           Verras me
         </button>
       </div>
-      <Swatches
-        legend="Kleur van de lijsten die je al hebt"
-        colours={OWNED_COLOURS}
-        selected={[style.owned]}
-        pick="one"
-        onChange={([owned = style.owned]) => onChange({ ...style, owned })}
-      />
+      {hasOwned && (
+        <Swatches
+          legend="Kleur van de lijsten die je al hebt"
+          colours={OWNED_COLOURS}
+          selected={[style.owned]}
+          pick="one"
+          onChange={([owned = style.owned]) => onChange({ ...style, owned })}
+        />
+      )}
     </>
   );
 }

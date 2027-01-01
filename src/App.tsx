@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { labelOf, Tabs } from "./controls/Tabs";
-import type { Hanging, Look } from "./design/design";
+import type { Design, Hanging, Look } from "./design/design";
 import { setMeasurement } from "./design/limits";
 import { useSolvedDesign } from "./design/useSolvedDesign";
 import { dressFrames } from "./look/dress";
@@ -29,6 +29,7 @@ const PANEL_TABS = [
 export function App() {
   const { design, link, setDesign, wasBroken, forget } = useLinkedDesign();
   const [tab, setTab] = useState<PanelTab>("layout");
+  const [undo, setUndo] = useState<Design | null>(null);
   const { shown, layout, isUpToDate } = useSolvedDesign(design);
   const outfits = useMemo(() => dressFrames(layout?.frames ?? [], shown.look.frames), [layout, shown.look.frames]);
   const pictures = usePictures();
@@ -64,7 +65,7 @@ export function App() {
         </div>
         {wasBroken && (
           <p className="panel-warning" role="status">
-            Deze link kon de tool niet lezen. Je ziet het voorbeeld.
+            Deze link werkt niet, misschien mist er een stuk. Je ziet nu het voorbeeld.
             <button className="panel-warning-close" type="button" onClick={closeWarning} aria-label="Melding sluiten">
               <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M6 6l8 8M14 6l-8 8" />
@@ -86,7 +87,11 @@ export function App() {
           )}
           {tab === "style" && (
             <>
-              <StyleControls style={design.look.frames} onChange={(frames) => changeLook({ frames })} />
+              <StyleControls
+                style={design.look.frames}
+                hasOwned={design.hanging.owned.count > 0}
+                onChange={(frames) => changeLook({ frames })}
+              />
               <RoomColours look={design.look} onChange={changeLook} />
             </>
           )}
@@ -97,7 +102,9 @@ export function App() {
               onMatchFrames={matchingPins && (() => changeHanging({ pins: matchingPins }))}
             />
           )}
-          {tab === "room" && <RoomControls design={design} onChange={setDesign} />}
+          {tab === "room" && (
+            <RoomControls design={design} onChange={setDesign} undo={undo} onUndoChange={setUndo} />
+          )}
         </div>
         <PlanDialog
           design={shown}

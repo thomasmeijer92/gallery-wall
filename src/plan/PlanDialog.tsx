@@ -157,7 +157,7 @@ function PlanBody({ design, layout, outfits, onHook }: PlanBodyProps) {
       </section>
 
       <section className="plan-section">
-        <h3>Zo hang je het op</h3>
+        <h3>Zo hang je de lijsten op</h3>
         <ol className="plan-steps">
           {stepsFor(plan).map((step) => (
             <li key={step}>{step}</li>
@@ -225,7 +225,7 @@ function safetyFor({ room }: Design, { levelLine }: HangingPlan): readonly strin
     "Kies lichte lijsten met kunststof in plaats van glas. Vervang ook het glas in lijsten die je al hebt.",
     "Gebruik twee schroeven per lijst en pluggen die bij je muur passen.",
     "Controleer met een leidingzoeker of er geen stroom of water zit waar je boort.",
-    "Trek stevig aan elke lijst voordat het kind eronder slaapt.",
+    "Trek stevig aan elke lijst voordat je kind eronder slaapt.",
     "Controleer de bevestiging daarna af en toe opnieuw.",
   ];
 }

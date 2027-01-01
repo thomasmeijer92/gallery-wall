@@ -62,10 +62,13 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
     >
       <div className="control-group">
         <AddPictures onAdd={add} control={addControl} />
-        <p className="note">Je foto's blijven op dit apparaat.</p>
+        <p className="note">Je foto's blijven op dit apparaat en gaan niet mee in de link.</p>
       </div>
       <p className="note" role="status">
         {isReading ? "Bezig met inlezen." : countNote(pictures.pictures.length, hanging)}
+        {!isReading && pictures.pictures.length === 0 && (
+          <span className="pictures-drag"> Je kunt ze ook hierheen slepen.</span>
+        )}
       </p>
       {unreadable.length > 0 && (
         <div className="pictures-message" role="alert">
@@ -104,7 +107,7 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
           <div className="control-group">
             <div className="button-row">
               <button ref={divideControl} className="button button-quiet" type="button" onClick={divideAgain}>
-                Anders verdelen
+                Wissel foto's
               </button>
               {onMatchFrames && (
                 <button className="button button-quiet" type="button" onClick={matchAndStay}>
@@ -174,7 +177,7 @@ function AddPictures({ onAdd, control }: AddPicturesProps) {
 }
 
 function countNote(total: number, hanging: number): string {
-  if (total === 0) return "Voeg je eigen foto's toe en de muur vult zich ermee. Je kunt ze ook hierheen slepen.";
+  if (total === 0) return "Voeg je eigen foto's toe en de muur vult zich ermee.";
   const waiting = total - hanging;
   const hangs = hanging === 1 ? "1 foto hangt" : `${hanging} foto's hangen`;
   if (waiting === 0) return `${hangs} aan de muur.`;
