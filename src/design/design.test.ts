@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { solveLayout } from "../layout/solve";
-import { EXAMPLE_DESIGN, layoutRequestFor, mostClearance } from "./design";
+import { EXAMPLE_DESIGN, layoutRequestFor } from "./design";
+import { mostClearance } from "./limits";
 import { reachNote } from "./reach";
 
 const { room, hanging } = EXAMPLE_DESIGN;

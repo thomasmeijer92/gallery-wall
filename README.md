@@ -2,6 +2,13 @@
 
 A browser tool to design a gallery wall for your own room. The interface is in Dutch.
 
+## Your room and photos stay with you
+
+Everything you fill in lives in the address of the page, after the `#`. Browsers never send that part to a server. Copy
+the address to keep a design, or send it to someone to show it to them.
+
+Photos that you add stay in your own browser. They are not part of the link.
+
 ## Run it
 
 You need Node.js 22 or later.
