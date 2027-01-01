@@ -1,0 +1,65 @@
+import type { Room } from "../design/design";
+import type { Triple } from "../light/triple";
+import type { WindowOpening } from "../light/windowOpening";
+import { composePhoto } from "./photo";
+import { evenly, panel } from "./shapes";
+import type { Part, Surface } from "./surface";
+import { REVEAL } from "./window";
+
+const FINE = 5;
+const COARSE = 9;
+/** Past the wall across the room the light stays the same, so there a few points will do. */
+const SPARSE = 60;
+const SKIRTING = { height: 7, depth: 1.3 };
+
+/**
+ * The walls, the floor, the ceiling, and the niche of the window. The sides go on past the wall across the room,
+ * because the camera stands there and a wide picture shows more of them.
+ */
+export function shellSurfaces(room: Room, { near, far, bottom, top }: WindowOpening): readonly Surface[] {
+  const { wallWidth, ceiling, depth } = room;
+  const pastCamera = composePhoto(room, 1).eye[2];
+  const [x, y, z]: readonly [Triple, Triple, Triple] = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ];
+  const besideWindow = (low: number, high: number, places: readonly number[]): Surface => ({
+    finish: "wall",
+    ...panel([0, 0, 0], y, z, evenly(low, high, COARSE), places),
+  });
+  const onwards = (from: number, step: number) => [
+    ...evenly(from, depth, step),
+    ...evenly(depth, pastCamera, SPARSE).slice(1),
+  ];
+  const nicheDepth = evenly(0, REVEAL + 2, COARSE);
+  const nicheHeight = evenly(0, top - bottom, COARSE);
+  const back = -REVEAL - 2;
+  return [
+    { finish: "wall", ...panel([0, 0, 0], x, y, evenly(0, wallWidth, FINE), evenly(0, ceiling, FINE)) },
+    { finish: "wall", ...panel([wallWidth, 0, 0], z, y, onwards(0, COARSE), evenly(0, ceiling, COARSE)) },
+    besideWindow(0, ceiling, evenly(0, near, COARSE)),
+    besideWindow(0, bottom, evenly(near, far, COARSE)),
+    besideWindow(top, ceiling, evenly(near, far, COARSE)),
+    besideWindow(0, ceiling, onwards(far, COARSE)),
+    { finish: "floor", ...panel([0, 0, 0], x, [0, 0, -1], evenly(0, wallWidth, FINE), mirrored(onwards(0, FINE))) },
+    { finish: "ceiling", ...panel([0, ceiling, 0], x, z, evenly(0, wallWidth, COARSE), onwards(0, COARSE)) },
+    { finish: "paint", ...panel([back, bottom, near], x, y, nicheDepth, nicheHeight) },
+    { finish: "paint", ...panel([back, bottom, far], y, x, nicheHeight, nicheDepth) },
+    { finish: "paint", ...panel([back, top, near], x, z, nicheDepth, evenly(0, far - near, COARSE)) },
+  ];
+}
+
+function mirrored(places: readonly number[]): readonly number[] {
+  return places.map((place) => -place).reverse();
+}
+
+export function skirting({ wallWidth, depth }: Room): readonly Part[] {
+  const { height, depth: thick } = SKIRTING;
+  const board = (min: Part["min"], max: Part["max"]): Part => ({ min, max, finish: "paint", radius: 0.3 });
+  return [
+    board([0, 0, 0], [wallWidth, height, thick]),
+    board([0, 0, 0], [thick, height, depth]),
+    board([wallWidth - thick, 0, 0], [wallWidth, height, depth]),
+  ];
+}
