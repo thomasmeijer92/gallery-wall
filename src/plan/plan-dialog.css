@@ -41,7 +41,7 @@
 .plan-dialog[open] {
   display: flex;
   width: min(56rem, 100vw);
-  max-width: none;
+  max-width: 100%;
   max-height: min(90dvh, 56rem);
   padding: 0 var(--notch-right) 0 var(--notch-left);
   border: 0;
@@ -67,6 +67,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  scroll-padding-top: 5.25rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -285,7 +286,7 @@
 .plan-look {
   display: block;
   color: var(--ink-soft);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 @media screen and (max-width: 48rem) {
@@ -294,6 +295,10 @@
     height: 100dvh;
     max-height: none;
     border-radius: 0;
+  }
+
+  .plan-sheet {
+    scroll-padding-top: 9.25rem;
   }
 
   .plan-bar {
@@ -375,7 +380,6 @@
 
   .plan-look {
     display: inline;
-    white-space: normal;
   }
 
   .plan-look::before {
@@ -392,6 +396,17 @@
 @media (prefers-reduced-motion: reduce) {
   .plan-dialog[open] {
     animation: none;
+  }
+}
+
+/* A page at 400 percent or with large text has no room left under a bar that stays in place. */
+@media screen and (max-height: 20rem), screen and (max-width: 16rem) {
+  .plan-sheet {
+    scroll-padding-top: 0;
+  }
+
+  .plan-bar {
+    position: static;
   }
 }
 
