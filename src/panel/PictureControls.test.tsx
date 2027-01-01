@@ -18,7 +18,7 @@ function messageFor(unreadable: readonly string[]): string | undefined {
     divide: vi.fn(),
     forgetUnreadable: vi.fn(),
   };
-  const controls = { hanging: 0, betterCount: null, onMatchFrames: vi.fn(), onDivide: vi.fn() };
+  const controls = { hanging: 0, match: null, onMatchFrames: vi.fn(), onDivide: vi.fn() };
   const panel = renderToStaticMarkup(<PictureControls pictures={pictures} {...controls} />);
   return /role="alert"><p[^>]*>([^<]*)/.exec(panel)?.[1];
 }

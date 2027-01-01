@@ -124,7 +124,7 @@ export function App() {
             <PictureControls
               pictures={pictures}
               hanging={hung.size}
-              betterCount={match?.count ?? null}
+              match={match}
               onMatchFrames={() => match && changeHanging(match.wishes)}
               onDivide={() =>
                 pictures.divide(nextDivision(layout?.frames ?? [], pictures.pictures, pictures.division))
