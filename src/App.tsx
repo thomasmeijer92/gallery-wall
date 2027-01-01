@@ -12,7 +12,7 @@ import { StyleControls } from "./panel/StyleControls";
 import { useShuffle } from "./panel/useShuffle";
 import { useTabStart } from "./panel/useTabStart";
 import { PlanDialog } from "./plan/PlanDialog";
-import { hangPictures } from "./pictures/hangPictures";
+import { hangPictures, nextDivision } from "./pictures/hangPictures";
 import { matchFrames } from "./pictures/matchFrames";
 import { useFileDrop } from "./pictures/useFileDrop";
 import { usePictures } from "./pictures/usePictures";
@@ -40,8 +40,8 @@ export function App() {
   const outfits = useMemo(() => dressFrames(layout?.frames ?? [], shown.look.frames), [layout, shown.look.frames]);
   const pictures = usePictures();
   const hung = useMemo(
-    () => hangPictures(layout?.frames ?? [], pictures.pictures, pictures.seed),
-    [layout, pictures.pictures, pictures.seed],
+    () => hangPictures(layout?.frames ?? [], pictures.pictures, pictures.division),
+    [layout, pictures.pictures, pictures.division],
   );
   const match = matchFrames(layout, design.hanging.pins, pictures.pictures.length);
   const isReceiving = useFileDrop((files) => {
@@ -118,6 +118,9 @@ export function App() {
               hanging={hung.size}
               betterCount={match?.count ?? null}
               onMatchFrames={() => match && changeHanging({ pins: match.pins })}
+              onDivide={() =>
+                pictures.divide(nextDivision(layout?.frames ?? [], pictures.pictures, pictures.division))
+              }
             />
           )}
           {tab === "room" && (

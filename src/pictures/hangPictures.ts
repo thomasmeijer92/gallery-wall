@@ -1,12 +1,14 @@
 import { hashText, seededRandom } from "../layout/random";
 import type { PlacedFrame } from "../layout/solve";
 import { cropLoss } from "./crop";
+import type { Division } from "./division";
 import type { Picture } from "./picture";
 
 const CROP_WEIGHT = 2.4;
 /** Over this distance in centimetres two pictures no longer crowd each other. */
 const CROWD_REACH = 60;
 const TASTE = 0.12;
+const HAS_TO_LEAVE = 100;
 
 /**
  * Hangs every picture in the frame that crops it the least, as far from the other pictures as the wall allows.
@@ -15,13 +17,17 @@ const TASTE = 0.12;
 export function hangPictures(
   frames: readonly PlacedFrame[],
   pictures: readonly Picture[],
-  seed: number,
+  { seed, leaves }: Division,
 ): ReadonlyMap<string, Picture> {
   const hung = new Map<string, Picture>();
   const free = new Set(frames);
   const taken: PlacedFrame[] = [];
   for (const picture of inTurn(pictures, seed).slice(0, frames.length)) {
-    const frame = cheapest(free, picture, taken, seed);
+    const isFirst = taken.length === 0;
+    const frame = cheapest(
+      free,
+      (one) => costOf(one, picture, taken, seed) + (isFirst && one.id === leaves ? HAS_TO_LEAVE : 0),
+    );
     if (!frame) break;
     free.delete(frame);
     taken.push(frame);
@@ -30,21 +36,24 @@ export function hangPictures(
   return hung;
 }
 
+/** Another division than the one on the wall, unless there is only one frame with one picture. */
+export function nextDivision(frames: readonly PlacedFrame[], pictures: readonly Picture[], now: Division): Division {
+  const seed = now.seed + 1;
+  const [first] = inTurn(pictures, seed);
+  const place = [...hangPictures(frames, pictures, now)].find(([, picture]) => picture === first);
+  return { seed, leaves: place?.[0] ?? null };
+}
+
 /** The turn of a picture follows its name, so that one more or one less leaves the turns of the others alone. */
 function inTurn(pictures: readonly Picture[], seed: number): readonly Picture[] {
   const turnOf = ({ id }: Picture) => hashText(`${seed}-${id}`);
   return pictures.toSorted((a, b) => turnOf(a) - turnOf(b));
 }
 
-function cheapest(
-  free: ReadonlySet<PlacedFrame>,
-  picture: Picture,
-  taken: readonly PlacedFrame[],
-  seed: number,
-): PlacedFrame | null {
+function cheapest(free: ReadonlySet<PlacedFrame>, priceOf: (frame: PlacedFrame) => number): PlacedFrame | null {
   let best: { frame: PlacedFrame; cost: number } | null = null;
   for (const frame of free) {
-    const cost = costOf(frame, picture, taken, seed);
+    const cost = priceOf(frame);
     if (!best || cost < best.cost) best = { frame, cost };
   }
   return best?.frame ?? null;

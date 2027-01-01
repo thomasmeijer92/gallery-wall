@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
+import { keepDivision, keptDivision, type Division } from "./division";
 import { pictureFrom, storedFrom, type Picture, type StoredPicture } from "./picture";
 import { readPicture } from "./readPicture";
 import { pictureStore } from "./store";
 
 export interface Pictures {
   readonly pictures: readonly Picture[];
-  /** Changes the division over the frames without touching the layout. */
-  readonly seed: number;
+  readonly division: Division;
   /** How far the new files are. Both are 0 when there is nothing to read. */
   readonly reading: Progress;
   /** The names of the files that this browser could not open, until the message is closed. */
@@ -18,7 +18,7 @@ export interface Pictures {
   readonly add: (files: readonly File[]) => void;
   readonly remove: (gone: readonly Picture[]) => void;
   readonly restore: () => void;
-  readonly divideAgain: () => void;
+  readonly divide: (next: Division) => void;
   readonly forgetUnreadable: () => void;
 }
 
@@ -33,7 +33,7 @@ const AT_REST: Progress = { done: 0, total: 0 };
 export function usePictures(): Pictures {
   const [pictures, setPictures] = useState<readonly Picture[]>([]);
   const [beforeRemoval, setBeforeRemoval] = useState<readonly Picture[]>([]);
-  const [seed, setSeed] = useState(1);
+  const [division, setDivision] = useState(keptDivision);
   const [reading, setReading] = useState(AT_REST);
   const [unreadable, setUnreadable] = useState<readonly string[]>([]);
   const [areKept, setAreKept] = useState(true);
@@ -76,7 +76,7 @@ export function usePictures(): Pictures {
 
   return {
     pictures,
-    seed,
+    division,
     reading,
     unreadable,
     areKept,
@@ -95,7 +95,10 @@ export function usePictures(): Pictures {
       setBeforeRemoval([]);
       void keep(removed.map(storedFrom));
     },
-    divideAgain: () => setSeed((old) => old + 1),
+    divide(next) {
+      setDivision(next);
+      keepDivision(next);
+    },
     forgetUnreadable: () => setUnreadable([]),
   };
 }
