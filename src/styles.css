@@ -98,6 +98,12 @@ button {
   inset: 0;
 }
 
+/* Without a size the canvas measures itself again when it comes back, and that takes react-three-fiber 50 ms. */
+.stage-picture[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
 .stage-bar {
   position: absolute;
   inset: auto min(1rem, 5vw) min(1rem, 5vw);
