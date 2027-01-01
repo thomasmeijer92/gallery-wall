@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { Boundary } from "./Boundary";
+import { canDrawRoom } from "./canDrawRoom";
 import { labelOf, Tabs } from "./controls/Tabs";
 import type { Design } from "./design/design";
 import { FrontView } from "./front/FrontView";
@@ -27,21 +28,16 @@ interface StageProps {
   readonly pictures: ReadonlyMap<string, Picture>;
   /** True while the visitor holds photos above the page. */
   readonly isReceiving: boolean;
-  /** The front view takes over when the room breaks. */
+  /** Without a room the front view takes over. */
+  readonly hasRoom: boolean;
   readonly onRoomFail: () => void;
   readonly onShuffle: () => void;
 }
 
-export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFail, onShuffle }: StageProps) {
-  const [hasRoom, setHasRoom] = useState(() => canDrawRoom());
+export function Stage({ design, layout, outfits, pictures, isReceiving, hasRoom, onRoomFail, onShuffle }: StageProps) {
   const [wanted, setWanted] = usePlace<View>("view", VIEWS, () => (canDrawRoom(QUICKLY) ? "room" : "front"));
   const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
   const view = hasRoom ? wanted : "front";
-
-  const giveUpRoom = () => {
-    setHasRoom(false);
-    onRoomFail();
-  };
 
   const shuffleLabel = layout?.hasOthers ? "Andere indeling" : "Enige indeling";
 
@@ -56,7 +52,7 @@ export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFa
         <div id="view" role={hasRoom ? "tabpanel" : undefined} aria-label={hasRoom ? labelOf(VIEWS, view) : undefined}>
           {hasRoom && hasSeenRoom && (
             <div className="stage-picture" hidden={view !== "room"}>
-              <Boundary onFail={giveUpRoom}>
+              <Boundary onFail={onRoomFail}>
                 <Suspense fallback={<Loading />}>
                   <RoomView
                     design={design}
@@ -103,9 +99,3 @@ export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFa
 
 /** Without a graphics card one picture of the room takes a second. Then it only opens when someone asks for it. */
 const QUICKLY: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
-
-function canDrawRoom(demands?: WebGLContextAttributes): boolean {
-  const context = document.createElement("canvas").getContext("webgl2", demands);
-  context?.getExtension("WEBGL_lose_context")?.loseContext();
-  return context !== null;
-}
