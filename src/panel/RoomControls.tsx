@@ -1,0 +1,170 @@
+import { useState, type ReactNode } from "react";
+import { NumberField } from "../controls/NumberField";
+import { PillSlider } from "../controls/PillSlider";
+import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
+import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
+import { FORMAT_IDS, type FormatId } from "../layout/formats";
+import "./room-controls.css";
+
+interface RoomControlsProps {
+  readonly design: Design;
+  readonly onChange: (design: Design) => void;
+}
+
+export function RoomControls({ design, onChange }: RoomControlsProps) {
+  const [undo, setUndo] = useState<Design | null>(null);
+  const canUndo = undo !== null && design === EXAMPLE_DESIGN;
+  const { hanging } = design;
+  const changeHanging = (change: Partial<Hanging>) => onChange({ ...design, hanging: { ...hanging, ...change } });
+  const count = limitOf(design, "ownedCount");
+  const rim = limitOf(design, "rim");
+
+  function toggleFormat(format: FormatId) {
+    const kept = hanging.formats.filter((other) => other !== format);
+    if (kept.length === hanging.formats.length) {
+      changeHanging({
+        formats: FORMAT_IDS.filter((other) => other === format || kept.includes(other)),
+      });
+    } else if (kept.length > 0) {
+      changeHanging({ formats: kept });
+    }
+  }
+
+  return (
+    <>
+      <Group legend="Kamer">
+        <div className="room-grid">
+          <RoomNumber design={design} of="wallWidth" label="Breedte" onChange={onChange} />
+          <RoomNumber design={design} of="depth" label="Diepte" onChange={onChange} />
+          <RoomNumber design={design} of="ceiling" label="Plafond" onChange={onChange} />
+        </div>
+      </Group>
+      <Group legend="Plek voor de lijsten">
+        <div className="room-grid">
+          <RoomNumber design={design} of="from" label="Vanaf" onChange={onChange} />
+          <RoomNumber design={design} of="to" label="Tot" onChange={onChange} />
+          <p className="note room-wide">Gemeten vanaf de linkerhoek. Het bedje staat er midden onder.</p>
+        </div>
+      </Group>
+      <Group legend="Bedje">
+        <div className="room-grid">
+          <RoomNumber design={design} of="cotWidth" label="Breedte" onChange={onChange} />
+          <RoomNumber design={design} of="cotDepth" label="Diepte" onChange={onChange} />
+          <RoomNumber design={design} of="cotHeight" label="Bovenrand" onChange={onChange} />
+          <RoomNumber design={design} of="mattress" label="Matras" onChange={onChange} />
+          <p className="note room-wide">Bovenrand en matras zijn hoogtes vanaf de vloer.</p>
+        </div>
+      </Group>
+      <Group legend="Raam">
+        <div className="room-grid">
+          <RoomNumber design={design} of="windowFrom" label="Afstand" onChange={onChange} />
+          <RoomNumber design={design} of="windowWidth" label="Breedte" onChange={onChange} />
+          <RoomNumber design={design} of="sill" label="Vensterbank" onChange={onChange} />
+          <RoomNumber design={design} of="windowHeight" label="Hoogte" onChange={onChange} />
+          <p className="note room-wide">Het raam zit in de muur links, op deze afstand van de muur met de lijsten.</p>
+        </div>
+      </Group>
+      <Group legend="Lijsten die je al hebt">
+        <PillSlider
+          label="Aantal"
+          value={hanging.owned.count}
+          min={count.min}
+          max={count.max}
+          unit="lijsten"
+          onChange={(value) => changeHanging({ owned: { ...hanging.owned, count: value } })}
+        />
+        <fieldset className="choices">
+          <legend>Formaat</legend>
+          <div className="formats">
+            {FORMAT_IDS.map((format) => (
+              <label key={format} className="format">
+                <input
+                  type="radio"
+                  name="owned-format"
+                  checked={format === hanging.owned.format}
+                  onChange={() => changeHanging({ owned: { ...hanging.owned, format } })}
+                />
+                {format}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </Group>
+      <Group legend="Formaten die mee mogen doen">
+        <div className="formats">
+          {FORMAT_IDS.map((format) => (
+            <label key={format} className="format">
+              <input type="checkbox" checked={hanging.formats.includes(format)} onChange={() => toggleFormat(format)} />
+              {format}
+            </label>
+          ))}
+        </div>
+        <PillSlider
+          label="Rand rond de foto"
+          value={hanging.rim}
+          min={rim.min}
+          max={rim.max}
+          unit="cm"
+          onChange={(value) => changeHanging({ rim: value })}
+        />
+      </Group>
+      <div className="button-row">
+        {canUndo && undo !== null ? (
+          <button
+            className="button button-quiet"
+            type="button"
+            onClick={() => {
+              onChange(undo);
+              setUndo(null);
+            }}
+          >
+            Ongedaan maken
+          </button>
+        ) : (
+          <button
+            className="button button-quiet"
+            type="button"
+            onClick={() => {
+              setUndo(design);
+              onChange(EXAMPLE_DESIGN);
+            }}
+          >
+            Terug naar het voorbeeld
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+interface GroupProps {
+  readonly legend: string;
+  readonly children: ReactNode;
+}
+
+function Group({ legend, children }: GroupProps) {
+  return (
+    <fieldset className="choices room-group">
+      <legend>{legend}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+interface RoomNumberProps {
+  readonly design: Design;
+  readonly of: Measurement;
+  readonly label: string;
+  readonly onChange: (design: Design) => void;
+}
+
+function RoomNumber({ design, of, label, onChange }: RoomNumberProps) {
+  return (
+    <NumberField
+      label={label}
+      value={valueOf(design, of)}
+      limit={limitOf(design, of)}
+      onChange={(value) => onChange(setMeasurement(design, of, value))}
+    />
+  );
+}

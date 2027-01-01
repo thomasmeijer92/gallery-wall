@@ -65,7 +65,7 @@ export function Stage({ design, layout, outfits, pictures, onShuffle }: StagePro
         </div>
         {!layout && (
           <p className="stage-note" role="status">
-            De lijsten die je al hebt passen hier niet. Geef de muur meer ruimte of hang ze lager boven het bedje.
+            Je lijsten passen hier niet. Geef ze meer plek bij Maten of hang ze lager boven het bedje.
           </p>
         )}
         <div className="stage-bar">

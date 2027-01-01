@@ -1,0 +1,48 @@
+.number-field {
+  display: grid;
+  align-content: end;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.number-field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.number-box {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: var(--track);
+}
+
+.number-box:has(.number-input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.number-input {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.number-input:focus {
+  outline: none;
+}
+
+.number-unit {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
