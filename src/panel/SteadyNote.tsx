@@ -6,7 +6,7 @@ interface SteadyNoteProps {
 
 export function SteadyNote({ roomFor, children }: SteadyNoteProps) {
   return (
-    <p className="note steady-note">
+    <p className="note steady">
       <span>{children}</span>
       {roomFor.map((text) => (
         <span key={text} data-text={text} aria-hidden="true" />

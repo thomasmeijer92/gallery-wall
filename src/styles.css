@@ -290,22 +290,22 @@ button {
   text-wrap: pretty;
 }
 
-/* The texts lie on top of each other, so the note is as high as the longest one. Only the text in use shows. */
-.steady-note {
+/* The texts lie on top of each other, so there is room for the longest one. Only the text in use shows. */
+.steady {
   display: grid;
   font-variant-numeric: tabular-nums;
 }
 
-.steady-note > * {
+.steady > * {
   grid-area: 1 / 1;
 }
 
 /* The whole span hides. In a contrast theme a line of text gets a background, which would cover the text in use. */
-.steady-note > [data-text] {
+.steady > [data-text] {
   visibility: hidden;
 }
 
-.steady-note > [data-text]::before {
+.steady > [data-text]::before {
   content: attr(data-text);
 }
 

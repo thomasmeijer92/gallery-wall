@@ -22,7 +22,10 @@ export function LockButton({ subject, isLocked, onToggle }: LockButtonProps) {
         <path className="lock-shackle" d="M5 7.5V5a3 3 0 0 1 6 0v2.5" />
         <rect className="lock-body" x="3" y="7" width="10" height="7" rx="2" />
       </svg>
-      <span aria-hidden="true">{state}</span>
+      <span className="steady" aria-hidden="true">
+        <span>{state}</span>
+        <span data-text="vast" />
+      </span>
     </button>
   );
 }

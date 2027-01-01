@@ -120,7 +120,9 @@ export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, on
           unit="cm"
           onChange={(value) => changeHanging({ rim: value })}
         />
-        <p className="note">{outsideNote(hanging)}</p>
+        <SteadyNote roomFor={[outsideNote({ ...hanging, rim: limitOf(design, "rim").max })]}>
+          {outsideNote(hanging)}
+        </SteadyNote>
       </Group>
       <div className="button-row">
         {canUndo && undo !== null ? (
