@@ -21,7 +21,7 @@ export function unit([x, y, z]: Triple): Triple {
   return [x / length, y / length, z / length];
 }
 
-/** Two directions at right angles to `out` and to each other, so that the first times the second is `out`. */
+/** Two directions at right angles to the given one and to each other. The first times the second gives it back. */
 export function basisAround([x, y, z]: Triple): readonly [Triple, Triple] {
   const side = Math.abs(y) < 0.9 ? unit([z, 0, -x]) : unit([0, -z, y]);
   return [side, [y * side[2] - z * side[1], z * side[0] - x * side[2], x * side[1] - y * side[0]]];

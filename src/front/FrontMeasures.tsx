@@ -24,7 +24,7 @@ export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }:
   const isAtSocket = socketsOf(room).includes(room.to) && Math.abs(right + offset - room.to) < offset;
   const opposite = (isAtSocket ? room.to : right) + offset;
   return (
-    <g className="measures" aria-hidden="true">
+    <g aria-hidden="true">
       <Measure
         from={{ x: beside, y: 0 }}
         to={{ x: beside, y: topY }}

@@ -3,7 +3,7 @@ import { contour, FACE_WIDTH, type EdgeStyle } from "../look/contour";
 import { MeshBuilder } from "./shapes";
 
 const BEVEL = 0.35;
-/** In the valley of a wave the frame is narrow. The two sides of the profile stay this far from each other. */
+/** The most that one side of the profile takes of a narrow part of the frame, as a share. So the two never meet. */
 const HALFWAY = 0.42;
 /** The picture lies this far under the front of the frame. */
 export const LIP = 0.9;

@@ -1,7 +1,5 @@
 export type SizeClass = "small" | "medium" | "large";
 
-export const SIZE_CLASSES = ["small", "medium", "large"] as const satisfies readonly SizeClass[];
-
 interface Format {
   readonly short: number;
   readonly long: number;

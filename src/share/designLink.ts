@@ -33,8 +33,9 @@ export function encodeDesign(design: Design): string {
 
 /**
  * Reads a design out of a link, which can come from anyone. A field that is missing or of the wrong type makes the
- * whole link nonsense and gives null, as does a colour that is not a hex code. A number out of range is pulled into
- * its limits, and a format or a pin that this version does not know is left out. It never throws.
+ * whole link nonsense and gives null, as do a colour that is not a hex code and a number above MOST. Only the
+ * headroom, the hooks and the pins fall back to a start value. Any other number out of range is pulled into its
+ * limits, and a format or a pin that this version does not know is left out. It never throws.
  */
 export function decodeDesign(text: string): Design | null {
   if (!text.startsWith(VERSION)) return null;

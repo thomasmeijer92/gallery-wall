@@ -57,7 +57,7 @@ export interface Hanging {
 
 export interface Look {
   readonly wall: string;
-  /** Colour of the cabinet in the room. */
+  /** Colour of the cabinets in the room. */
   readonly accent: string;
   readonly curtain: string;
   readonly frames: FrameStyle;

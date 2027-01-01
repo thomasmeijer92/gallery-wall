@@ -5,7 +5,7 @@ import type { Division } from "./division";
 import type { Picture } from "./picture";
 
 const CROP_WEIGHT = 2.4;
-/** Over this distance in centimetres two pictures no longer crowd each other. */
+/** The distance in centimetres at which two pictures crowd each other half as much as in one place. */
 const CROWD_REACH = 60;
 const TASTE = 0.12;
 const HAS_TO_LEAVE = 100;
