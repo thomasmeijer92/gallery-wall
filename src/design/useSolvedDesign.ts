@@ -35,8 +35,13 @@ export function useSolvedDesign(design: Design) {
     if (!isUpToDate) solver.current?.ask({ room, hanging });
   }, [room, hanging, isUpToDate]);
 
-  const shown = useMemo<Design>(() => ({ room: solved.room, hanging: solved.hanging, look }), [solved, look]);
+  const shown = useMemo(() => shownFor(solved, design), [solved, look, hanging.hook]);
   return { shown, layout: solved.layout, isUpToDate };
+}
+
+/** The design that belongs to a layout, with the newest of everything that a layout does not depend on. */
+export function shownFor({ room, hanging }: Question, { hanging: { hook }, look }: Design): Design {
+  return { room, hanging: { ...hanging, hook }, look };
 }
 
 /**

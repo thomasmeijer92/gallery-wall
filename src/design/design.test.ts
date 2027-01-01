@@ -39,7 +39,7 @@ describe("the note about reach", () => {
   it("names the ages that reach the underside", () => {
     for (const underside of [120, 129]) expect(reachNote(underside, 30)).toContain("van 2 reikt vanaf de matras gemiddeld al");
     for (const underside of [130, 140]) expect(reachNote(underside, 30)).toContain("van 3 al tot 140\u00a0cm");
-    expect(reachNote(141, 30)).toContain("Sommige kinderen reiken hoger");
+    expect(reachNote(141, 30)).toContain("Ongeveer de helft reikt hoger");
   });
 
   it("never promises that the frames stay out of reach", () => {
