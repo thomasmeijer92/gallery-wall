@@ -17,18 +17,18 @@ export function pinsInForce(pins: readonly Pin[], asked: readonly Pin[], met: re
 }
 
 /**
- * Sets a number of frames, which brings another wall. A number that was locked already keeps its seed, so that a step up
- * and back ends on the wall where it started.
+ * Sets a number of frames, which brings another wall. A number that was locked already keeps its seed and its place in
+ * the order, so that a step up and back ends on the wall where it started.
  */
 export function setCount(wishes: Wishes, inForce: readonly Pin[], { of, count, seed }: Pin): Wishes {
   const own = inForce.find((pin) => pin.of === of && isLocked(pin));
-  return withNewest(onlyLocked(wishes), { of, count, seed: own?.seed ?? seed });
+  return withNewest(onlyLocked(wishes), { of, count, seed: own?.seed ?? seed, nth: own?.nth ?? nextNth(wishes) });
 }
 
 /** Sets the space up to the ceiling, in the same way. */
 export function setHeadroom(wishes: Wishes, { cm, seed }: PinnedLength): Wishes {
   const { pins, headroom } = onlyLocked(wishes);
-  return { pins, headroom: { cm, seed: headroom?.seed ?? seed } };
+  return { pins, headroom: { cm, seed: headroom?.seed ?? seed, nth: headroom?.nth ?? nextNth(wishes) } };
 }
 
 /** Opens or closes the lock on a number of frames, given what hangs now. A lock that opens and closes again is the same. */
@@ -37,22 +37,23 @@ export function toggleCount(wishes: Wishes, inForce: readonly Pin[], inView: Pin
   const own = inForce.find((pin) => pin.of === of);
   const turned = (pin: Pin) => (isLocked(pin) ? { ...pin, openAt: seed } : closed(pin));
   if (own) return { ...wishes, pins: wishes.pins.map((pin) => (pin.of === of ? turned(pin) : pin)) };
-  return withNewest(wishes, inView);
+  return withNewest(wishes, { ...inView, nth: nextNth(wishes) });
 }
 
 /** Opens or closes the lock on the space up to the ceiling, in the same way. */
 export function toggleHeadroom(wishes: Wishes, inView: PinnedLength): Wishes {
   const { headroom } = wishes;
   if (headroom && isLocked(headroom)) return { ...wishes, headroom: { ...headroom, openAt: inView.seed } };
-  return { ...wishes, headroom: headroom?.openAt === inView.seed ? closed(headroom) : inView };
+  if (headroom?.openAt === inView.seed) return { ...wishes, headroom: closed(headroom) };
+  return { ...wishes, headroom: { ...inView, nth: nextNth(wishes) } };
 }
 
 function withNewest({ pins, headroom }: Wishes, newest: Pin): Wishes {
-  const { of } = newest;
-  return {
-    pins: [...pins.filter((pin) => pin.of !== of), newest],
-    headroom: headroom && { ...headroom, olderThan: [...new Set([...(headroom.olderThan ?? []), of])] },
-  };
+  return { pins: [...pins.filter((pin) => pin.of !== newest.of), newest], headroom };
+}
+
+function nextNth({ pins, headroom }: Wishes): number {
+  return 1 + Math.max(0, ...[...pins, headroom].map((wish) => wish?.nth ?? 0));
 }
 
 function onlyLocked({ pins, headroom }: Wishes): Wishes {

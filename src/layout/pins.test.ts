@@ -71,14 +71,14 @@ describe("the pins in force while a layout for other pins is on its way", () => 
 describe("setting a number", () => {
   it("puts it last, because the newest wish wins", () => {
     const more = { ...total, count: 12 };
-    expect(setCount({ ...start, pins: [total, large] }, [total, large], more).pins).toEqual([large, more]);
-    expect(setCount({ ...start, pins: [large] }, [large], small).pins).toEqual([large, small]);
+    expect(setCount({ ...start, pins: [total, large] }, [total, large], more).pins).toEqual([large, { ...more, nth: 1 }]);
+    expect(setCount({ ...start, pins: [large] }, [large], small).pins).toEqual([large, { ...small, nth: 1 }]);
   });
 
   it("lets go of every number whose lock is open", () => {
     const wishes = { pins: [{ ...large, openAt: 3 }], headroom: { cm: 40, seed: 1, openAt: 3 } };
-    expect(setCount(wishes, [], small)).toEqual({ pins: [small], headroom: null });
-    expect(setHeadroom(wishes, { cm: 60, seed: 3 })).toEqual({ pins: [], headroom: { cm: 60, seed: 3 } });
+    expect(setCount(wishes, [], small)).toEqual({ pins: [{ ...small, nth: 1 }], headroom: null });
+    expect(setHeadroom(wishes, { cm: 60, seed: 3 })).toEqual({ pins: [], headroom: { cm: 60, seed: 3, nth: 1 } });
   });
 
   it.each(COUNTED)("gives the wall back after a step up or down and back again, also later than the lock on %s", (of) => {
@@ -149,6 +149,23 @@ describe("two locks", () => {
         const lower = { ...start, seed, ...setHeadroom(start, { cm: Math.round(spaceAbove(start) - height), seed }) };
         const { frames } = hang(lower);
         for (const of of COUNTED) expect(hang(press(of, lower)).frames, `${seed} ${height} ${of}`).toEqual(frames);
+      }
+    }
+  });
+
+  it("give the wall back after a step away and back on the number that was set first", () => {
+    for (const seed of [1, 2]) {
+      for (const [first, second] of [["total", "small"], ["large", "total"], ["small", "total"]] as const) {
+        const { counts, mix, pins } = hang({ ...start, seed });
+        const more = counts[first].find((count) => count > countOf(mix, first)) ?? 0;
+        const set = { ...start, seed, ...setCount(start, pins, { of: first, count: more, seed }) };
+        const locked = press(second, set);
+        const wall = hang(locked);
+        for (const step of wall.counts[first].filter((count) => Math.abs(count - more) === 1)) {
+          const away = { ...locked, ...setCount(locked, wall.pins, { of: first, count: step, seed }) };
+          const back = { ...away, ...setCount(away, hang(away).pins, { of: first, count: more, seed }) };
+          expect(hang(back).frames, `${seed} ${first} ${more} ${step}`).toEqual(wall.frames);
+        }
       }
     }
   });
