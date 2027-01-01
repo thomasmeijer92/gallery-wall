@@ -28,18 +28,18 @@ export function place(columns: readonly Block[], size: { width: number; height: 
 
   function placeGroup(kind: "row" | "stack", parts: readonly Block[], x: number, y: number, width: number, height: number) {
     const isRow = kind === "row";
-    const along = isRow ? "width" : "height";
-    const { sizes, gapSize } = shareThePlay(parts.map((part) => part[along]), isRow ? width : height, gap);
+    const flexed = shareThePlay(parts.map((part) => (isRow ? part.width : part.height)), isRow ? width : height, gap);
+    const gapSize = flexed(gap);
     let offset = 0;
-    for (const [i, part] of parts.entries()) {
-      const length = sizes[i] ?? 0;
+    for (const part of parts) {
+      const length = flexed(isRow ? part.width : part.height);
       const partX = isRow ? x + offset : x;
       const partY = isRow ? y : y + offset;
       const partWidth = isRow ? length : width;
       const partHeight = isRow ? height : length;
       if (part.kind === "frame") spots.push({ x: partX, y: partY, width: partWidth, height: partHeight, format: part.format });
       else placeGroup(part.kind, part.parts, partX, partY, partWidth, partHeight);
-      if (i > 0) {
+      if (offset > 0) {
         gaps.push(gapSize);
         seams.push(isRow ? height : width);
       }
@@ -51,13 +51,19 @@ export function place(columns: readonly Block[], size: { width: number; height: 
   return { ...size, spots, gaps, seams };
 }
 
-function shareThePlay(parts: readonly Flex[], total: number, gap: Flex): { sizes: number[]; gapSize: number } {
+/** Gives every part, and the gap between them, its own share of the centimetres that are left or short. */
+function shareThePlay(parts: readonly Flex[], total: number, gap: Flex): (flex: Flex) => number {
   const gapCount = parts.length - 1;
-  const sum = (key: keyof Flex) => parts.reduce((cm, part) => cm + part[key], gap[key] * gapCount);
-  const ideal = sum("ideal");
-  const limit = total > ideal ? "max" : "min";
-  const play = sum(limit) - ideal;
+  let min = gap.min * gapCount;
+  let ideal = gap.ideal * gapCount;
+  let max = gap.max * gapCount;
+  for (const part of parts) {
+    min += part.min;
+    ideal += part.ideal;
+    max += part.max;
+  }
+  const isLong = total > ideal;
+  const play = (isLong ? max : min) - ideal;
   const share = play === 0 ? 0 : (total - ideal) / play;
-  const flexed = (flex: Flex) => flex.ideal + share * (flex[limit] - flex.ideal);
-  return { sizes: parts.map(flexed), gapSize: flexed(gap) };
+  return (flex) => flex.ideal + share * ((isLong ? flex.max : flex.min) - flex.ideal);
 }

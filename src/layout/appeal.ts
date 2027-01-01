@@ -65,7 +65,7 @@ function countLookalikes(spots: readonly FrameSpot[], gap: number): number {
   for (const [i, a] of spots.entries()) {
     for (let j = i + 1; j < spots.length; j++) {
       const b = spots[j];
-      if (b && looksLike(a, b) && areNeighbours(a, b, gap + 3.5)) count++;
+      if (b?.format === a.format && areNeighbours(a, b, gap + 3.5) && hangTheSameWay(a, b)) count++;
     }
   }
   return count;
@@ -77,6 +77,7 @@ function areNeighbours(a: FrameSpot, b: FrameSpot, reach: number): boolean {
   return (apartX < 0 && apartY < reach) || (apartY < 0 && apartX < reach);
 }
 
-function looksLike(a: FrameSpot, b: FrameSpot): boolean {
-  return a.format === b.format && (FORMATS[a.format].short === FORMATS[a.format].long || a.width > a.height === b.width > b.height);
+/** Whether two frames of one format look alike. A square one has no upright and no side to hang on. */
+function hangTheSameWay(a: FrameSpot, b: FrameSpot): boolean {
+  return a.width > a.height === b.width > b.height || FORMATS[a.format].short === FORMATS[a.format].long;
 }

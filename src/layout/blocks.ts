@@ -88,21 +88,21 @@ function frameBlocks({ formats, owned, rim, maxHeight }: BlockRules): FrameBlock
 
 function join(kind: "row" | "stack", chain: Block, part: Block, { gap, maxHeight }: BlockRules): GroupBlock | null {
   if (part.kind === kind) return null;
-  const [along, across] = kind === "row" ? (["width", "height"] as const) : (["height", "width"] as const);
-  const limit = kind === "row" ? MAX_BLOCK_WIDTH : maxHeight;
-  if (chain[along].min + gap.min + part[along].min > limit + EPSILON) return null;
-  const shared = overlap(chain[across], part[across]);
-  if (!shared) return null;
+  const isRow = kind === "row";
+  const [first, next] = isRow ? [chain.width, part.width] : [chain.height, part.height];
   const length = {
-    min: chain[along].min + gap.min + part[along].min,
-    ideal: chain[along].ideal + gap.ideal + part[along].ideal,
-    max: chain[along].max + gap.max + part[along].max,
+    min: first.min + gap.min + next.min,
+    ideal: first.ideal + gap.ideal + next.ideal,
+    max: first.max + gap.max + next.max,
   };
+  if (length.min > (isRow ? MAX_BLOCK_WIDTH : maxHeight) + EPSILON) return null;
+  const shared = isRow ? overlap(chain.height, part.height) : overlap(chain.width, part.width);
+  if (!shared) return null;
   return {
     kind,
     parts: chain.kind === kind ? [...chain.parts, part] : [chain, part],
-    width: kind === "row" ? length : shared,
-    height: kind === "row" ? shared : length,
+    width: isRow ? length : shared,
+    height: isRow ? shared : length,
     mix: addMix(chain.mix, part.mix),
     owned: chain.owned + part.owned,
   };
@@ -119,12 +119,18 @@ function keep(shapes: Map<string, Block[]>, block: Block) {
 
 /** The sizes that every item can take, with an ideal halfway between their own ideals. */
 export function overlap(...items: readonly Flex[]): Flex | null {
-  const min = Math.max(...items.map((item) => item.min));
-  const max = Math.min(...items.map((item) => item.max));
+  let min = -Infinity;
+  let max = Infinity;
+  let lowest = Infinity;
+  let highest = -Infinity;
+  for (const item of items) {
+    min = Math.max(min, item.min);
+    max = Math.min(max, item.max);
+    lowest = Math.min(lowest, item.ideal);
+    highest = Math.max(highest, item.ideal);
+  }
   if (min > max + EPSILON) return null;
-  const ideals = items.map((item) => item.ideal);
-  const ideal = (Math.min(...ideals) + Math.max(...ideals)) / 2;
-  return { min, ideal: Math.min(Math.max(ideal, min), max), max: Math.max(min, max) };
+  return { min, ideal: Math.min(Math.max((lowest + highest) / 2, min), max), max: Math.max(min, max) };
 }
 
 function rigid(size: number): Flex {
