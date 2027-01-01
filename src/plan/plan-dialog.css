@@ -186,6 +186,12 @@
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
+@media (forced-colors: active) {
+  .plan-swatch {
+    box-shadow: 0 0 0 1px CanvasText;
+  }
+}
+
 .plan-drawing {
   --text: 10;
   width: 100%;
@@ -246,6 +252,15 @@
 
 .plan-measure text {
   dominant-baseline: auto;
+}
+
+/* A contrast theme leaves a drawing as it is, but not the page behind it. Paper stays white. */
+@media screen and (forced-colors: active) {
+  .plan-drawing {
+    --ink: CanvasText;
+    --ink-soft: CanvasText;
+    --paper: Canvas;
+  }
 }
 
 .plan-table {

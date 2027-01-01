@@ -30,3 +30,9 @@
   font-size: 1rem;
   text-overflow: ellipsis;
 }
+
+@media (forced-colors: active) {
+  .copy-link-fallback input {
+    border: 1px solid ButtonText;
+  }
+}
