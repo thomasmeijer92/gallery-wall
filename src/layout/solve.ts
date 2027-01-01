@@ -184,7 +184,9 @@ function hang(request: LayoutRequest): Layout | null {
   const wall: Wall = { ...request, idealHeight: height ?? request.idealHeight };
   const { pins, matching } = honour(request.pins, candidates);
   const totalIsFree = !pins.some((pin) => pin.of === "total");
-  const mixes = goodMixes(matching, ({ mix, option }) => mixCost(mix, option.height, wall, totalIsFree));
+  const filled = matching.filter(({ mix }) => countFrames(mix) > request.owned.count);
+  const worthHanging = totalIsFree && filled.length > 0 ? filled : matching;
+  const mixes = goodMixes(worthHanging, ({ mix, option }) => mixCost(mix, option.height, wall, totalIsFree));
   const turn = mixes[request.seed % mixes.length];
   if (!turn) return null;
 
