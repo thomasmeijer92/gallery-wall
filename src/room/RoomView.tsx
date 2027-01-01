@@ -33,6 +33,10 @@ export default function RoomView({ design, layout, outfits, pictures, isShown }:
   const [isLit, setLit] = useState(false);
   const [isLost, setLost] = useState(false);
   const [restarts, setRestarts] = useState(0);
+  /** The canvas draws nothing while it is hidden, so the wall from before would glide when the room comes back. */
+  const [still, setStill] = useState(layout);
+  if (!(isShown && isLit) && still !== layout) setStill(layout);
+
   const showLight = useCallback(() => setLit(true), []);
   const hideLight = useCallback(() => {
     setLit(false);
@@ -66,7 +70,14 @@ export default function RoomView({ design, layout, outfits, pictures, isShown }:
         aria-label={`De kamer ${describeWall(layout, undersideOf(design.room, design.hanging), pictures.size)}`}
       >
         <GraphicsCard onLost={hideLight} onBack={startAgain} />
-        <Scene design={design} layout={layout} outfits={outfits} pictures={pictures} onLit={showLight} />
+        <Scene
+          design={design}
+          layout={layout}
+          isStill={layout === still}
+          outfits={outfits}
+          pictures={pictures}
+          onLit={showLight}
+        />
       </Canvas>
       {!isLit && <Loading />}
     </>
@@ -93,10 +104,11 @@ function GraphicsCard({ onLost, onBack }: GraphicsCardProps) {
 }
 
 interface SceneProps extends Omit<RoomViewProps, "isShown"> {
+  readonly isStill: boolean;
   readonly onLit: () => void;
 }
 
-function Scene({ design: { room: wanted, hanging, look }, layout, outfits, pictures, onLit }: SceneProps) {
+function Scene({ design: { room: wanted, hanging, look }, layout, isStill, outfits, pictures, onLit }: SceneProps) {
   const renderer = useThree((state) => state.gl);
   const textures = useMemo(() => paintTextures(renderer), [renderer]);
   const surroundings = useMemo(newSurroundings, []);
@@ -119,7 +131,7 @@ function Scene({ design: { room: wanted, hanging, look }, layout, outfits, pictu
         {layout?.frames.map((frame) => {
           const outfit = outfits.get(frame.id);
           const picture = pictures.get(frame.id) ?? null;
-          const shared = { x: frame.x - layout.width / 2, centre, textures, surroundings };
+          const shared = { x: frame.x - layout.width / 2, centre, isStill, textures, surroundings };
           return outfit && <HangingFrame key={frame.id} frame={frame} outfit={outfit} picture={picture} {...shared} />;
         })}
       </group>

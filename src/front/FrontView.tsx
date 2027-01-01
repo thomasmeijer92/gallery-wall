@@ -1,4 +1,4 @@
-import { memo, useMemo, type CSSProperties } from "react";
+import { memo, useMemo, useState, type CSSProperties } from "react";
 import { describeWall } from "../design/describeWall";
 import { centreOf, socketsOf, undersideOf, type Design } from "../design/design";
 import { nameOf } from "../layout/formats";
@@ -34,11 +34,13 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
   const { svg, size } = usePixelSize();
   const { x, y, width, height, cmPerPixel } = frontPicture(room, size);
   const underside = undersideOf(room, hanging);
+  const [firstLayout] = useState(layout);
 
   return (
     <svg
       ref={svg}
       className="front-view"
+      data-changed={layout !== firstLayout || undefined}
       viewBox={`${x} ${y} ${width} ${height}`}
       preserveAspectRatio="xMidYMin"
       style={{ "--cm-per-px": cmPerPixel, "--wall": look.wall, "--on-wall": readableOn(look.wall) } as CSSProperties}

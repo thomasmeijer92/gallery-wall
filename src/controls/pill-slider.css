@@ -170,7 +170,7 @@
 }
 
 @starting-style {
-  .rolling-digit {
+  * + .rolling-digit {
     opacity: 0;
     filter: blur(4px);
     transform: translateY(var(--away));
