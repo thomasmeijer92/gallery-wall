@@ -216,12 +216,13 @@ function countOf(groups: readonly FrameGroup[]): number {
 
 function stepsFor({ frames, levelLine }: HangingPlan): readonly string[] {
   const [first] = frames;
+  const start = first ? ` Nummer 1 begint op ${withUnit(first.left)} van de linkerhoek.` : "";
   return [
     `Zet met een waterpas een streep op ${withUnit(levelLine)} boven de vloer. Dat is de onderkant van het blok.`,
-    "Knip voor elke lijst een vel papier op de maten Breed en Hoog. Zet het nummer erop en teken af waar de haakjes zitten.",
-    `Plak de vellen op de muur met de maten Links en Onderkant.${first ? ` Nummer 1 begint op ${withUnit(first.left)} van de linkerhoek.` : ""}`,
+    "Knip voor elke lijst een vel papier op de maten Breed en Hoog. Leg het achter op de lijst en prik een gaatje bij elk haakje.",
+    `Draai het vel om, zet het nummer erop en plak het op de muur met de maten Links en Onderkant.${start}`,
     "Bekijk het van een afstand en schuif tot het klopt.",
-    "Boor dwars door het papier op de plek van de haakjes. Werk je zonder papier, gebruik dan de schroefmaten uit de tabel.",
+    "Boor door de gaatjes in het papier. Werk je zonder papier, gebruik dan de schroefmaten uit de tabel.",
     "Haal het papier weg en hang de lijst op. Leg er een waterpas op voordat je aan de volgende begint.",
   ];
 }
