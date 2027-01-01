@@ -193,7 +193,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pill,
-  .pill[data-motion="catch-up"] {
+  .pill[data-motion="catch-up"],
+  .pill-grip::before,
+  .rolling-place {
     transition: none;
   }
 
@@ -201,5 +203,21 @@
   .rolling-digit[data-leaving] {
     filter: none;
     transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pill {
+    border: 1px solid ButtonText;
+  }
+
+  .pill-fill {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .pill-grip::before {
+    background: HighlightText;
   }
 }

@@ -370,6 +370,16 @@
   }
 }
 
+@media (forced-colors: active) {
+  .plan-dialog[open] {
+    border: 1px solid;
+  }
+
+  .plan-swatch {
+    forced-color-adjust: none;
+  }
+}
+
 .plan-print {
   display: none;
 }

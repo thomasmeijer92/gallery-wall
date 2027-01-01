@@ -14,6 +14,7 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
   const { add, remove, removeAll, divideAgain, forgetUnreadable, isReading, unreadable } = pictures;
   const [isOver, setIsOver] = useState(false);
   const addControl = useRef<HTMLInputElement>(null);
+  const divideControl = useRef<HTMLButtonElement>(null);
 
   /** Keeps the keyboard in the list of thumbnails, which the removed button would otherwise leave. */
   function removeAndStay(event: MouseEvent<HTMLButtonElement>, id: string) {
@@ -22,6 +23,22 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
     const next = neighbour?.querySelector("button") ?? null;
     remove(id);
     (next ?? addControl.current)?.focus();
+  }
+
+  /** The button is gone once the wall has as many frames as there are pictures, so the focus moves to the one beside it. */
+  function matchAndStay() {
+    onMatchFrames?.();
+    divideControl.current?.focus();
+  }
+
+  function forgetAndStay() {
+    forgetUnreadable();
+    addControl.current?.focus();
+  }
+
+  function removeAllAndStay() {
+    removeAll();
+    addControl.current?.focus();
   }
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
@@ -56,7 +73,7 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
             Deze bestanden kan je browser niet openen: {unreadable.join(", ")}. Sla ze op als jpg of png en voeg ze
             opnieuw toe.
           </p>
-          <button className="button button-quiet" type="button" onClick={forgetUnreadable}>
+          <button className="button button-quiet" type="button" onClick={forgetAndStay}>
             Oké
           </button>
         </div>
@@ -86,16 +103,16 @@ export function PictureControls({ pictures, hanging, onMatchFrames }: PictureCon
           </ul>
           <div className="control-group">
             <div className="button-row">
-              <button className="button button-quiet" type="button" onClick={divideAgain}>
+              <button ref={divideControl} className="button button-quiet" type="button" onClick={divideAgain}>
                 Anders verdelen
               </button>
               {onMatchFrames && (
-                <button className="button button-quiet" type="button" onClick={onMatchFrames}>
+                <button className="button button-quiet" type="button" onClick={matchAndStay}>
                   Evenveel lijsten als foto's
                 </button>
               )}
             </div>
-            <RemoveAll onRemoveAll={removeAll} />
+            <RemoveAll onRemoveAll={removeAllAndStay} />
           </div>
         </>
       )}
@@ -107,18 +124,21 @@ interface RemoveAllProps {
   readonly onRemoveAll: () => void;
 }
 
-/** Asks first, and forgets the question with the last thumbnail, so it never greets a fresh picture. */
+/**
+ * Asks first, and forgets the question with the last thumbnail, so it never greets a fresh picture. The way back takes
+ * the place and the focus of the question, so pressing twice never removes anything.
+ */
 function RemoveAll({ onRemoveAll }: RemoveAllProps) {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <div className="button-row">
       {isAsking ? (
         <>
-          <button className="button button-quiet" type="button" onClick={onRemoveAll}>
-            Ja, verwijder alles
-          </button>
           <button className="button button-quiet" type="button" onClick={() => setIsAsking(false)}>
             Annuleren
+          </button>
+          <button className="button button-quiet" type="button" onClick={onRemoveAll}>
+            Ja, verwijder alles
           </button>
         </>
       ) : (

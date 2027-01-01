@@ -73,12 +73,12 @@
 
 .frame-size text,
 .measure text {
-  fill: var(--ink);
   dominant-baseline: central;
   text-anchor: middle;
 }
 
 .frame-size text {
+  fill: var(--ink);
   font-size: 11px;
 }
 
@@ -92,12 +92,13 @@
 
 .measure path {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--on-wall);
   stroke-width: calc(var(--cm-per-px) * 1.25px);
   opacity: 0.5;
 }
 
 .measure text {
+  fill: var(--on-wall);
   font-size: calc(var(--cm-per-px) * 13px);
   font-weight: 600;
   paint-order: stroke;

@@ -63,3 +63,18 @@
     color: var(--ink);
   }
 }
+
+@media (forced-colors: active) {
+  .edge {
+    border: 2px solid Canvas;
+  }
+
+  .edge:has(:checked) {
+    border-color: Highlight;
+  }
+
+  .edge-inside,
+  .edge:has(:checked) .edge-inside {
+    fill: Canvas;
+  }
+}

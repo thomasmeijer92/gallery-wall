@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Tabs } from "./controls/Tabs";
+import { useMemo, useRef, useState } from "react";
+import { labelOf, Tabs } from "./controls/Tabs";
 import type { Hanging, Look } from "./design/design";
 import { setMeasurement } from "./design/limits";
 import { useSolvedDesign } from "./design/useSolvedDesign";
@@ -38,6 +38,12 @@ export function App() {
   );
   const matchingPins = pinsForPictures(layout, design.hanging.pins, pictures.pictures.length);
 
+  const title = useRef<HTMLHeadingElement>(null);
+  const closeWarning = () => {
+    forget();
+    title.current?.focus();
+  };
+
   const changeHanging = (change: Partial<Hanging>) =>
     setDesign((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
   const changeLook = (change: Partial<Look>) => setDesign((old) => ({ ...old, look: { ...old.look, ...change } }));
@@ -53,13 +59,13 @@ export function App() {
       />
       <aside className="panel">
         <div className="panel-head">
-          <h1 className="panel-title">Gallery wall</h1>
+          <h1 className="panel-title" ref={title} tabIndex={-1}>Gallery wall</h1>
           <CopyLinkButton link={link} />
         </div>
         {wasBroken && (
           <p className="panel-warning" role="status">
             Deze link kon de tool niet lezen. Je ziet het voorbeeld.
-            <button className="panel-warning-close" type="button" onClick={forget} aria-label="Melding sluiten">
+            <button className="panel-warning-close" type="button" onClick={closeWarning} aria-label="Melding sluiten">
               <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M6 6l8 8M14 6l-8 8" />
               </svg>
@@ -69,7 +75,7 @@ export function App() {
         <div className="panel-tabs">
           <Tabs label="Instellingen" tabs={PANEL_TABS} selected={tab} onSelect={setTab} controls="settings" />
         </div>
-        <div className="settings" id="settings" role="tabpanel" aria-label={labelOf(tab)}>
+        <div className="settings" id="settings" role="tabpanel" aria-label={labelOf(PANEL_TABS, tab)}>
           {tab === "layout" && (
             <LayoutControls
               design={design}
@@ -102,8 +108,4 @@ export function App() {
       </aside>
     </div>
   );
-}
-
-function labelOf(tab: PanelTab): string {
-  return PANEL_TABS.find(({ id }) => id === tab)?.label ?? "";
 }

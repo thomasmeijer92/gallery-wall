@@ -1,9 +1,11 @@
 import { memo, useMemo, type CSSProperties } from "react";
+import { describeWall } from "../design/describeWall";
 import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout, PlacedFrame } from "../layout/solve";
 import { contour, FACE_WIDTH, toPath } from "../look/contour";
 import type { Outfit } from "../look/dress";
 import { drawMotif } from "../look/motifs";
+import { readableOn } from "../look/readable";
 import { cropFor } from "../pictures/crop";
 import type { Picture } from "../pictures/picture";
 import { CotFront } from "./CotFront";
@@ -39,9 +41,9 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
       className="front-view"
       viewBox={`${-MARGIN.side} ${-MARGIN.top} ${width} ${height}`}
       preserveAspectRatio="xMidYMin"
-      style={{ "--cm-per-px": cmPerPixel, "--wall": look.wall } as CSSProperties}
+      style={{ "--cm-per-px": cmPerPixel, "--wall": look.wall, "--on-wall": readableOn(look.wall) } as CSSProperties}
       role="img"
-      aria-label={describe(layout, underside)}
+      aria-label={`Vooraanzicht van de muur ${describeWall(layout, underside, pictures.size)}`}
     >
       <rect className="wall" width={room.wallWidth} height={room.ceiling} />
       <rect className="side-wall" x={-FAR} width={FAR} height={room.ceiling} />
@@ -63,7 +65,7 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
       <CotFront cot={room.cot} x={centreOf(room) - room.cot.width / 2} floor={room.ceiling} />
       {layout && (
         <>
-          <g transform={`translate(${centreOf(room) - layout.width / 2} ${room.ceiling - underside})`}>
+          <g transform={`translate(${centreOf(room) - layout.width / 2} ${room.ceiling - underside})`} aria-hidden="true">
             {layout.frames.map((frame) => {
               const outfit = outfits.get(frame.id);
               return (
@@ -140,10 +142,4 @@ function FrameFront({ frame, outfit: { colour, edge, motif, paper }, picture, cm
       </g>
     </g>
   );
-}
-
-function describe(layout: Layout | null, underside: number): string {
-  if (!layout) return "Vooraanzicht van de muur zonder lijsten";
-  const size = `${Math.round(layout.width)} bij ${Math.round(layout.height)} cm`;
-  return `Vooraanzicht van de muur met ${layout.frames.length} lijsten in een blok van ${size}, onderkant op ${underside} cm`;
 }

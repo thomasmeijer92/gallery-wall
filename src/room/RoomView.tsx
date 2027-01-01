@@ -1,6 +1,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
+import { describeWall } from "../design/describeWall";
 import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout } from "../layout/solve";
 import { Loading } from "../Loading";
@@ -48,7 +49,7 @@ export default function RoomView({ design, layout, outfits, pictures, isShown }:
         gl={{ toneMapping: NeutralToneMapping }}
         onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextrestored", startAgain)}
         role="img"
-        aria-label={`De kamer met ${layout?.frames.length ?? 0} lijsten boven het bedje`}
+        aria-label={`De kamer ${describeWall(layout, undersideOf(design.room, design.hanging), pictures.size)}`}
       >
         <Scene design={design} layout={layout} outfits={outfits} pictures={pictures} onLit={showLight} />
       </Canvas>

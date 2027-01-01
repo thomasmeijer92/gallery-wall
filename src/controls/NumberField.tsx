@@ -34,8 +34,6 @@ export function NumberField({ label, value, limit, onChange }: NumberFieldProps)
     if (event.key === "ArrowUp") stepBy(steps);
     else if (event.key === "ArrowDown") stepBy(-steps);
     else if (event.key === "Enter") commit(draft ?? String(value));
-    else if (event.key === "Home") onChange(limit.min);
-    else if (event.key === "End") onChange(limit.max);
     else return;
     event.preventDefault();
   }
