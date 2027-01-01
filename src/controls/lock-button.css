@@ -23,6 +23,7 @@
   width: 0.875rem;
   height: 0.875rem;
   overflow: visible;
+  transition: scale 160ms var(--ease-out);
 }
 
 .lock-shackle {
@@ -51,6 +52,10 @@
   color: var(--ink);
 }
 
+.lock:active svg {
+  scale: 0.92;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .lock:hover {
     color: var(--ink);
@@ -58,6 +63,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lock svg,
   .lock-shackle {
     transition: none;
   }
