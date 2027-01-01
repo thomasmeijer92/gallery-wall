@@ -504,12 +504,15 @@
   }
 
   body:has(.plan-dialog[open]) .stage,
-  body:has(.plan-dialog[open]) .panel > :not(.plan-print) {
+  body:has(.plan-dialog[open]) .panel > :not(.panel-body),
+  body:has(.plan-dialog[open]) .panel-body > :not(.plan-print) {
     display: none;
   }
 
-  body:has(.plan-dialog[open]) .panel {
+  body:has(.plan-dialog[open]) :is(.panel, .panel-body) {
     display: block;
+    min-height: 0;
+    margin: 0;
     padding: 0;
     overflow: visible;
   }
