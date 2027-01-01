@@ -22,6 +22,7 @@ import { CopyLinkButton } from "./share/CopyLinkButton";
 import { useLinkedDesign } from "./share/useLinkedDesign";
 import { usePlace } from "./share/usePlace";
 import { Stage } from "./Stage";
+import { useStrayPress } from "./useStrayPress";
 import { Warning } from "./Warning";
 
 type PanelTab = "layout" | "style" | "pictures" | "room";
@@ -34,6 +35,7 @@ const PANEL_TABS = [
 ] as const satisfies readonly { id: PanelTab; label: string }[];
 
 export function App() {
+  useStrayPress();
   const { design, wished, link, setDesign, wasBroken, forget } = useLinkedDesign();
   const [tab, setTab] = usePlace<PanelTab>("tab", PANEL_TABS, () => "layout");
   const { panel, bar, content } = useTabStart(tab);
