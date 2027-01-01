@@ -8,7 +8,7 @@ import { middleNote } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
 import { headroomOf } from "../layout/headroom";
-import { pinsInForce } from "../layout/pins";
+import { pinsInForce, setPin } from "../layout/pins";
 import { countOf, type Counted, type Layout, type Pin } from "../layout/solve";
 
 interface LayoutControlsProps {
@@ -76,7 +76,9 @@ export function LayoutControls({ design, shown, layout, onChange }: LayoutContro
               spaceAbove={shown.room.ceiling - hangsFrom}
               headroom={hanging.headroom?.cm ?? null}
               hungFor={shown.hanging.headroom?.cm ?? null}
-              onChange={(cm) => onChange({ headroom: cm === null ? null : { cm, seed: hanging.seed } })}
+              onChange={(cm) =>
+                onChange({ headroom: cm === null ? null : { cm, seed: hanging.headroom?.seed ?? hanging.seed } })
+              }
             />
             <p className="note">{middleNote(hangsFrom + layout.height / 2, shown.room.ceiling)}</p>
           </>
@@ -108,14 +110,14 @@ interface CountSliderProps {
 
 function CountSlider({ of, label, unit, layout, hanging, asked, onPin }: CountSliderProps) {
   const { pins, seed } = hanging;
-  const own = pinsInForce(pins, asked, layout.pins).find((pin) => pin.of === of);
-  const others = pins.filter((pin) => pin.of !== of);
+  const inForce = pinsInForce(pins, asked, layout.pins);
+  const own = inForce.find((pin) => pin.of === of);
   const value = own?.count ?? countOf(layout.mix, of);
-  const isLocked = own !== undefined;
-  const pin = (count: number) => onPin([...others, { of, count, seed }]);
+  const pin = (count: number) => onPin(setPin(pins, inForce, { of, count, seed }));
+  const letGo = () => onPin(pins.filter((other) => other.of !== of));
   return (
     <PillSlider label={label} value={value} scale={scaleOf(layout.counts[of])} unit={unit} onChange={pin}>
-      <LockButton subject={label} isLocked={isLocked} onToggle={() => (isLocked ? onPin(others) : pin(value))} />
+      <LockButton subject={label} isLocked={own !== undefined} onToggle={() => (own ? letGo() : pin(value))} />
     </PillSlider>
   );
 }

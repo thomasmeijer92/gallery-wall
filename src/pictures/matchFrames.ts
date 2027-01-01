@@ -1,4 +1,5 @@
 import type { Hanging } from "../design/design";
+import { setPin } from "../layout/pins";
 import { countOf, type Layout, type Pin } from "../layout/solve";
 
 export interface Match {
@@ -22,5 +23,5 @@ export function matchFrames(
   const count = counts.find((other) => other >= pictures) ?? counts.at(-1) ?? frames;
   const helps = count === pictures ? frames !== pictures : frames < Math.min(count, pictures);
   if (!helps) return null;
-  return { count, pins: [...pins.filter((pin) => pin.of !== "total"), { of: "total", count, seed }] };
+  return { count, pins: setPin(pins, layout.pins, { of: "total", count, seed }) };
 }
