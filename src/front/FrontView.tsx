@@ -27,6 +27,7 @@ const FAR = 2000;
 const SKIRTING = 7;
 const SOCKET = { size: 8, height: 30 };
 const SIZE_LABEL_PX = { letter: 7.6, height: 16, bottom: 3, leastSheet: 68 };
+const BUTTONS_PX = 60;
 
 /** The wall seen straight from the front, to scale. One unit in the drawing is one centimetre. */
 export const FrontView = memo(function FrontView({ design, layout, outfits, pictures }: FrontViewProps) {
@@ -84,7 +85,12 @@ export const FrontView = memo(function FrontView({ design, layout, outfits, pict
               );
             })}
           </g>
-          <FrontMeasures design={design} layout={layout} cmPerPixel={cmPerPixel} />
+          <FrontMeasures
+            design={design}
+            layout={layout}
+            cmPerPixel={cmPerPixel}
+            buttonsY={y + (size.height - BUTTONS_PX) * cmPerPixel}
+          />
         </>
       )}
     </svg>
