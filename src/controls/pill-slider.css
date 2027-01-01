@@ -4,6 +4,12 @@
   initial-value: 0;
 }
 
+@property --behind {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .pill-slider {
   display: grid;
   gap: 0.5rem;
@@ -22,6 +28,7 @@
   --inset: 0.3125rem;
   --fill-least: calc(22em / 3);
   --grip-inset: calc(17em / 18);
+  --shown: clamp(0, var(--share) + var(--behind, 0), 1);
   position: relative;
   height: 3.5rem;
   border-radius: 999px;
@@ -35,10 +42,6 @@
   user-select: none;
   -webkit-user-select: none;
   transition: --share 280ms var(--ease-out);
-}
-
-.pill[data-motion="catch-up"] {
-  transition-duration: var(--catch-up);
 }
 
 .pill[data-motion="track"],
@@ -71,7 +74,7 @@
   align-items: center;
   padding-left: var(--grip-inset);
   color: var(--ink-soft);
-  opacity: min(1 - var(--share), 5 * (var(--reached, 1) - var(--share)));
+  opacity: min(1 - var(--shown), 5 * (var(--reached, 1) - var(--shown)));
 }
 
 .pill-cast {
@@ -89,7 +92,7 @@
   background: var(--ink);
   color: #ffffff;
   white-space: nowrap;
-  clip-path: inset(0 calc((100% - var(--fill-least)) * (1 - var(--share))) 0 0 round 999px);
+  clip-path: inset(0 calc((100% - var(--fill-least)) * (1 - var(--shown))) 0 0 round 999px);
 }
 
 .pill-rail {
@@ -102,7 +105,7 @@
 .pill-grip {
   width: 0;
   height: 100%;
-  transform: translateX(calc(var(--share) * 100cqw));
+  transform: translateX(calc(var(--shown) * 100cqw));
 }
 
 .pill-grip::before {
@@ -194,7 +197,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pill,
-  .pill[data-motion="catch-up"],
   .pill-grip::before,
   .rolling-place {
     transition: none;

@@ -21,10 +21,10 @@ interface Drag {
 }
 
 /** How the fill travels to a new place. The matching transitions are in pill-slider.css. */
-type Motion = "settle" | "catch-up" | "track" | "at-once";
+type Motion = "settle" | "track" | "at-once";
 
 const GRAB_RADIUS = 28;
-const CATCH_UP_MS = 140;
+const CATCH_UP = { duration: 140, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
 const GLIDE_MS = 100;
 
 /**
@@ -38,12 +38,9 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
   const mostLabel = useRef<HTMLSpanElement>(null);
   const share = useRef(shareOf(value, scale));
   const drag = useRef<Drag | null>(null);
-  const catchUp = useRef<ReturnType<typeof setTimeout>>(undefined);
   const scrolledAt = useRef(-Infinity);
   const [isDragging, setIsDragging] = useState(false);
-  const [initialStyle] = useState(
-    () => ({ "--share": share.current, "--catch-up": `${CATCH_UP_MS}ms` }) as CSSProperties,
-  );
+  const [initialStyle] = useState(() => ({ "--share": share.current }) as CSSProperties);
 
   function draw(next: number, motion: Motion) {
     share.current = next;
@@ -91,19 +88,22 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
     const box = rail.current?.getBoundingClientRect();
     if (!box) return;
     const next = Math.min(Math.max((clientX + gripOffset - box.left) / box.width, 0), 1);
-    draw(next, pill.current?.dataset.motion === "track" ? "track" : "catch-up");
+    draw(next, "track");
     const reached = valueAt(next, scale);
     if (reached !== value) onChange(reached);
   }
 
-  function startCatchUp() {
-    setMotion("catch-up");
-    clearTimeout(catchUp.current);
-    catchUp.current = setTimeout(() => setMotion("track"), CATCH_UP_MS);
+  /** A transition starts over with every move of the pointer, and then it never gets anywhere. */
+  function catchUp(clientX: number, grabbed: Drag) {
+    if (!pill.current) return;
+    const now = getComputedStyle(pill.current);
+    const from = Number(now.getPropertyValue("--share")) + Number(now.getPropertyValue("--behind"));
+    follow(clientX, grabbed);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    pill.current.animate({ "--behind": [from - share.current, 0] }, CATCH_UP);
   }
 
   function release() {
-    clearTimeout(catchUp.current);
     drag.current = null;
     setMotion("settle");
     setIsDragging(false);
@@ -146,19 +146,15 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
           isUndecidedTouch,
         };
         setIsDragging(true);
-        if (isUndecidedTouch) return;
-        if (isOnGrip) setMotion("track");
-        else startCatchUp();
-        follow(event.clientX, drag.current);
+        if (!isUndecidedTouch) catchUp(event.clientX, drag.current);
       },
       onPointerMove(event: PointerEvent<HTMLDivElement>) {
         if (drag.current?.pointerId !== event.pointerId) return;
         if (drag.current.isUndecidedTouch) {
           if (!isSideways(travelOf(event, drag.current))) return;
           drag.current = { ...drag.current, isUndecidedTouch: false };
-          startCatchUp();
-        }
-        follow(event.clientX, drag.current);
+          catchUp(event.clientX, drag.current);
+        } else follow(event.clientX, drag.current);
       },
       onPointerUp(event: PointerEvent<HTMLDivElement>) {
         if (drag.current?.pointerId !== event.pointerId) return;
