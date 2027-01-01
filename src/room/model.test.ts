@@ -48,6 +48,16 @@ describe.each([
     expect(end).toBeLessThanOrEqual(points);
   });
 
+  it("knows which sheets go all the way around, so that the light on them shows no seam", () => {
+    const places = surfaces.flatMap(({ geometry }) => Array.from(geometry.getAttribute("position").array));
+    const pointAt = (index: number) => places.slice(index * 3, index * 3 + 3);
+    const closed = sheets.filter(({ first, columns }) =>
+      pointAt(first).every((value, axis) => Math.abs(value - (pointAt(first + columns - 1)[axis] ?? 0)) < 0.01),
+    );
+    expect(closed.length).toBeGreaterThan(0);
+    expect(sheets.filter(({ isRound }) => isRound)).toEqual(closed);
+  });
+
   it("starts no light inside a mattress or a cushion, not even at its rounded edges", () => {
     const solids = groupSolids(furniture);
     const soft = surfaces.filter(({ finish }) => finish === "sheet" || finish === "boucle");

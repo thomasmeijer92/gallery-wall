@@ -20,6 +20,8 @@ export interface Sheet {
   readonly first: number;
   readonly columns: number;
   readonly rows: number;
+  /** Set when the sheet goes all the way around, so that its last column lies on its first. */
+  readonly isRound?: boolean;
 }
 
 export interface LightAnswer {
@@ -99,10 +101,11 @@ function brightnessOf([red, green, blue]: Triple): number {
 }
 
 /** Averages every point with its neighbours. */
-function smooth(light: Float32Array, { first, columns, rows }: Sheet) {
+function smooth(light: Float32Array, { first, columns, rows, isRound = false }: Sheet) {
   const before = light.slice(first * 3, (first + columns * rows) * 3);
+  const around = columns - 1;
   const valueAt = (column: number, row: number, colour: number) => {
-    const across = Math.min(columns - 1, Math.max(0, column));
+    const across = isRound ? (column + around) % around : Math.min(columns - 1, Math.max(0, column));
     const up = Math.min(rows - 1, Math.max(0, row));
     return before[(up * columns + across) * 3 + colour] ?? 0;
   };
