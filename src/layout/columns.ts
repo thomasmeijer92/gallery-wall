@@ -5,6 +5,9 @@ export interface WallSpace {
   readonly maxWidth: number;
   readonly gap: Flex;
   readonly owned: number;
+  /** False when the user has the only frames of the owned format, because it is switched off for new ones. */
+  readonly mayAddOwned: boolean;
+  readonly fewestFrames: number;
 }
 
 /** All the ways to stand columns of one height next to each other. */
@@ -21,7 +24,6 @@ interface Column {
   readonly blocks: readonly Block[];
 }
 
-export const FEWEST_FRAMES = 3;
 export const MOST_FRAMES = 30;
 const MOST = { small: MOST_FRAMES, medium: 20, large: 8, owned: 4 } as const;
 const EMPTY: Mix = { small: 0, medium: 0, large: 0 };
@@ -59,7 +61,8 @@ function groupByMix(blocks: readonly Block[]): Column[] {
   });
 }
 
-function heightOption(height: number, columns: readonly Column[], { maxWidth, gap, owned }: WallSpace): HeightOption {
+function heightOption(height: number, columns: readonly Column[], space: WallSpace): HeightOption {
+  const { maxWidth, gap, owned, mayAddOwned, fewestFrames } = space;
   const narrowest = new Float64Array(stateIndex(MOST, MOST.owned) + 1).fill(Infinity);
   narrowest[0] = -gap.min;
   const byCount: { mix: Mix; owned: number }[][] = Array.from({ length: MOST_FRAMES + 1 }, () => []);
@@ -69,10 +72,11 @@ function heightOption(height: number, columns: readonly Column[], { maxWidth, ga
   for (const [count, states] of byCount.entries()) {
     for (const state of states) {
       const width = widthOf(state.mix, state.owned);
-      if (state.owned === owned && count >= FEWEST_FRAMES) mixes.push(state.mix);
+      if (state.owned === owned && count >= fewestFrames) mixes.push(state.mix);
       for (const column of columns) {
         const next = width + gap.min + column.narrowest;
         if (next > maxWidth + EPSILON) continue;
+        if (!mayAddOwned && state.owned + column.owned > owned) continue;
         const mix = addMix(state.mix, column.mix);
         if (!withinMost(mix)) continue;
         const nextOwned = Math.min(owned, state.owned + column.owned);
@@ -111,8 +115,9 @@ function heightOption(height: number, columns: readonly Column[], { maxWidth, ga
   }
 
   function narrowestRest(rest: Mix, ownedAtLeast: number): number {
+    const ownedAtMost = mayAddOwned ? owned : ownedAtLeast;
     let width = Infinity;
-    for (let n = Math.max(0, ownedAtLeast); n <= owned; n++) width = Math.min(width, widthOf(rest, n));
+    for (let n = Math.max(0, ownedAtLeast); n <= ownedAtMost; n++) width = Math.min(width, widthOf(rest, n));
     return width;
   }
 

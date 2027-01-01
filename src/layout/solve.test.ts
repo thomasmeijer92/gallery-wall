@@ -63,15 +63,32 @@ describe("the frames the user already has", () => {
     }
   });
 
-  it("stay in when their size is switched off for new frames", () => {
+  it("stay in when their size is switched off for new frames, and no other frame gets that size", () => {
     const formats = DEFAULT_FORMATS.filter((format) => format !== "50x70");
-    expect(solve({ formats }).frames.filter((frame) => frame.owned)).toHaveLength(2);
+    for (let seed = 1; seed <= 20; seed++) {
+      const { frames } = solve({ formats, seed, pins: [{ of: "large", count: 4 }] });
+      expect(frames.filter((frame) => frame.format === "50x70").map((frame) => frame.owned)).toEqual([true, true]);
+    }
+  });
+
+  it("hang above each other when the wall is too narrow to hang them side by side", () => {
+    for (const change of [{ maxWidth: 90 }, { maxWidth: 160, owned: { format: "50x70", count: 3 } }] as const) {
+      const { frames, width, height } = solve(change);
+      expect(frames.filter((frame) => frame.owned)).toHaveLength("owned" in change ? 3 : 2);
+      expect(width).toBeLessThanOrEqual(change.maxWidth);
+      expect(height).toBeLessThanOrEqual(wall.maxHeight);
+    }
+  });
+
+  it("hang without other frames when nothing else fits", () => {
+    const { frames } = solve({ maxWidth: 160, maxHeight: 60 });
+    expect(frames.map((frame) => frame.owned)).toEqual([true, true]);
   });
 
   it("leave no layout when they do not fit on the wall", () => {
     expect(solveLayout({ ...wall, maxHeight: 40 })).toBeNull();
-    expect(solveLayout({ ...wall, maxWidth: 90 })).toBeNull();
-    expect(solveLayout({ ...wall, maxWidth: 90, pins: [total(6)] })).toBeNull();
+    expect(solveLayout({ ...wall, maxWidth: 60 })).toBeNull();
+    expect(solveLayout({ ...wall, maxWidth: 60, pins: [total(6)] })).toBeNull();
   });
 });
 
