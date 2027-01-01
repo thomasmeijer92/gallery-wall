@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { canDrawRoom } from "./canDrawRoom";
 import { labelOf, Tabs } from "./controls/Tabs";
 import type { Design, Hanging, Look } from "./design/design";
 import { setMeasurement } from "./design/limits";
@@ -49,7 +50,8 @@ export function App() {
     setTab("pictures");
   });
 
-  const [hasRoomFailed, setRoomFailed] = useState(false);
+  const [room, setRoom] = useState<"works" | "failed" | "impossible">(() => (canDrawRoom() ? "works" : "impossible"));
+  const [isRoomNewsClosed, setRoomNewsClosed] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const close = (hide: () => void) => () => {
     hide();
@@ -58,7 +60,7 @@ export function App() {
   /** The tabs above the picture go away with the room, also while the keyboard is on one of them. */
   const loseRoom = () => {
     if (document.activeElement?.closest("main [role=tablist]")) title.current?.focus();
-    setRoomFailed(true);
+    setRoom("failed");
   };
 
   const changeHanging = (change: Partial<Hanging>) =>
@@ -76,6 +78,7 @@ export function App() {
         outfits={outfits}
         pictures={hung}
         isReceiving={isReceiving}
+        hasRoom={room === "works"}
         onRoomFail={loseRoom}
         onShuffle={shuffle}
       />
@@ -89,9 +92,14 @@ export function App() {
             Deze link werkt niet, misschien mist er een stuk. Je ziet nu het voorbeeld.
           </Warning>
         )}
-        {hasRoomFailed && (
-          <Warning onRetry={() => window.location.reload()} onClose={close(() => setRoomFailed(false))}>
+        {room === "failed" && !isRoomNewsClosed && (
+          <Warning onRetry={() => window.location.reload()} onClose={close(() => setRoomNewsClosed(true))}>
             De kamer kon niet laden. Je ziet nu het vooraanzicht.
+          </Warning>
+        )}
+        {room === "impossible" && !isRoomNewsClosed && (
+          <Warning onClose={close(() => setRoomNewsClosed(true))}>
+            Deze browser kan de kamer niet tekenen, misschien staat 3D uit. Je ziet nu het vooraanzicht.
           </Warning>
         )}
         <div className="panel-tabs" ref={bar}>
