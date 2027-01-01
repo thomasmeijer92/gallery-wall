@@ -1,5 +1,5 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
 import { describeWall } from "../design/describeWall";
 import { centreOf, undersideOf, type Design } from "../design/design";
@@ -29,13 +29,16 @@ interface RoomViewProps {
 const PATIENCE = 5000;
 
 /** The room as a photo from one fixed place. One unit in the scene is one centimetre. */
-export default function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps) {
+function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps) {
   const [isLit, setLit] = useState(false);
   const [isLost, setLost] = useState(false);
   const [restarts, setRestarts] = useState(0);
-  /** The canvas draws nothing while it is hidden, so the wall from before would glide when the room comes back. */
+  const [wasShown, setWasShown] = useState(isShown);
   const [still, setStill] = useState(layout);
-  if (!(isShown && isLit) && still !== layout) setStill(layout);
+  if (wasShown !== isShown || (!isLit && still !== layout)) {
+    setWasShown(isShown);
+    setStill(layout);
+  }
 
   const showLight = useCallback(() => setLit(true), []);
   const hideLight = useCallback(() => {
@@ -83,6 +86,10 @@ export default function RoomView({ design, layout, outfits, pictures, isShown }:
     </>
   );
 }
+
+const staysOutOfView = (before: RoomViewProps, now: RoomViewProps) => !before.isShown && !now.isShown;
+
+export default memo(RoomView, staysOutOfView);
 
 interface GraphicsCardProps {
   readonly onLost: () => void;
