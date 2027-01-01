@@ -1,5 +1,5 @@
 import { EXAMPLE_DESIGN, type Cot, type Design, type Hanging, type Look, type Room, type RoomWindow } from "../design/design";
-import { clampDesign } from "../design/limits";
+import { clampDesign, MOST_COLOURS } from "../design/limits";
 import { FORMAT_IDS, isFormatId, type FormatId } from "../layout/formats";
 import type { Counted, Pin } from "../layout/solve";
 import type { EdgeChoice, FrameStyle } from "../look/dress";
@@ -9,7 +9,6 @@ import { hexFrom } from "../look/hex";
 const VERSION = "1";
 
 const MOST = 100000;
-const MOST_COLOURS = 24;
 const MOST_PINS = 4;
 const MOST_COUNT = 400;
 const MOST_SEED = 1000000;
@@ -172,9 +171,10 @@ function numberFrom(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= MOST ? value : null;
 }
 
+/** Any whole number is a seed. The buttons count on from it, so it may be higher than a measurement. */
 function seedFrom(value: unknown): number | null {
-  const seed = numberFrom(value);
-  return seed === null ? null : Math.abs(Math.round(seed)) % MOST_SEED;
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  return Math.abs(Math.round(value)) % MOST_SEED;
 }
 
 function isCounted(value: unknown): value is Counted {

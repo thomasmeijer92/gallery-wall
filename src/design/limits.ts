@@ -36,13 +36,21 @@ export type Measurement =
   | "clearance"
   | "ownedCount";
 
+/** More colours than a wall has use for, and few enough for a link. */
+export const MOST_COLOURS = 24;
 const LEAST_CLEARANCE = 20;
 const CLEARANCE_STEP = 5;
 const LEAST_COT_WIDTH = 40;
+/** The longest bed there is. Every slat costs time in the daylight, so a cot as big as the room would never get its light. */
+const MOST_COT = 220;
 const LEAST_WINDOW = 30;
 const MATTRESS_UNDER_RAIL = 5;
 
-const whole = (min: number, max: number): Limit => ({ min, max: Math.max(min, max), step: 1 });
+/** A limit can lean on a measurement that is not settled yet and still has decimals, so both ends move inwards. */
+const whole = (min: number, max: number): Limit => {
+  const least = Math.ceil(min);
+  return { min: least, max: Math.max(least, Math.floor(max)), step: 1 };
+};
 
 /**
  * Every measurement, in the order in which clampDesign settles them, so each one comes after the measurements its
@@ -78,12 +86,12 @@ const MEASURES: Readonly<Record<Measurement, Measure>> = {
   cotWidth: {
     read: ({ room }) => room.cot.width,
     set: (design, width) => withCot(design, { width }),
-    limit: ({ room }) => whole(LEAST_COT_WIDTH, room.to - room.from),
+    limit: ({ room }) => whole(LEAST_COT_WIDTH, Math.min(MOST_COT, room.to - room.from)),
   },
   cotDepth: {
     read: ({ room }) => room.cot.depth,
     set: (design, depth) => withCot(design, { depth }),
-    limit: ({ room }) => whole(30, room.depth),
+    limit: ({ room }) => whole(30, Math.min(MOST_COT, room.depth)),
   },
   cotHeight: {
     read: ({ room }) => room.cot.height,
@@ -154,11 +162,10 @@ export function valueOf(design: Design, measurement: Measurement): number {
   return MEASURES[measurement].read(design);
 }
 
-/** Sets one measurement and settles the rest of the design around it. A value that does not move it changes nothing. */
+/** Asks for one measurement. Whether it fits is up to clampDesign. The number that is already there changes nothing. */
 export function setMeasurement(design: Design, measurement: Measurement, value: number): Design {
-  const { read, set, limit } = MEASURES[measurement];
-  const settled = clampTo(value, limit(design));
-  return settled === read(design) ? design : clampDesign(set(design, settled));
+  const { read, set } = MEASURES[measurement];
+  return value === read(design) ? design : set(design, value);
 }
 
 /**
@@ -169,10 +176,15 @@ export function clampDesign(design: Design): Design {
   return Object.values(MEASURES).reduce(settle, filled(design));
 }
 
-/** Fills the lists first, because the room above the cot is measured against the formats that are left. */
+/**
+ * Fills the lists first, because the room above the cot is measured against the formats that are left.
+ * When there are too many colours, the newest stay.
+ */
 function filled(design: Design): Design {
+  const { palette: colours } = design.look.frames;
   const formats = design.hanging.formats.length > 0 ? design.hanging.formats : DEFAULT_FORMATS;
-  const palette = design.look.frames.palette.length > 0 ? design.look.frames.palette : (PALETTES[0] ?? []);
+  const some = colours.length > 0 ? colours : (PALETTES[0] ?? []);
+  const palette = some.length > MOST_COLOURS ? some.slice(-MOST_COLOURS) : some;
   if (formats === design.hanging.formats && palette === design.look.frames.palette) return design;
   return withHanging(withFrames(design, { palette }), { formats });
 }
@@ -195,7 +207,7 @@ function shortestOf(formats: readonly FormatId[]): number {
 
 /** The width the ends of the gallery wall must leave free, so that the cot always fits between them. */
 function spanFor(cot: Cot): number {
-  return Math.max(LEAST_COT_WIDTH, cot.width);
+  return Math.min(MOST_COT, Math.max(LEAST_COT_WIDTH, cot.width));
 }
 
 function settle(design: Design, { read, set, limit }: Measure): Design {

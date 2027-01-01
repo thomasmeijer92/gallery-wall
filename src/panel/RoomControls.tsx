@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, SetStateAction } from "react";
 import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
@@ -8,16 +8,19 @@ import "./room-controls.css";
 
 interface RoomControlsProps {
   readonly design: Design;
-  readonly onChange: (design: Design) => void;
+  /** The design as the user asked for it, also where the room has no space for it yet. */
+  readonly wished: Design;
+  readonly onChange: (update: SetStateAction<Design>) => void;
   /** The design from before the example came back, until the user undoes that. */
   readonly undo: Design | null;
   readonly onUndoChange: (undo: Design | null) => void;
 }
 
-export function RoomControls({ design, onChange, undo, onUndoChange }: RoomControlsProps) {
-  const canUndo = undo !== null && design === EXAMPLE_DESIGN;
+export function RoomControls({ design, wished, onChange, undo, onUndoChange }: RoomControlsProps) {
+  const canUndo = undo !== null && wished === EXAMPLE_DESIGN;
   const { hanging } = design;
-  const changeHanging = (change: Partial<Hanging>) => onChange({ ...design, hanging: { ...hanging, ...change } });
+  const changeHanging = (change: Partial<Hanging>) =>
+    onChange((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
 
   function toggleFormat(format: FormatId) {
     const kept = hanging.formats.filter((other) => other !== format);
@@ -34,34 +37,34 @@ export function RoomControls({ design, onChange, undo, onUndoChange }: RoomContr
     <>
       <Group legend="Kamer">
         <div className="room-grid">
-          <RoomNumber design={design} of="wallWidth" label="Breedte" onChange={onChange} />
-          <RoomNumber design={design} of="depth" label="Diepte" onChange={onChange} />
-          <RoomNumber design={design} of="ceiling" label="Plafond" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="wallWidth" label="Breedte" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="depth" label="Diepte" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="ceiling" label="Plafond" onChange={onChange} />
           <p className="note room-wide">Meet de breedte langs de muur waar de lijsten komen.</p>
         </div>
       </Group>
       <Group legend="Plek voor de lijsten">
         <div className="room-grid">
-          <RoomNumber design={design} of="from" label="Vanaf" onChange={onChange} />
-          <RoomNumber design={design} of="to" label="Tot" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="from" label="Vanaf" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="to" label="Tot" onChange={onChange} />
           <p className="note room-wide">Gemeten vanaf de linkerhoek. Het bedje staat er midden onder.</p>
         </div>
       </Group>
       <Group legend="Bedje">
         <div className="room-grid">
-          <RoomNumber design={design} of="cotWidth" label="Breedte" onChange={onChange} />
-          <RoomNumber design={design} of="cotDepth" label="Diepte" onChange={onChange} />
-          <RoomNumber design={design} of="cotHeight" label="Bovenrand" onChange={onChange} />
-          <RoomNumber design={design} of="mattress" label="Matras" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="cotWidth" label="Breedte" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="cotDepth" label="Diepte" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="cotHeight" label="Bovenrand" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="mattress" label="Matras" onChange={onChange} />
           <p className="note room-wide">Bovenrand en matras zijn hoogtes vanaf de vloer.</p>
         </div>
       </Group>
       <Group legend="Raam">
         <div className="room-grid">
-          <RoomNumber design={design} of="windowFrom" label="Afstand" onChange={onChange} />
-          <RoomNumber design={design} of="windowWidth" label="Breedte" onChange={onChange} />
-          <RoomNumber design={design} of="sill" label="Vensterbank" onChange={onChange} />
-          <RoomNumber design={design} of="windowHeight" label="Hoogte" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="windowFrom" label="Afstand" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="windowWidth" label="Breedte" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="sill" label="Vensterbank" onChange={onChange} />
+          <RoomNumber design={design} wished={wished} of="windowHeight" label="Hoogte" onChange={onChange} />
           <p className="note room-wide">Het raam zit in de muur links, op deze afstand van de muur met de lijsten.</p>
         </div>
       </Group>
@@ -125,7 +128,7 @@ export function RoomControls({ design, onChange, undo, onUndoChange }: RoomContr
             className="button button-quiet"
             type="button"
             onClick={() => {
-              onUndoChange(design);
+              onUndoChange(wished);
               onChange(EXAMPLE_DESIGN);
             }}
           >
@@ -158,18 +161,20 @@ function Group({ legend, children }: GroupProps) {
 
 interface RoomNumberProps {
   readonly design: Design;
+  readonly wished: Design;
   readonly of: Measurement;
   readonly label: string;
-  readonly onChange: (design: Design) => void;
+  readonly onChange: (update: SetStateAction<Design>) => void;
 }
 
-function RoomNumber({ design, of, label, onChange }: RoomNumberProps) {
+function RoomNumber({ design, wished, of, label, onChange }: RoomNumberProps) {
   return (
     <NumberField
       label={label}
       value={valueOf(design, of)}
+      wished={valueOf(wished, of)}
       limit={limitOf(design, of)}
-      onChange={(value) => onChange(setMeasurement(design, of, value))}
+      onChange={(value) => onChange((old) => setMeasurement(old, of, value))}
     />
   );
 }

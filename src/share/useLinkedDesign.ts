@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import { EXAMPLE_DESIGN, type Design } from "../design/design";
-import { clampDesign } from "../design/limits";
+import { settleWishes } from "../design/wishes";
 import { decodeDesign, encodeDesign } from "./designLink";
 
 /** Long enough to hold back a slider that is still moving, short enough that the address keeps up with the page. */
@@ -8,6 +8,8 @@ const WRITE_AFTER = 250;
 
 interface LinkedDesign {
   readonly design: Design;
+  /** The design as the visitor asked for it, also where the room has no space for it yet. */
+  readonly wished: Design;
   /** The address of the page with this design in it, even while the address bar is still catching up. */
   readonly link: string;
   readonly setDesign: (update: SetStateAction<Design>) => void;
@@ -18,6 +20,7 @@ interface LinkedDesign {
 
 interface Opened {
   readonly design: Design;
+  readonly wished: Design;
   readonly wasBroken: boolean;
 }
 
@@ -30,10 +33,10 @@ export function useLinkedDesign(): LinkedDesign {
   written.current ??= text;
 
   const setDesign = useCallback((update: SetStateAction<Design>) => {
-    setOpened(({ design, wasBroken }) => ({
-      design: clampDesign(typeof update === "function" ? update(design) : update),
-      wasBroken,
-    }));
+    setOpened((old) => {
+      const wished = typeof update === "function" ? update(old.wished) : update;
+      return { design: settleWishes(wished, old.design), wished, wasBroken: old.wasBroken };
+    });
   }, []);
 
   useEffect(() => {
@@ -48,9 +51,8 @@ export function useLinkedDesign(): LinkedDesign {
   useEffect(() => {
     const onOtherLink = () => {
       const arrived = window.location.hash.slice(1);
-      if (arrived === "" || arrived === written.current) return;
-      const next = designIn(arrived);
-      written.current = next.wasBroken ? encodeDesign(next.design) : arrived;
+      const next = readHash();
+      written.current = arrived === "" || next.wasBroken ? encodeDesign(next.design) : arrived;
       setOpened(next);
     };
     window.addEventListener("hashchange", onOtherLink);
@@ -60,6 +62,7 @@ export function useLinkedDesign(): LinkedDesign {
   const forget = useCallback(() => setOpened((old) => (old.wasBroken ? { ...old, wasBroken: false } : old)), []);
   return {
     design: opened.design,
+    wished: opened.wished,
     link: addressWith(text),
     setDesign,
     wasBroken: opened.wasBroken,
@@ -75,10 +78,11 @@ function addressWith(text: string): string {
 
 function readHash(): Opened {
   const text = window.location.hash.slice(1);
-  return text === "" ? { design: EXAMPLE_DESIGN, wasBroken: false } : designIn(text);
+  if (text === "") return asGiven(EXAMPLE_DESIGN);
+  const design = decodeDesign(text);
+  return design === null ? { ...asGiven(EXAMPLE_DESIGN), wasBroken: true } : asGiven(design);
 }
 
-function designIn(text: string): Opened {
-  const design = decodeDesign(text);
-  return design === null ? { design: EXAMPLE_DESIGN, wasBroken: true } : { design, wasBroken: false };
+function asGiven(design: Design): Opened {
+  return { design, wished: design, wasBroken: false };
 }

@@ -11,7 +11,7 @@ Photos that you add stay in your own browser. They are not part of the link.
 
 ## Run it
 
-You need Node.js 22 or later.
+You need Node.js 22.12 or later. Clone or download this repository, open a terminal in its folder, and run:
 
 ```sh
 npm install
