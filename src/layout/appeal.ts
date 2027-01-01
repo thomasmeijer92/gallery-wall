@@ -37,7 +37,7 @@ export function appeal({ spots, gaps, seams, width }: Placement, wall: Wall, lan
   const unevenness = gaps.reduce((worst, gap) => Math.max(worst, Math.abs(gap - wall.gap)), 0);
   const seamLoad = seams.reduce((sum, seam) => sum + (seam / wall.idealHeight) ** 2, 0);
   const landscape = spots.filter((spot) => spot.width > spot.height).length / spots.length;
-  const lookalikes = neighbours(spots, wall.gap).filter(([a, b]) => looksLike(a, b)).length;
+  const lookalikes = countLookalikes(spots, wall.gap);
   return (
     kinds * 2 -
     unevenness * (8 + 24 / (wall.gap + 2)) -
@@ -59,16 +59,22 @@ function centreOfMass(spots: readonly FrameSpot[]): number {
   return moment / area;
 }
 
-function neighbours(spots: readonly FrameSpot[], gap: number): [FrameSpot, FrameSpot][] {
-  const reach = gap + 3.5;
-  return spots.flatMap((a, i) =>
-    spots.slice(i + 1).flatMap((b): [FrameSpot, FrameSpot][] => {
-      const apartX = Math.max(a.x - b.x - b.width, b.x - a.x - a.width);
-      const apartY = Math.max(a.y - b.y - b.height, b.y - a.y - a.height);
-      const touching = (apartX < 0 && apartY < reach) || (apartY < 0 && apartX < reach);
-      return touching ? [[a, b]] : [];
-    }),
-  );
+/** How often two frames of the same shape hang next to each other. */
+function countLookalikes(spots: readonly FrameSpot[], gap: number): number {
+  let count = 0;
+  for (const [i, a] of spots.entries()) {
+    for (let j = i + 1; j < spots.length; j++) {
+      const b = spots[j];
+      if (b && looksLike(a, b) && areNeighbours(a, b, gap + 3.5)) count++;
+    }
+  }
+  return count;
+}
+
+function areNeighbours(a: FrameSpot, b: FrameSpot, reach: number): boolean {
+  const apartX = Math.max(a.x - b.x - b.width, b.x - a.x - a.width);
+  const apartY = Math.max(a.y - b.y - b.height, b.y - a.y - a.height);
+  return (apartX < 0 && apartY < reach) || (apartY < 0 && apartX < reach);
 }
 
 function looksLike(a: FrameSpot, b: FrameSpot): boolean {
