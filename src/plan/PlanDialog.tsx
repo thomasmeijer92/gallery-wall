@@ -43,6 +43,15 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
     setIsOpen(true);
   };
 
+  const leave = async () => {
+    const sheet = dialog.current;
+    if (!sheet) return;
+    sheet.toggleAttribute("data-leaving", true);
+    await Promise.allSettled(sheet.getAnimations().map(({ finished }) => finished));
+    sheet.removeAttribute("data-leaving");
+    sheet.close();
+  };
+
   return (
     <>
       <div className="plan-open">
@@ -55,11 +64,16 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
         ref={dialog}
         aria-labelledby="plan-title"
         onClose={() => setIsOpen(false)}
+        onCancel={(event) => {
+          event.preventDefault();
+          void leave();
+        }}
         onPointerDown={({ target, currentTarget }) => {
           pressedOutside.current = target === currentTarget;
         }}
-        onClick={({ target, currentTarget }) => {
-          if (pressedOutside.current && target === currentTarget) dialog.current?.close();
+        onClick={({ target, currentTarget, detail }) => {
+          /** A browser counts a double click by its place, so a second click says 2 on whatever lies there by then. */
+          if (pressedOutside.current && target === currentTarget && detail === 1) void leave();
         }}
       >
         {isOpen && (
@@ -75,7 +89,7 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
                 className="button button-quiet plan-close"
                 type="button"
                 aria-label="Sluiten"
-                onClick={() => dialog.current?.close()}
+                onClick={() => void leave()}
               >
                 <svg className="icon" viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M5 5l10 10M15 5L5 15" />
