@@ -9,6 +9,7 @@ import { PictureControls } from "./panel/PictureControls";
 import { RoomColours } from "./panel/RoomColours";
 import { RoomControls } from "./panel/RoomControls";
 import { StyleControls } from "./panel/StyleControls";
+import { useTabStart } from "./panel/useTabStart";
 import { PlanDialog } from "./plan/PlanDialog";
 import { hangPictures } from "./pictures/hangPictures";
 import { matchFrames } from "./pictures/matchFrames";
@@ -16,6 +17,7 @@ import { useFileDrop } from "./pictures/useFileDrop";
 import { usePictures } from "./pictures/usePictures";
 import { CopyLinkButton } from "./share/CopyLinkButton";
 import { useLinkedDesign } from "./share/useLinkedDesign";
+import { usePlace } from "./share/usePlace";
 import { Stage } from "./Stage";
 import { Warning } from "./Warning";
 
@@ -30,7 +32,8 @@ const PANEL_TABS = [
 
 export function App() {
   const { design, wished, link, setDesign, wasBroken, forget } = useLinkedDesign();
-  const [tab, setTab] = useState<PanelTab>("layout");
+  const [tab, setTab] = usePlace<PanelTab>("tab", PANEL_TABS, () => "layout");
+  const { panel, bar, content } = useTabStart(tab);
   const [undo, setUndo] = useState<Design | null>(null);
   const { shown, layout, isUpToDate } = useSolvedDesign(design);
   const outfits = useMemo(() => dressFrames(layout?.frames ?? [], shown.look.frames), [layout, shown.look.frames]);
@@ -67,7 +70,7 @@ export function App() {
         onRoomFail={() => setRoomFailed(true)}
         onShuffle={() => changeHanging({ seed: design.hanging.seed + 1 })}
       />
-      <aside className="panel">
+      <aside className="panel" ref={panel}>
         <div className="panel-head">
           <h1 className="panel-title" ref={title} tabIndex={-1}>Gallery wall</h1>
           <CopyLinkButton link={link} />
@@ -82,10 +85,10 @@ export function App() {
             De kamer kon niet laden. Je ziet nu het vooraanzicht.
           </Warning>
         )}
-        <div className="panel-tabs">
+        <div className="panel-tabs" ref={bar}>
           <Tabs label="Instellingen" tabs={PANEL_TABS} selected={tab} onSelect={setTab} controls="settings" />
         </div>
-        <div className="settings" id="settings" role="tabpanel" aria-label={labelOf(PANEL_TABS, tab)}>
+        <div ref={content} className="settings" id="settings" role="tabpanel" aria-label={labelOf(PANEL_TABS, tab)}>
           {tab === "layout" && (
             <LayoutControls
               design={design}

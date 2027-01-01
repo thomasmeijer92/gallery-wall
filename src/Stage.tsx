@@ -7,6 +7,7 @@ import type { Layout } from "./layout/solve";
 import { Loading } from "./Loading";
 import type { Outfit } from "./look/dress";
 import type { Picture } from "./pictures/picture";
+import { usePlace } from "./share/usePlace";
 import { ShuffleIcon } from "./ShuffleIcon";
 
 const RoomView = lazy(() => import("./room/RoomView"));
@@ -33,7 +34,7 @@ interface StageProps {
 
 export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFail, onShuffle }: StageProps) {
   const [hasRoom, setHasRoom] = useState(() => canDrawRoom());
-  const [wanted, setWanted] = useState<View>(() => (canDrawRoom(QUICKLY) ? "room" : "front"));
+  const [wanted, setWanted] = usePlace<View>("view", VIEWS, () => (canDrawRoom(QUICKLY) ? "room" : "front"));
   const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
   const view = hasRoom ? wanted : "front";
 
