@@ -6,6 +6,7 @@ const wall: LayoutRequest = {
   maxWidth: 280,
   maxHeight: 110,
   idealHeight: 110,
+  height: null,
   gap: 5,
   rim: 3,
   formats: DEFAULT_FORMATS,
@@ -114,6 +115,18 @@ describe("the height of the block", () => {
 
   it("grows when the user asks for more frames than hang well in it", () => {
     for (const seed of seeds) expect(solve({ ...low, seed, pins: [total(25)] }).height).toBeGreaterThan(90);
+  });
+
+  it("is the nearest height that exists when the user sets it, and the counts follow", () => {
+    const { heights } = solve(low);
+    expect(heights.length).toBeGreaterThan(4);
+    for (const height of heights) {
+      const layout = solve({ ...low, height: height + 1 });
+      expect(Math.abs(layout.height - height)).toBeLessThan(3);
+      expect(layout.heights).toEqual(heights);
+    }
+    expect(solve({ ...low, height: -1000 }).height).toBe(heights[0]);
+    expect(solve({ ...low, height: 1000 }).limits.total.min).toBeGreaterThan(solve(low).limits.total.min);
   });
 
   it("does not trade the variety of the frames for a lower block", () => {

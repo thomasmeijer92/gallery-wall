@@ -33,6 +33,7 @@ describe("a link with a design in it", () => {
       },
       hanging: {
         clearance: 25,
+        headroom: 40,
         gap: 0,
         rim: 7,
         formats: ["10x15", "61x91"],
@@ -127,6 +128,16 @@ describe("a link that cannot be trusted", () => {
     );
     expect(design?.hanging.formats).toEqual(["30x40"]);
     expect(design?.hanging.pins).toEqual([]);
+  });
+
+  it("leaves the space up to the ceiling to the tool when the link is from before that choice", () => {
+    const design = decodeDesign(
+      linkWith((raw) => {
+        const { headroom: _, ...older } = EXAMPLE_DESIGN.hanging;
+        raw["hanging"] = older;
+      }),
+    );
+    expect(design).toEqual(EXAMPLE_DESIGN);
   });
 
   it("falls back to the formats of the tool when it knows none of them", () => {

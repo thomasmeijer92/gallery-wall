@@ -63,7 +63,18 @@ export function LayoutControls({ design, layout, isUpToDate, onChange }: LayoutC
           onChange={(value) => onChange({ clearance: value })}
         />
         <p className="note">{reachNote(underside, room.cot.mattress)}</p>
-        {layout && <p className="note">{middleNote(underside + layout.height / 2, room.ceiling)}</p>}
+        {layout && (
+          <>
+            <HeadroomSlider
+              layout={layout}
+              spaceAbove={room.ceiling - underside}
+              headroom={hanging.headroom}
+              isUpToDate={isUpToDate}
+              onChange={(headroom) => onChange({ headroom })}
+            />
+            <p className="note">{middleNote(underside + layout.height / 2, room.ceiling)}</p>
+          </>
+        )}
       </div>
     </>
   );
@@ -89,5 +100,47 @@ function CountSlider({ of, label, unit, layout, pins, onPin }: CountSliderProps)
     <PillSlider label={label} value={value} min={min} max={max} unit={unit} onChange={pin}>
       <LockButton subject={label} isLocked={isLocked} onToggle={() => (isLocked ? onPin(others) : pin(value))} />
     </PillSlider>
+  );
+}
+
+interface HeadroomSliderProps {
+  readonly layout: Layout;
+  /** From the underside of the gallery wall to the ceiling. */
+  readonly spaceAbove: number;
+  readonly headroom: number | null;
+  readonly isUpToDate: boolean;
+  readonly onChange: (headroom: number | null) => void;
+}
+
+/** Stops only at the heights that a block of these frames can have, so the number always matches the wall. */
+function HeadroomSlider({ layout, spaceAbove, headroom, isUpToDate, onChange }: HeadroomSliderProps) {
+  const spaces = layout.heights.map((height) => Math.round(spaceAbove - height)).reverse();
+  const wanted = headroom === null || isUpToDate ? spaceAbove - layout.height : headroom;
+  const stop = nearestIndex(spaces, wanted);
+  const read = (index: number) => spaces[index] ?? 0;
+  const isLocked = headroom !== null;
+  return (
+    <PillSlider
+      label="Ruimte tot het plafond"
+      value={stop}
+      min={0}
+      max={spaces.length - 1}
+      unit="cm"
+      read={read}
+      onChange={(index) => onChange(read(index))}
+    >
+      <LockButton
+        subject="Ruimte tot het plafond"
+        isLocked={isLocked}
+        onToggle={() => onChange(isLocked ? null : read(stop))}
+      />
+    </PillSlider>
+  );
+}
+
+function nearestIndex(values: readonly number[], wanted: number): number {
+  return values.reduce(
+    (best, value, i) => (Math.abs(value - wanted) < Math.abs((values[best] ?? 0) - wanted) ? i : best),
+    0,
   );
 }
