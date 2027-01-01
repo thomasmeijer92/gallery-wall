@@ -10,6 +10,7 @@ const LAYOUT: Layout = {
   gaps: { min: 5, max: 5 },
   pins: [],
   heights: [120],
+  hasOthers: true,
   counts: {
     total: [3, 5, 7, 8, 9],
     small: [0, 1, 2, 3, 4, 5],

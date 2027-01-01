@@ -33,6 +33,15 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
     }
   }
 
+  /** A small frame fills a column only together with more of its size, so then that size is there to choose as well. */
+  function chooseOwned(format: FormatId) {
+    const needsMore = FORMATS[format].sizeClass === "small";
+    changeHanging({
+      owned: { ...hanging.owned, format },
+      formats: FORMAT_IDS.filter((other) => hanging.formats.includes(other) || (needsMore && other === format)),
+    });
+  }
+
   return (
     <>
       <Group legend="Kamer">
@@ -85,7 +94,7 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
                   type="radio"
                   name="owned-format"
                   checked={format === hanging.owned.format}
-                  onChange={() => changeHanging({ owned: { ...hanging.owned, format } })}
+                  onChange={() => chooseOwned(format)}
                 />
                 {nameOf(format)}
               </label>

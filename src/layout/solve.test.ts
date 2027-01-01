@@ -52,14 +52,29 @@ describe("a straight, aligned block", () => {
 });
 
 describe("the frames the user already has", () => {
-  it("are in every layout, one on each half of the wall", () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const { frames, width } = solve({ seed });
-      const owned = frames.filter((frame) => frame.owned);
-      expect(owned.map((frame) => frame.format)).toEqual(["50x70", "50x70"]);
-      const centres = owned.map((frame) => frame.x + frame.width / 2);
-      expect(Math.min(...centres)).toBeLessThan(width / 2);
-      expect(Math.max(...centres)).toBeGreaterThan(width / 2);
+  it("are in every layout, one on each half of the wall, with others between them", () => {
+    for (const change of [{}, { idealHeight: 75, pins: [total(6)] }]) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const { frames, width, gaps } = solve({ seed, ...change });
+        const owned = frames.filter((frame) => frame.owned);
+        expect(owned.map((frame) => frame.format)).toEqual(["50x70", "50x70"]);
+        const centres = owned.map((frame) => frame.x + frame.width / 2);
+        expect(Math.min(...centres)).toBeLessThan(width / 2);
+        expect(Math.max(...centres)).toBeGreaterThan(width / 2);
+        const between = Math.max(...owned.map(({ x }) => x)) - Math.min(...owned.map((frame) => frame.x + frame.width));
+        expect(between).toBeGreaterThan(2 * gaps.max);
+      }
+    }
+  });
+
+  it("fill a block together with more of their size when they are small, and do not hang in a strip", () => {
+    const formats = [...DEFAULT_FORMATS, "10x15"] as const;
+    for (const format of ["10x15", "13x18", "21x30"] as const) {
+      for (const count of [1, 2]) {
+        const { frames, height } = solve({ idealHeight: 75, formats, owned: { format, count } });
+        expect(height).toBeGreaterThan(60);
+        expect(frames.filter((frame) => frame.owned)).toHaveLength(count);
+      }
     }
   });
 
@@ -191,6 +206,21 @@ describe("the seed", () => {
       const mixes = Array.from({ length: 10 }, (_, seed) => JSON.stringify(solve({ maxWidth, idealHeight: 75, seed }).mix));
       for (const [i, mix] of mixes.entries()) expect(mix).not.toBe(mixes[i + 1]);
     }
+  });
+
+  it("brings another layout for every number of frames, unless that layout is the only one", () => {
+    const narrow = { maxWidth: 200, idealHeight: 75 };
+    const alone: number[] = [];
+    for (const count of solve(narrow).counts.total) {
+      const layouts = Array.from({ length: 6 }, (_, seed) => solve({ ...narrow, seed, pins: [total(count)] }));
+      const looks = layouts.map(({ frames }) => JSON.stringify(frames));
+      const repeats = looks.filter((look, i) => look === looks[i + 1]).length;
+      const isAlone = layouts.every((layout) => !layout.hasOthers);
+      expect(repeats).toBe(isAlone ? 5 : 0);
+      if (isAlone) alone.push(count);
+    }
+    expect(alone).toContain(5);
+    expect(alone).not.toContain(6);
   });
 });
 

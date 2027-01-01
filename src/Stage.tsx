@@ -43,6 +43,8 @@ export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFa
     onRoomFail();
   };
 
+  const shuffleLabel = layout?.hasOthers ? "Andere indeling" : "Enige indeling";
+
   const show = (next: View) => {
     setWanted(next);
     if (next === "room") setHasSeenRoom(true);
@@ -82,9 +84,15 @@ export function Stage({ design, layout, outfits, pictures, isReceiving, onRoomFa
         <div className="stage-bar">
           {hasRoom && <Tabs label="Weergave" tabs={VIEWS} selected={view} onSelect={show} controls="view" />}
           {layout && (
-            <button className="button stage-shuffle" type="button" aria-label="Andere indeling" onClick={onShuffle}>
+            <button
+              className="button stage-shuffle"
+              type="button"
+              aria-label={shuffleLabel}
+              aria-disabled={!layout.hasOthers}
+              onClick={layout.hasOthers ? onShuffle : undefined}
+            >
               <ShuffleIcon />
-              <span>Andere indeling</span>
+              <span>{shuffleLabel}</span>
             </button>
           )}
         </div>

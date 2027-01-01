@@ -234,6 +234,14 @@ button {
   }
 }
 
+/* The text on the button says why there is nothing to press for. */
+.button[aria-disabled="true"] {
+  background: var(--track);
+  color: var(--ink-soft);
+  cursor: default;
+  scale: none;
+}
+
 .icon {
   width: 1.125rem;
   height: 1.125rem;
