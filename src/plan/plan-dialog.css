@@ -94,6 +94,11 @@
   background: var(--paper);
 }
 
+/* The bar is always in view. Without this the sheet scrolls to bring its buttons below the room that it keeps for the bar. */
+.plan-bar .button {
+  scroll-margin-top: -9.25rem;
+}
+
 .plan-title {
   flex: 1 1 0;
   font-size: 1.125rem;
