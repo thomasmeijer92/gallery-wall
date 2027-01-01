@@ -22,7 +22,10 @@ export function hangPictures(
   const hung = new Map<string, Picture>();
   const free = new Set(frames);
   const taken: PlacedFrame[] = [];
-  for (const picture of inTurn(pictures, seed).slice(0, frames.length)) {
+  const turns = inTurn(pictures, seed);
+  /** In a wall of one frame the first picture has no other place to go to, so the next one takes over. */
+  const isStuck = frames.length === 1 && frames[0]?.id === leaves && turns.length > 1;
+  for (const picture of isStuck ? turns.slice(1, 2) : turns.slice(0, frames.length)) {
     const isFirst = taken.length === 0;
     const frame = cheapest(
       free,

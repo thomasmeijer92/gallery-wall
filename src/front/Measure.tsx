@@ -15,8 +15,8 @@ interface MeasureProps {
   readonly labelAt?: number;
 }
 
-const TICK_PX = 5;
-const LABEL_PX = { width: 54, height: 30, widthWithWords: 126 };
+export const TICK_PX = 5;
+export const LABEL_PX = { width: 54, height: 30, widthWithWords: 126 };
 
 /** A line with its length on it. It stays away when the label does not fit on the line. */
 export function Measure({ from, to, cmPerPixel, label = "", hasLevelLabel = false, labelAt = 0.5 }: MeasureProps) {
