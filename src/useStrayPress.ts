@@ -36,6 +36,7 @@ export function useStrayPress() {
       if (skips) {
         event.stopPropagation();
         event.preventDefault();
+        skips = event.type !== "click";
       } else if (event.type === "click") {
         const taken = event.target.closest(TAKEN);
         last = taken && { ...press, on: taken };
