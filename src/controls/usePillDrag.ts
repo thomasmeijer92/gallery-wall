@@ -95,9 +95,9 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
 
   /** A transition starts over with every move of the pointer, and then it never gets anywhere. */
   function catchUp(clientX: number, grabbed: Drag) {
-    if (!pill.current) return;
-    const now = getComputedStyle(pill.current);
-    const from = Number(now.getPropertyValue("--share")) + Number(now.getPropertyValue("--behind"));
+    if (!pill.current || !mostLabel.current) return;
+    const now = getComputedStyle(mostLabel.current);
+    const from = Number(now.getPropertyValue("--place")) + Number(now.getPropertyValue("--behind"));
     follow(clientX, grabbed);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     pill.current.animate({ "--behind": [from - share.current, 0] }, CATCH_UP);
