@@ -101,6 +101,7 @@
   fill: var(--on-wall);
   font-size: calc(var(--cm-per-px) * 13px);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   paint-order: stroke;
   stroke: var(--wall);
   stroke-linejoin: round;

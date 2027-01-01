@@ -1,5 +1,6 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { clampTo, type Limit } from "../design/limits";
+import { FieldHead } from "./FieldHead";
 import { readCm } from "./number";
 import "./number-field.css";
 
@@ -17,7 +18,7 @@ const SHIFT_STEPS = 10;
 /** A measurement in whole centimetres. It takes what you type when you press enter or leave, never while you type. */
 export function NumberField({ label, value, wished, limit, onChange }: NumberFieldProps) {
   const id = useId();
-  const limitId = useId();
+  const hintId = useId();
   const [draft, setDraft] = useState<string | null>(null);
 
   function commit() {
@@ -44,14 +45,7 @@ export function NumberField({ label, value, wished, limit, onChange }: NumberFie
 
   return (
     <div className="number-field">
-      <div className="number-head">
-        <label htmlFor={id}>{label}</label>
-        {wished !== value && (
-          <span className="number-limit" id={limitId}>
-            {wished > value ? `max ${value}` : `min ${value}`}
-          </span>
-        )}
-      </div>
+      <FieldHead inputId={id} label={label} hintId={hintId} hint={limitNote(wished, value)} />
       <div className="number-box">
         <input
           id={id}
@@ -64,7 +58,7 @@ export function NumberField({ label, value, wished, limit, onChange }: NumberFie
           aria-valuemax={limit.max}
           aria-valuenow={value}
           aria-valuetext={`${value} cm`}
-          aria-describedby={wished === value ? undefined : limitId}
+          aria-describedby={hintId}
           value={draft ?? String(value)}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
@@ -76,4 +70,9 @@ export function NumberField({ label, value, wished, limit, onChange }: NumberFie
       </div>
     </div>
   );
+}
+
+function limitNote(wished: number, value: number): string | null {
+  if (wished === value) return null;
+  return wished > value ? `max ${value}` : `min ${value}`;
 }

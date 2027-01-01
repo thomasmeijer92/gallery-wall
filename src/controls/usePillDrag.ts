@@ -16,7 +16,6 @@ interface Drag {
   /** The finger came down to stop the page that was still gliding, so letting go is no tap. */
   readonly stopsScroll: boolean;
   readonly gripOffset: number;
-  readonly startValue: number;
   /** A finger that may still be on its way to scroll the page. It changes nothing until it goes sideways. */
   readonly isUndecidedTouch: boolean;
 }
@@ -141,7 +140,6 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
           startY: event.clientY,
           stopsScroll: event.timeStamp - scrolledAt.current < GLIDE_MS,
           gripOffset: isOnGrip ? distance : 0,
-          startValue: value,
           isUndecidedTouch,
         };
         setIsDragging(true);
@@ -168,10 +166,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
       },
       onPointerCancel(event: PointerEvent<HTMLDivElement>) {
         if (drag.current?.pointerId !== event.pointerId) return;
-        const { startValue } = drag.current;
         release();
-        draw(shareOf(startValue, scale), "settle");
-        if (startValue !== value) onChange(startValue);
       },
     },
   };

@@ -4,6 +4,7 @@ import { withUnit } from "../design/centimetres";
 import type { Design } from "../design/design";
 import { limitOf } from "../design/limits";
 import { reachNote } from "../design/reach";
+import { nameOf } from "../layout/formats";
 import type { Layout } from "../layout/solve";
 import type { Outfit } from "../look/dress";
 import { hangingPlan, type HangingPlan } from "./hangingPlan";
@@ -201,7 +202,7 @@ function GroupList({ groups }: { readonly groups: readonly FrameGroup[] }) {
         <li key={`${group.format}-${group.edge}-${group.colour}`}>
           <span className="plan-count">{`${group.count}×`}</span>
           <span className="plan-swatch" style={{ background: group.colour }} aria-hidden="true" />
-          {`${group.format.replace("x", "×")} cm, ${lookName(group)}`}
+          {`${nameOf(group.format)} cm, ${lookName(group)}`}
         </li>
       ))}
     </ul>

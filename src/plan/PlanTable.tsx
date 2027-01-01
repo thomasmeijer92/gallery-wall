@@ -1,4 +1,5 @@
 import { centimetres } from "../design/centimetres";
+import { nameOf } from "../layout/formats";
 import type { Outfit } from "../look/dress";
 import type { HangingPlan, PlannedFrame } from "./hangingPlan";
 import { lookName } from "./shoppingList";
@@ -71,7 +72,7 @@ export function PlanTable({ plan: { frames, levelLine }, outfits }: PlanTablePro
 }
 
 function sizeOf({ format, left, right, bottom, top }: PlannedFrame): string {
-  const size = format.replace("x", "×");
+  const size = nameOf(format);
   if (top - bottom > right - left) return `${size} staand`;
   if (top - bottom < right - left) return `${size} liggend`;
   return size;

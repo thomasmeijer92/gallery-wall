@@ -34,6 +34,11 @@ export const DEFAULT_FORMATS: readonly FormatId[] = [
   "70x100",
 ];
 
+/** The size the way people write it, such as 50×70. */
+export function nameOf(format: FormatId): string {
+  return format.replace("x", "×");
+}
+
 export function isFormatId(value: unknown): value is FormatId {
   return typeof value === "string" && Object.hasOwn(FORMATS, value);
 }

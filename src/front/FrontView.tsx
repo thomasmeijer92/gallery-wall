@@ -1,6 +1,7 @@
 import { memo, useMemo, type CSSProperties } from "react";
 import { describeWall } from "../design/describeWall";
 import { centreOf, socketsOf, undersideOf, type Design } from "../design/design";
+import { nameOf } from "../layout/formats";
 import type { Layout, PlacedFrame } from "../layout/solve";
 import { contour, FACE_WIDTH, toPath } from "../look/contour";
 import type { Outfit } from "../look/dress";
@@ -136,7 +137,7 @@ function FrameFront({ frame, outfit: { colour, edge, motif, paper }, picture, cm
               rx={SIZE_LABEL_PX.height / 2}
               fill={picture ? "#ffffff" : paper}
             />
-            <text y={-SIZE_LABEL_PX.height / 2}>{format.replace("x", "×")}</text>
+            <text y={-SIZE_LABEL_PX.height / 2}>{nameOf(format)}</text>
           </g>
         )}
       </g>
