@@ -134,16 +134,23 @@ describe("the height of the block", () => {
     for (const seed of seeds) expect(solve({ ...low, seed, pins: [total(25)] }).height).toBeGreaterThan(90);
   });
 
-  it("is the nearest height that exists when the user sets it, and the counts follow", () => {
-    const { heights } = solve(low);
-    expect(heights.length).toBeGreaterThan(4);
-    for (const height of heights) {
-      const layout = solve({ ...low, height: height + 1 });
-      expect(Math.abs(layout.height - height)).toBeLessThan(3);
-      expect(layout.heights).toEqual(heights);
+  it("is the height that the user sets, for every height that a layout offers", () => {
+    for (const gap of [0, 3, 7, 10, 15]) {
+      const { heights } = solve({ ...low, gap });
+      expect(heights.length).toBeGreaterThan(4);
+      for (const height of heights) {
+        const layout = solve({ ...low, gap, height });
+        expect(layout.height).toBeCloseTo(height);
+        expect(layout.heights).toEqual(heights);
+      }
     }
-    expect(solve({ ...low, height: -1000 }).height).toBe(heights[0]);
-    expect(solve({ ...low, height: 1000 }).counts.total[0]).toBeGreaterThan(solve(low).counts.total[0] ?? NaN);
+  });
+
+  it("is the nearest height that exists when the user asks for another, and the counts follow", () => {
+    const { heights, counts } = solve(low);
+    expect(solve({ ...low, height: -1000 }).height).toBeCloseTo(heights[0] ?? NaN);
+    expect(solve({ ...low, height: 1000 }).height).toBeGreaterThanOrEqual(heights.at(-1) ?? NaN);
+    expect(solve({ ...low, height: 1000 }).counts.total[0]).toBeGreaterThan(counts.total[0] ?? NaN);
   });
 
   it("does not trade the variety of the frames for a lower block", () => {
