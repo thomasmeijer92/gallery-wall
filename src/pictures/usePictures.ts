@@ -6,6 +6,8 @@ import { pictureStore } from "./store";
 
 export interface Pictures {
   readonly pictures: readonly Picture[];
+  /** The pictures above and the files that are still being read. */
+  readonly expectedCount: number;
   readonly division: Division;
   /** How far the new files are. Both are 0 when there is nothing to read. */
   readonly reading: Progress;
@@ -28,14 +30,12 @@ export interface Progress {
   readonly total: number;
 }
 
-const AT_REST: Progress = { done: 0, total: 0 };
-
 /** Holds the pictures of the visitor. They stay on this device, so they are no part of the design. */
 export function usePictures(): Pictures {
   const [pictures, setPictures] = useState<readonly Picture[]>([]);
   const [beforeRemoval, setBeforeRemoval] = useState<readonly Picture[]>([]);
   const [division, setDivision] = useState(keptDivision);
-  const [reading, setReading] = useState(AT_REST);
+  const [reading, setReading] = useState<Progress>({ done: 0, total: 0 });
   const [unreadable, setUnreadable] = useState<readonly string[]>([]);
   const [areKept, setAreKept] = useState(true);
   const [store] = useState(pictureStore);
@@ -69,14 +69,16 @@ export function usePictures(): Pictures {
         fresh.push(pictureFrom(stored));
         void keep([stored]);
       } else failed.push(file.name);
-      setReading(({ done, total }) => (done + 1 < total ? { done: done + 1, total } : AT_REST));
+      setReading(({ done, total }) => ({ done: done + 1, total }));
     }
+    setReading(({ done, total }) => ({ done: done - files.length, total: total - files.length }));
     setPictures((old) => [...old, ...fresh]);
     setUnreadable((old) => [...new Set([...old, ...failed])]);
   }
 
   return {
     pictures,
+    expectedCount: pictures.length + reading.total,
     division,
     reading,
     unreadable,

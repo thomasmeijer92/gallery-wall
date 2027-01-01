@@ -19,7 +19,8 @@ interface PictureControlsProps {
 const MOST_NAMES = 3;
 
 export function PictureControls({ pictures, hanging, match, onMatchFrames, onDivide }: PictureControlsProps) {
-  const { pictures: all, reading, unreadable, areKept, canRestore } = pictures;
+  const { pictures: all, expectedCount, reading, unreadable, areKept, canRestore } = pictures;
+  const isEmpty = all.length === 0;
   const addControl = useRef<HTMLInputElement>(null);
 
   /** Keeps the keyboard in the list of thumbnails, which the removed button would otherwise leave. */
@@ -49,9 +50,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
       <p className="note">
         <span role="status">{reading.total > 0 ? "Foto’s inlezen…" : countNote(all.length, hanging)}</span>
         {reading.total > 0 && ` ${reading.done} van ${reading.total}`}
-        {reading.total === 0 && all.length === 0 && (
-          <span className="pictures-drag"> Je kunt ze ook op de muur slepen.</span>
-        )}
+        {expectedCount === 0 && <span className="pictures-drag"> Je kunt ze ook op de muur slepen.</span>}
       </p>
       {unreadable.length > 0 && (
         <div className="pictures-message" role="alert">
@@ -65,7 +64,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
           </button>
         </div>
       )}
-      {all.length > 0 && (
+      {expectedCount > 0 && (
         <ul className="thumbs" aria-label="Je foto’s">
           {all.map((picture) => (
             <li key={picture.id} className="thumb">
@@ -85,12 +84,20 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
               </button>
             </li>
           ))}
+          {Array.from({ length: reading.total }, (_, place) => (
+            <li key={place} className="thumb" aria-hidden="true" />
+          ))}
         </ul>
       )}
       <div className="control-group">
-        {all.length > 0 && (
+        {expectedCount > 0 && (
           <div className="button-row">
-            <button className="button button-quiet" type="button" onClick={onDivide}>
+            <button
+              className="button button-quiet"
+              type="button"
+              aria-disabled={isEmpty}
+              onClick={isEmpty ? undefined : onDivide}
+            >
               Wissel foto’s
             </button>
             {match && (
@@ -100,17 +107,18 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
                 aria-disabled={match.isMade}
                 onClick={match.isMade ? undefined : onMatchFrames}
               >
-                {match.count === all.length ? "Evenveel lijsten als foto’s" : "Meer lijsten"}
+                {match.count === expectedCount ? "Evenveel lijsten als foto’s" : "Meer lijsten"}
               </button>
             )}
           </div>
         )}
         <div className="button-row">
-          {all.length > 0 && (
+          {expectedCount > 0 && (
             <button
               className="button button-quiet"
               type="button"
-              onClick={() => handOver(addControl, () => pictures.remove(all))}
+              aria-disabled={isEmpty}
+              onClick={isEmpty ? undefined : () => handOver(addControl, () => pictures.remove(all))}
             >
               Alles verwijderen
             </button>
