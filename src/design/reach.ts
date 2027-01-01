@@ -1,7 +1,7 @@
 import { withUnit } from "./centimetres";
 
-/** Mean vertical grip reach of boys, rounded to whole centimetres. Source: DINBelg 2005, https://www.dinbelg.be */
-const GRIP_REACH = { two: 99, three: 110 } as const;
+/** Mean vertical grip reach of boys and girls, in whole centimetres. Source: DINBelg 2005, https://www.dinbelg.be */
+const GRIP_REACH = { two: 100, three: 110 } as const;
 
 /**
  * Says how the underside of the gallery wall compares to what a child reaches from the mattress. It never calls the
