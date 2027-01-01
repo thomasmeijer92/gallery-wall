@@ -11,7 +11,8 @@ import { cropFor } from "../pictures/crop";
 import type { Picture } from "../pictures/picture";
 import { CotFront } from "./CotFront";
 import { FrontMeasures } from "./FrontMeasures";
-import { useCmPerPixel } from "./useCmPerPixel";
+import { frontPicture } from "./frontPicture";
+import { usePixelSize } from "./usePixelSize";
 import "./front-view.css";
 
 interface FrontViewProps {
@@ -22,7 +23,6 @@ interface FrontViewProps {
   readonly pictures: ReadonlyMap<string, Picture>;
 }
 
-const MARGIN = { side: 12, top: 10, floor: 16 };
 const FAR = 2000;
 const SKIRTING = 7;
 const SOCKET = { size: 8, height: 30 };
@@ -31,16 +31,15 @@ const SIZE_LABEL_PX = { width: 38, height: 16, bottom: 3, leastSheet: 68 };
 /** The wall seen straight from the front, to scale. One unit in the drawing is one centimetre. */
 export const FrontView = memo(function FrontView({ design, layout, outfits, pictures }: FrontViewProps) {
   const { room, hanging, look } = design;
-  const width = room.wallWidth + 2 * MARGIN.side;
-  const height = room.ceiling + MARGIN.top + MARGIN.floor;
-  const { svg, cmPerPixel } = useCmPerPixel(width, height);
+  const { svg, size } = usePixelSize();
+  const { x, y, width, height, cmPerPixel } = frontPicture(room, size);
   const underside = undersideOf(room, hanging);
 
   return (
     <svg
       ref={svg}
       className="front-view"
-      viewBox={`${-MARGIN.side} ${-MARGIN.top} ${width} ${height}`}
+      viewBox={`${x} ${y} ${width} ${height}`}
       preserveAspectRatio="xMidYMin"
       style={{ "--cm-per-px": cmPerPixel, "--wall": look.wall, "--on-wall": readableOn(look.wall) } as CSSProperties}
       role="img"

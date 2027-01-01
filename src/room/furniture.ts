@@ -1,9 +1,9 @@
+import { insideOf } from "../design/cot";
 import { centreOf, type Room } from "../design/design";
 import type { Triple } from "../light/triple";
 import type { Part } from "./surface";
 
-const COT = { post: 4.5, rail: 4.2, railDepth: 2.4, slat: 2, slatDepth: 1.3, every: 8.6, bottomRail: 20, fromWall: 3 };
-const MATTRESS = { thick: 13, aboveRail: 2 };
+const COT = { post: 4.5, rail: 4.2, railDepth: 2.4, slat: 2, slatDepth: 1.3, every: 8.6, fromWall: 3 };
 
 /** Where the cot stands on the floor. */
 export function cotPlace(room: Room) {
@@ -17,8 +17,7 @@ export function cotParts(room: Room): readonly Part[] {
   const { post, rail, railDepth, slat, slatDepth, every } = COT;
   const { left, right, back, front } = cotPlace(room);
   const wood = (min: Triple, max: Triple, radius = 0.5): Part => ({ min, max, finish: "beech", radius });
-  const underside = Math.max(0, mattress - MATTRESS.thick);
-  const bottomRail = Math.min(COT.bottomRail, Math.max(0, underside - MATTRESS.aboveRail));
+  const { underside, bottomRail } = insideOf(room.cot);
   const slatFrom = bottomRail + rail;
   const slatTo = height - rail;
 

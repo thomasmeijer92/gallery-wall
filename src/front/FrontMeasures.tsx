@@ -1,4 +1,4 @@
-import { centreOf, undersideOf, type Design } from "../design/design";
+import { centreOf, socketsOf, undersideOf, type Design } from "../design/design";
 import type { Layout } from "../layout/solve";
 import { Measure } from "./Measure";
 
@@ -9,6 +9,7 @@ interface FrontMeasuresProps {
 }
 
 const OFFSET_PX = 15;
+/** What a label takes up above the block: the line for the width, and the text around it. */
 const LABEL_ABOVE_PX = 27;
 
 export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }: FrontMeasuresProps) {
@@ -20,11 +21,17 @@ export function FrontMeasures({ design: { room, hanging }, layout, cmPerPixel }:
   const topY = bottomY - layout.height;
   const railY = room.ceiling - room.cot.height;
   const beside = left - offset;
-  const isAtSocket = Math.abs(right + offset - room.to) < offset;
+  const isAtSocket = socketsOf(room).includes(room.to) && Math.abs(right + offset - room.to) < offset;
   const opposite = (isAtSocket ? room.to : right) + offset;
   return (
     <g className="measures" aria-hidden="true">
-      <Measure from={{ x: beside, y: 0 }} to={{ x: beside, y: topY }} cmPerPixel={cmPerPixel} hasLevelLabel />
+      <Measure
+        from={{ x: beside, y: 0 }}
+        to={{ x: beside, y: topY }}
+        cmPerPixel={cmPerPixel}
+        labelAt={Math.min(0.5, 1 - (LABEL_ABOVE_PX * cmPerPixel) / topY)}
+        hasLevelLabel
+      />
       {topY > LABEL_ABOVE_PX * cmPerPixel && (
         <Measure from={{ x: left, y: topY - offset }} to={{ x: right, y: topY - offset }} cmPerPixel={cmPerPixel} />
       )}
