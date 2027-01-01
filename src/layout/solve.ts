@@ -3,7 +3,7 @@ import { nearest } from "../nearest";
 import { appeal, mixCost, type Wall } from "./appeal";
 import { buildBlocks, countFrames, overlap, type Block, type Flex, type Mix, type Range } from "./blocks";
 import { optionsPerHeight, type HeightOption } from "./columns";
-import { FORMAT_IDS, type FormatId, type SizeClass } from "./formats";
+import { FORMAT_IDS, needsCompany, type FormatId, type SizeClass } from "./formats";
 import { place, type FrameSpot, type Placement } from "./place";
 import { seededRandom, type Random } from "./random";
 import { remember } from "./remember";
@@ -185,7 +185,7 @@ const candidatesOnce = remember<readonly Candidate[]>(REMEMBERED_ROOMS);
 function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] {
   const { maxWidth, maxHeight, rim, owned } = request;
   const formats = FORMAT_IDS.filter((id) => request.formats.includes(id) || (owned.count > 0 && id === owned.format));
-  const mayAddOwned = request.formats.includes(owned.format);
+  const mayAddOwned = request.formats.includes(owned.format) || needsCompany(owned.format);
   const ownedFormat = owned.count > 0 ? owned.format : null;
   return candidatesOnce([maxWidth, maxHeight, gap, rim, formats, ownedFormat, owned.count, mayAddOwned], () => {
     let candidates: readonly Candidate[] = [];

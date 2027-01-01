@@ -3,7 +3,7 @@ import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
-import { FORMATS, FORMAT_IDS, nameOf, type FormatId } from "../layout/formats";
+import { FORMATS, FORMAT_IDS, nameOf, needsCompany, type FormatId } from "../layout/formats";
 import "./room-controls.css";
 
 interface RoomControlsProps {
@@ -33,14 +33,8 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
     }
   }
 
-  /** A small frame fills a column only together with more of its size, so then that size is there to choose as well. */
-  function chooseOwned(format: FormatId) {
-    const needsMore = FORMATS[format].sizeClass === "small";
-    changeHanging({
-      owned: { ...hanging.owned, format },
-      formats: FORMAT_IDS.filter((other) => hanging.formats.includes(other) || (needsMore && other === format)),
-    });
-  }
+  /** A size that takes part whatever the user chooses, because the user already has frames of it. */
+  const needed = hanging.owned.count > 0 && needsCompany(hanging.owned.format) ? hanging.owned.format : null;
 
   return (
     <>
@@ -94,7 +88,7 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
                   type="radio"
                   name="owned-format"
                   checked={format === hanging.owned.format}
-                  onChange={() => chooseOwned(format)}
+                  onChange={() => changeHanging({ owned: { ...hanging.owned, format } })}
                 />
                 {nameOf(format)}
               </label>
@@ -106,11 +100,21 @@ export function RoomControls({ design, wished, onChange, undo, onUndoChange }: R
         <div className="formats">
           {FORMAT_IDS.map((format) => (
             <label key={format} className="format">
-              <input type="checkbox" checked={hanging.formats.includes(format)} onChange={() => toggleFormat(format)} />
+              <input
+                type="checkbox"
+                checked={hanging.formats.includes(format) || format === needed}
+                disabled={format === needed}
+                onChange={() => toggleFormat(format)}
+              />
               {nameOf(format)}
             </label>
           ))}
         </div>
+        {needed && (
+          <p className="note">
+            {nameOf(needed)} doet altijd mee, want die heb je al. Zo klein hangt alleen mooi met meer van dezelfde maat.
+          </p>
+        )}
         <PillSlider
           label="Rand links en rechts samen"
           value={hanging.rim}

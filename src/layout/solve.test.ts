@@ -79,12 +79,14 @@ describe("the frames the user already has", () => {
   });
 
   it("fill a block together with more of their size when they are small, and do not hang in a strip", () => {
-    const formats = [...DEFAULT_FORMATS, "10x15"] as const;
     for (const format of ["10x15", "13x18", "21x30"] as const) {
-      for (const count of [1, 2]) {
-        const { frames, height } = solve({ idealHeight: 75, formats, owned: { format, count } });
-        expect(height).toBeGreaterThan(60);
-        expect(frames.filter((frame) => frame.owned)).toHaveLength(count);
+      const others = DEFAULT_FORMATS.filter((other) => other !== format);
+      for (const formats of [others, [...others, format]]) {
+        for (const count of [1, 2]) {
+          const { frames, height } = solve({ idealHeight: 75, formats, owned: { format, count } });
+          expect(height).toBeGreaterThan(60);
+          expect(frames.filter((frame) => frame.owned)).toHaveLength(count);
+        }
       }
     }
   });

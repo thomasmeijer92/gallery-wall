@@ -32,6 +32,11 @@ export const DEFAULT_FORMATS: readonly FormatId[] = [
   "70x100",
 ];
 
+/** Whether a frame is so small that it fills a column only together with more of its size. */
+export function needsCompany(format: FormatId): boolean {
+  return FORMATS[format].long < 20;
+}
+
 /** The size the way people write it, such as 50×70. */
 export function nameOf(format: FormatId): string {
   return format.replace("x", "×");

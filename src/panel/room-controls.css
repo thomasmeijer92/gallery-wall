@@ -66,6 +66,16 @@
   color: var(--ink);
 }
 
+/* A size that takes part whatever the visitor chooses. The note under the sizes says why. */
+.format:has(:disabled) {
+  background: var(--track);
+  scale: none;
+}
+
+.format input:disabled {
+  cursor: default;
+}
+
 .format:has(:focus-visible) {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
@@ -90,5 +100,10 @@
 
   .format:has(:checked) {
     border-color: Highlight;
+  }
+
+  .format:has(:disabled) {
+    border-color: GrayText;
+    color: GrayText;
   }
 }
