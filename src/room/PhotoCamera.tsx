@@ -1,11 +1,10 @@
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect } from "react";
 import type { Room } from "../design/design";
+import { GARDEN_BEHIND_WALL } from "./Outdoors";
 import { composePhoto } from "./photo";
 
 const NEAR = 20;
-/** The garden outside the window goes on this far behind the gallery wall. */
-const BEHIND_WALL = 600;
 
 /** Looks straight at the gallery wall, so that the frames keep their shape while the rest of the room gets depth. */
 export function PhotoCamera({ room }: { readonly room: Room }) {
@@ -24,7 +23,7 @@ export function PhotoCamera({ room }: { readonly room: Room }) {
       (top - y) * scale,
       (bottom - y) * scale,
       NEAR,
-      distance + BEHIND_WALL,
+      distance + GARDEN_BEHIND_WALL,
     );
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     invalidate();

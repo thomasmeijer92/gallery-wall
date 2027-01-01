@@ -9,6 +9,9 @@ interface OutdoorsProps {
 }
 
 const SUN_DISTANCE = 600;
+const GARDEN = { wide: 1400, high: 1500, x: -160, y: 120, z: 100 };
+/** How far the garden outside the window goes on behind the gallery wall. */
+export const GARDEN_BEHIND_WALL = GARDEN.wide / 2 - GARDEN.z;
 
 /** The sun, and a bright garden that is out of focus. */
 export function Outdoors({ room, surroundings }: OutdoorsProps) {
@@ -51,8 +54,8 @@ export function Outdoors({ room, surroundings }: OutdoorsProps) {
           args={[-reach, reach, reach, -reach, 10, SUN_DISTANCE + 2 * reach]}
         />
       </directionalLight>
-      <mesh position={[-160, 120, 100]} rotation-y={Math.PI / 2} material={garden}>
-        <planeGeometry args={[1400, 1500]} />
+      <mesh position={[GARDEN.x, GARDEN.y, GARDEN.z]} rotation-y={Math.PI / 2} material={garden}>
+        <planeGeometry args={[GARDEN.wide, GARDEN.high]} />
       </mesh>
     </>
   );

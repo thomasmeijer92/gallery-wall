@@ -1,5 +1,6 @@
 import type { Room } from "../design/design";
 import { plus, type Triple } from "../light/triple";
+import { tileOf } from "./paint";
 import { composePhoto } from "./photo";
 import { evenly, turned, type Ring } from "./shapes";
 import type { Surface } from "./surface";
@@ -14,7 +15,7 @@ const CLOSEST = 0.33;
 /** A smaller lamp than this share of a full one looks like a toy. */
 const LEAST_SIZE = 0.6;
 /** Centimetres of wicker around the shade, however wide it is, so that the weave closes. */
-export const GIRTH = 128;
+const GIRTH = 4 * tileOf("wicker")[0];
 
 export interface Lamp {
   readonly ceiling: Triple;

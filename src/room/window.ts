@@ -1,12 +1,12 @@
 import type { Room, RoomWindow } from "../design/design";
-import type { WindowOpening } from "../light/windowOpening";
+import { SLAT, type WindowOpening } from "../light/windowOpening";
 import { cotPlace } from "./furniture";
 import type { Part } from "./surface";
 
 /** The window sits this far back in the wall. */
 export const REVEAL = 16;
 const FRAME = { depth: 7, border: 6.5, post: 10, rail: 9, railAt: 0.34 };
-const BLIND = { covers: 0.48, inset: 1.5, from: -8, to: -3, slat: 0.32, every: 4.4, stack: 9, stackEvery: 0.75, tape: 2.6 };
+const BLIND = { covers: 0.48, inset: 1.5, from: -3 - SLAT.depth, to: -3, slat: 0.32, stack: 9, stackEvery: 0.75, tape: 2.6 };
 /** With no nose at all, the front of the sill would lie in the wall and show through it. */
 const SILL = { thick: 3, nose: 4, leastNose: 0.3, wider: 3 };
 
@@ -53,7 +53,7 @@ export function windowParts(opening: WindowOpening, nose = SILL.nose): readonly 
     max: [BLIND.to, y + BLIND.slat, far - BLIND.inset],
     finish: "blind",
   });
-  const slats = Math.floor((top - 4 - blind - BLIND.stack * BLIND.stackEvery) / BLIND.every);
+  const slats = Math.floor((top - 4 - blind - BLIND.stack * BLIND.stackEvery) / SLAT.every);
   const width = far - near;
   return [
     bar(bottom, glass.bottom, near, far),
@@ -71,7 +71,7 @@ export function windowParts(opening: WindowOpening, nose = SILL.nose): readonly 
     { min: [BLIND.from - 1, top - 5, near + 1], max: [BLIND.to + 1, top - 0.5, far - 1], finish: "blind", radius: 0.4 },
     { min: [BLIND.from, blind - 2.2, near + BLIND.inset], max: [BLIND.to, blind, far - BLIND.inset], finish: "blind", radius: 0.4 },
     ...Array.from({ length: BLIND.stack }, (_, i) => slat(blind + i * BLIND.stackEvery)),
-    ...Array.from({ length: Math.max(0, slats) }, (_, i) => slat(top - 5 - (i + 1) * BLIND.every)),
+    ...Array.from({ length: Math.max(0, slats) }, (_, i) => slat(top - 5 - (i + 1) * SLAT.every)),
     ...[0.16, 0.84].map(
       (share): Part => ({
         min: [BLIND.to + 0.1, blind, near + width * share - BLIND.tape / 2],

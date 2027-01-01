@@ -7,7 +7,7 @@ import type { Surface } from "./surface";
 
 const CURTAIN = { narrowest: 15, widest: 62, fold: 12.5, swing: 4.6, away: 8.5, floor: 1.2, rail: 1 };
 /** From the wall to the deepest fold. */
-const REACH = 14.5;
+export const CURTAIN_REACH = 14.5;
 /** Folds that are pressed flatter than this no longer look like a curtain. */
 const FLATTEST = 0.5;
 
@@ -25,7 +25,7 @@ export function curtainSurface(room: Room, near: number): { surface: Surface; so
   const from = Math.max(3, to - CURTAIN.widest);
   const width = to - from;
   const cot = cotPlace(room);
-  const pressed = from < cot.front ? Math.min(1, cot.left / REACH) : 1;
+  const pressed = from < cot.front ? Math.min(1, cot.left / CURTAIN_REACH) : 1;
   if (width < CURTAIN.narrowest || pressed < FLATTEST) return null;
   const { floor, rail } = CURTAIN;
   const [swing, away] = [CURTAIN.swing * pressed, CURTAIN.away * pressed];

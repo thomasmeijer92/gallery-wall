@@ -13,6 +13,7 @@ import {
   type Texture,
 } from "three";
 import type { Look } from "../design/design";
+import { SLAT } from "../light/windowOpening";
 import type { PaintName } from "./paint";
 
 export type FinishName =
@@ -149,6 +150,7 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 #define SHADOW_LOOKS 24
+#define HIDDEN_PER_SLOPE ${(SLAT.depth / SLAT.every).toFixed(4)}
 #include <common>
 #include <bsdfs>
 #include <lights_pars_begin>
@@ -197,7 +199,7 @@ float throughWindow(vec3 from, vec3 ray, float spread) {
   open *= band(glass.x, glass.z, at.x, soft) * band(glass.y, glass.w, at.y, soft);
   open *= 1.0 - band(post.x, post.y, at.x, soft);
   open *= 1.0 - band(post.y, glass.z, at.x, soft) * band(rail.x, rail.y, at.y, soft);
-  float slats = max(0.0, 1.0 - abs(ray.y / ray.x) * 1.14);
+  float slats = max(0.0, 1.0 - abs(ray.y / ray.x) * HIDDEN_PER_SLOPE);
   return open * mix(1.0, slats, smoothstep(blind - soft, blind + soft, at.y));
 }
 
