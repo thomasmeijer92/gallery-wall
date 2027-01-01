@@ -6,6 +6,7 @@ import { FrontView } from "./front/FrontView";
 import type { Layout } from "./layout/solve";
 import { Loading } from "./Loading";
 import type { Outfit } from "./look/dress";
+import type { Picture } from "./pictures/picture";
 import { ShuffleIcon } from "./ShuffleIcon";
 
 const RoomView = lazy(() => import("./room/RoomView"));
@@ -21,10 +22,12 @@ interface StageProps {
   readonly design: Design;
   readonly layout: Layout | null;
   readonly outfits: ReadonlyMap<string, Outfit>;
+  /** The picture that hangs in a frame, by frame id. The others keep their motif. */
+  readonly pictures: ReadonlyMap<string, Picture>;
   readonly onShuffle: () => void;
 }
 
-export function Stage({ design, layout, outfits, onShuffle }: StageProps) {
+export function Stage({ design, layout, outfits, pictures, onShuffle }: StageProps) {
   const [hasRoom, setHasRoom] = useState(() => canDrawRoom());
   const [wanted, setWanted] = useState<View>(() => (canDrawRoom(QUICKLY) ? "room" : "front"));
   const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
@@ -43,14 +46,20 @@ export function Stage({ design, layout, outfits, onShuffle }: StageProps) {
             <div className="stage-picture" hidden={view !== "room"}>
               <Boundary onFail={() => setHasRoom(false)}>
                 <Suspense fallback={<Loading />}>
-                  <RoomView design={design} layout={layout} outfits={outfits} isShown={view === "room"} />
+                  <RoomView
+                    design={design}
+                    layout={layout}
+                    outfits={outfits}
+                    pictures={pictures}
+                    isShown={view === "room"}
+                  />
                 </Suspense>
               </Boundary>
             </div>
           )}
           {view === "front" && (
             <div className="stage-picture">
-              <FrontView design={design} layout={layout} outfits={outfits} />
+              <FrontView design={design} layout={layout} outfits={outfits} pictures={pictures} />
             </div>
           )}
         </div>

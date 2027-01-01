@@ -5,6 +5,7 @@ import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout } from "../layout/solve";
 import { Loading } from "../Loading";
 import type { Outfit } from "../look/dress";
+import type { Picture } from "../pictures/picture";
 import { newSurroundings } from "./finishes";
 import { HangingFrame } from "./HangingFrame";
 import { Outdoors } from "./Outdoors";
@@ -17,12 +18,13 @@ interface RoomViewProps {
   readonly design: Design;
   readonly layout: Layout | null;
   readonly outfits: ReadonlyMap<string, Outfit>;
+  readonly pictures: ReadonlyMap<string, Picture>;
   /** The room stands still while another view is in front of it. */
   readonly isShown: boolean;
 }
 
 /** The room as a photo from one fixed place. One unit in the scene is one centimetre. */
-export default function RoomView({ design, layout, outfits, isShown }: RoomViewProps) {
+export default function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps) {
   const [isLit, setLit] = useState(false);
   const [restarts, setRestarts] = useState(0);
   const showLight = useCallback(() => setLit(true), []);
@@ -48,7 +50,7 @@ export default function RoomView({ design, layout, outfits, isShown }: RoomViewP
         role="img"
         aria-label={`De kamer met ${layout?.frames.length ?? 0} lijsten boven het bedje`}
       >
-        <Scene design={design} layout={layout} outfits={outfits} onLit={showLight} />
+        <Scene design={design} layout={layout} outfits={outfits} pictures={pictures} onLit={showLight} />
       </Canvas>
       {!isLit && <Loading />}
     </>
@@ -59,7 +61,7 @@ interface SceneProps extends Omit<RoomViewProps, "isShown"> {
   readonly onLit: () => void;
 }
 
-function Scene({ design: { room: wanted, hanging, look }, layout, outfits, onLit }: SceneProps) {
+function Scene({ design: { room: wanted, hanging, look }, layout, outfits, pictures, onLit }: SceneProps) {
   const renderer = useThree((state) => state.gl);
   const textures = useMemo(() => paintTextures(renderer), [renderer]);
   const surroundings = useMemo(newSurroundings, []);
@@ -81,8 +83,9 @@ function Scene({ design: { room: wanted, hanging, look }, layout, outfits, onLit
       <group position={[fromLeft, undersideOf(room, hanging), 0]}>
         {layout?.frames.map((frame) => {
           const outfit = outfits.get(frame.id);
+          const picture = pictures.get(frame.id) ?? null;
           const shared = { fromLeft, textures, surroundings };
-          return outfit && <HangingFrame key={frame.id} frame={frame} outfit={outfit} {...shared} />;
+          return outfit && <HangingFrame key={frame.id} frame={frame} outfit={outfit} picture={picture} {...shared} />;
         })}
       </group>
     </>

@@ -1,0 +1,128 @@
+.pictures {
+  display: grid;
+  gap: 1.125rem;
+  align-content: start;
+  min-height: 11rem;
+  border-radius: 1rem;
+  outline: 2px dashed transparent;
+  outline-offset: 0.5rem;
+  transition: outline-color 160ms var(--ease-out);
+}
+
+.pictures-over {
+  outline-color: var(--ink);
+}
+
+.pictures-add {
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.pictures-add input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pictures-add:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pictures .button-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.pictures .button-row .button {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.pictures-message {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  background: var(--track);
+}
+
+.pictures-message .button {
+  justify-self: start;
+  background: var(--paper);
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  background: var(--track);
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.thumb-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.thumb-remove::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.22);
+  transition: scale 160ms var(--ease-out);
+}
+
+.thumb-remove .icon {
+  grid-area: 1 / 1;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--ink);
+}
+
+.thumb-remove:active::before {
+  scale: 0.92;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .thumb-remove:hover::before {
+    background: #f2f2f2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pictures,
+  .thumb-remove::before {
+    transition: none;
+  }
+}

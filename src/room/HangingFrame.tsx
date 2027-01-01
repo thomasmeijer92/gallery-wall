@@ -5,10 +5,11 @@ import type { PlacedFrame } from "../layout/solve";
 import { isWood, PLAIN_WOOD } from "../look/colours";
 import { FACE_WIDTH, reliefOf, type EdgeStyle } from "../look/contour";
 import type { Outfit } from "../look/dress";
+import type { Picture } from "../pictures/picture";
 import { surfaceMaterial, type Surroundings } from "./finishes";
 import { depthOf, frameGeometry, LIP } from "./frameGeometry";
-import { motifTexture } from "./motifTexture";
 import { tileOf, type PaintName } from "./paint";
+import { Print } from "./Print";
 import { SoftShadow, type ShadowLayer } from "./SoftShadow";
 
 interface HangingFrameProps {
@@ -16,15 +17,16 @@ interface HangingFrameProps {
   /** From the left corner of the wall to the left side of the whole block. */
   readonly fromLeft: number;
   readonly outfit: Outfit;
+  /** Hangs in the frame instead of its motif. */
+  readonly picture: Picture | null;
   readonly textures: Record<PaintName, Texture>;
   readonly surroundings: Surroundings;
 }
 
-export function HangingFrame({ frame, fromLeft, outfit, textures, surroundings }: HangingFrameProps) {
-  const { colour, edge, motif, paper } = outfit;
+export function HangingFrame({ frame, fromLeft, outfit, picture, textures, surroundings }: HangingFrameProps) {
+  const { colour, edge } = outfit;
   const { width, height } = frame;
   const face = FACE_WIDTH[edge];
-  const sheet = { width: width - 2 * face, height: height - 2 * face };
   const depth = depthOf(width, height);
   const middle = fromLeft + frame.x + width / 2;
   const shadow = useMemo(() => shadowOf(depth, middle, edge), [depth, middle, edge]);
@@ -44,19 +46,7 @@ export function HangingFrame({ frame, fromLeft, outfit, textures, surroundings }
     return material;
   }, [colour, textures, surroundings]);
 
-  const picture = useMemo(() => {
-    const texture = motifTexture(motif, paper, sheet.width, sheet.height);
-    return surfaceMaterial({ colour: "#ffffff", texture, tile: [1, 1], gloss: 0.035, blur: 0.07, surroundings, light: "wall" });
-  }, [motif, paper, sheet.width, sheet.height, surroundings]);
-
   useEffect(() => () => wood.dispose(), [wood]);
-  useEffect(
-    () => () => {
-      picture.uniforms["paint"]?.value.dispose();
-      picture.dispose();
-    },
-    [picture],
-  );
 
   return (
     <group ref={useGlide(frame.x + width / 2, frame.y + height / 2)}>
@@ -64,9 +54,15 @@ export function HangingFrame({ frame, fromLeft, outfit, textures, surroundings }
         <SoftShadow width={width} height={height} layers={shadow} />
       </group>
       <mesh geometry={frameGeometry(width, height, edge)} material={wood} castShadow receiveShadow />
-      <mesh position-z={depth - LIP} material={picture} receiveShadow>
-        <planeGeometry args={[sheet.width, sheet.height]} />
-      </mesh>
+      <group position-z={depth - LIP}>
+        <Print
+          width={width - 2 * face}
+          height={height - 2 * face}
+          outfit={outfit}
+          picture={picture}
+          surroundings={surroundings}
+        />
+      </group>
     </group>
   );
 }

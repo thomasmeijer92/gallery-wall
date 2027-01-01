@@ -143,6 +143,7 @@ const FRAGMENT = /* glsl */ `
 precision highp sampler2DArray;
 uniform vec3 colour;
 uniform sampler2D paint;
+uniform vec2 start;
 uniform vec2 tile;
 uniform float gloss;
 uniform float blur;
@@ -212,7 +213,7 @@ vec3 lightOnWall(vec3 facing) {
 void main() {
   vec3 facing = normalize(vFacing) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 toEye = normalize(cameraPosition - vPlace);
-  vec3 surface = colour * texture2D(paint, vUv / tile).rgb;
+  vec3 surface = colour * texture2D(paint, start + vUv / tile).rgb;
   #ifdef BAKED
   vec3 light = vLight;
   #else
@@ -232,22 +233,25 @@ void main() {
 interface SurfaceOptions extends Pick<Finish, "gloss" | "blur" | "twoSided"> {
   /** Multiplied with the texture. You can also set it later. */
   readonly colour?: string;
-  readonly texture: Texture;
+  readonly texture: Texture | null;
   /** Size of one tile of the texture, in the unit of the texture coordinates. */
   readonly tile: readonly [number, number];
+  /** Where in the tile the surface starts, from 0 to 1. */
+  readonly start?: readonly [number, number];
   readonly surroundings: Surroundings;
   /** Light that is known for every point, or light that follows from the place on the gallery wall. */
   readonly light: "baked" | "wall";
 }
 
 export function surfaceMaterial(options: SurfaceOptions) {
-  const { colour = "#ffffff", texture, tile, gloss, blur, twoSided, surroundings, light } = options;
+  const { colour = "#ffffff", texture, tile, start = [0, 0], gloss, blur, twoSided, surroundings, light } = options;
   return new ShaderMaterial({
     defines: light === "baked" ? { BAKED: "" } : {},
     uniforms: {
       ...UniformsUtils.clone(UniformsLib.lights),
       colour: { value: new Color(colour) },
       paint: { value: texture },
+      start: { value: new Vector2(...start) },
       tile: { value: new Vector2(...tile) },
       gloss: { value: gloss },
       blur: { value: blur },
