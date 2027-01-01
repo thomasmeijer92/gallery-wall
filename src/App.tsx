@@ -1,17 +1,13 @@
-import { useDeferredValue, useMemo, useState } from "react";
-import { EXAMPLE_DESIGN, layoutRequestFor, type Hanging } from "./design/design";
+import { useState } from "react";
+import { EXAMPLE_DESIGN, type Hanging } from "./design/design";
+import { useSolvedDesign } from "./design/useSolvedDesign";
 import { FrontView } from "./front/FrontView";
-import { solveLayout } from "./layout/solve";
 import { LayoutControls } from "./panel/LayoutControls";
 import { ShuffleIcon } from "./ShuffleIcon";
 
 export function App() {
   const [design, setDesign] = useState(EXAMPLE_DESIGN);
-  const shown = useDeferredValue(design);
-  const layout = useMemo(
-    () => solveLayout(layoutRequestFor(shown.room, shown.hanging)),
-    [shown.room, shown.hanging],
-  );
+  const { shown, layout, isUpToDate } = useSolvedDesign(design);
 
   const changeHanging = (change: Partial<Hanging>) =>
     setDesign((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
@@ -39,7 +35,7 @@ export function App() {
           room={design.room}
           hanging={design.hanging}
           layout={layout}
-          isUpToDate={shown.hanging === design.hanging}
+          isUpToDate={isUpToDate}
           onChange={changeHanging}
         />
       </aside>
