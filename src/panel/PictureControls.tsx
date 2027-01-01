@@ -31,9 +31,9 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
     pictures.remove([picture], event.detail > 1);
   }
 
-  /** Hands the keyboard over before the button that was pressed goes away. */
-  function handOver(to: RefObject<HTMLElement | null>, act: () => void) {
-    to.current?.focus();
+  /** Hands the keyboard over before the button that was pressed goes away. Under a pointer the page stays put. */
+  function handOver({ detail }: MouseEvent, act: () => void) {
+    addControl.current?.focus({ preventScroll: detail > 0 });
     act();
   }
 
@@ -58,7 +58,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
           <button
             className="button button-quiet"
             type="button"
-            onClick={() => handOver(addControl, pictures.forgetUnreadable)}
+            onClick={(event) => handOver(event, pictures.forgetUnreadable)}
           >
             Oké
           </button>
@@ -118,7 +118,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
               className="button button-quiet"
               type="button"
               aria-disabled={isEmpty}
-              onClick={isEmpty ? undefined : () => handOver(addControl, () => pictures.remove(all))}
+              onClick={isEmpty ? undefined : (event) => handOver(event, () => pictures.remove(all))}
             >
               Alles verwijderen
             </button>
@@ -127,7 +127,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
             <button
               className="button button-quiet"
               type="button"
-              onClick={() => handOver(addControl, pictures.restore)}
+              onClick={(event) => handOver(event, pictures.restore)}
             >
               Ongedaan maken
             </button>
