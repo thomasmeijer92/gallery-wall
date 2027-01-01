@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Boundary } from "./Boundary";
 import { canDrawRoom } from "./canDrawRoom";
 import { labelOf, Tabs } from "./controls/Tabs";
@@ -32,9 +32,20 @@ interface StageProps {
   readonly hasRoom: boolean;
   readonly onRoomFail: () => void;
   readonly onShuffle: () => void;
+  readonly children: ReactNode;
 }
 
-export function Stage({ design, layout, outfits, pictures, isReceiving, hasRoom, onRoomFail, onShuffle }: StageProps) {
+export function Stage({
+  design,
+  layout,
+  outfits,
+  pictures,
+  isReceiving,
+  hasRoom,
+  onRoomFail,
+  onShuffle,
+  children,
+}: StageProps) {
   const [wanted, setWanted] = usePlace<View>("view", VIEWS, () => (canDrawRoom(QUICKLY) ? "room" : "front"));
   const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
   const view = hasRoom ? wanted : "front";
@@ -79,6 +90,7 @@ export function Stage({ design, layout, outfits, pictures, isReceiving, hasRoom,
         {isReceiving && <p className="stage-drop">Laat los om je foto’s op te hangen</p>}
         <div className="stage-bar">
           {hasRoom && <Tabs label="Weergave" tabs={VIEWS} selected={view} onSelect={show} controls="view" />}
+          {children}
           {layout && (
             <button
               className="button stage-shuffle"

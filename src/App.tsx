@@ -54,13 +54,14 @@ export function App() {
   const [room, setRoom] = useState<"works" | "failed" | "impossible">(() => (canDrawRoom() ? "works" : "impossible"));
   const [isRoomNewsClosed, setRoomNewsClosed] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
+  const focusTitle = () => title.current?.focus({ preventScroll: true });
   const close = (hide: () => void) => () => {
     hide();
-    title.current?.focus();
+    focusTitle();
   };
   /** The tabs above the picture go away with the room, also while the keyboard is on one of them. */
   const loseRoom = () => {
-    if (document.activeElement?.closest("main [role=tablist]")) title.current?.focus();
+    if (document.activeElement?.closest("main [role=tablist]")) focusTitle();
     setRoom("failed");
   };
 
@@ -82,17 +83,7 @@ export function App() {
         hasRoom={room === "works"}
         onRoomFail={loseRoom}
         onShuffle={shuffle}
-      />
-      <aside className="panel" ref={panel}>
-        <div className="panel-head">
-          <h1 className="panel-title" ref={title} tabIndex={-1}>Gallery wall</h1>
-          <CopyLinkButton link={link} />
-        </div>
-        {wasBroken && (
-          <Warning onClose={close(forget)}>
-            Deze link werkt niet, misschien mist er een stuk. Je ziet nu het voorbeeld.
-          </Warning>
-        )}
+      >
         {room === "failed" && !isRoomNewsClosed && (
           <Warning onRetry={() => window.location.reload()} onClose={close(() => setRoomNewsClosed(true))}>
             De kamer kon niet laden. Je ziet nu het vooraanzicht.
@@ -101,6 +92,17 @@ export function App() {
         {room === "impossible" && !isRoomNewsClosed && (
           <Warning onClose={close(() => setRoomNewsClosed(true))}>
             Deze browser kan de kamer niet tekenen, misschien staat 3D uit. Je ziet nu het vooraanzicht.
+          </Warning>
+        )}
+      </Stage>
+      <aside className="panel" ref={panel}>
+        <div className="panel-head">
+          <h1 className="panel-title" ref={title} tabIndex={-1}>Gallery wall</h1>
+          <CopyLinkButton link={link} />
+        </div>
+        {wasBroken && (
+          <Warning onClose={close(forget)}>
+            Deze link werkt niet, misschien mist er een stuk. Je ziet nu het voorbeeld.
           </Warning>
         )}
         <div className="panel-body">
