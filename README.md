@@ -33,7 +33,8 @@ for every pull request.
 or all of them after a change in the settings or in a shared test helper.
 
 Every night GitHub also runs `npm run gate:time`. It compares the gate with that of an earlier commit on the same machine
-and fails when the gate has become more than a fifth slower.
+and fails when the gate has become more than a fifth slower. In a copy without this history, first put a commit of your
+own in `scripts/gate-time.mjs`.
 
 ## Licence
 
