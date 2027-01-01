@@ -33,7 +33,9 @@ export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onU
           <RoomNumber design={design} wished={wished} of="wallWidth" label="Breedte" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="depth" label="Diepte" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="ceiling" label="Plafond" onChange={onChange} />
-          <p className="note room-wide">Meet de breedte langs de muur waar de lijsten komen.</p>
+          <p className="note room-wide">
+            Meet de breedte langs de muur waar de lijsten komen. De diepte zie je alleen in de kamer.
+          </p>
         </div>
       </Group>
       <Group legend="Plek voor de lijsten">
@@ -49,7 +51,9 @@ export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onU
           <RoomNumber design={design} wished={wished} of="cotDepth" label="Diepte" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="cotHeight" label="Bovenrand" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="mattress" label="Matras" onChange={onChange} />
-          <p className="note room-wide">Bovenrand en matras zijn hoogtes vanaf de vloer.</p>
+          <p className="note room-wide">
+            Bovenrand en matras zijn hoogtes vanaf de vloer. De diepte zie je alleen in de kamer.
+          </p>
         </div>
       </Group>
       <Group legend="Raam">
@@ -58,7 +62,9 @@ export function RoomControls({ design, wished, hasOnlyOwned, onChange, undo, onU
           <RoomNumber design={design} wished={wished} of="windowWidth" label="Breedte" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="sill" label="Vensterbank" onChange={onChange} />
           <RoomNumber design={design} wished={wished} of="windowHeight" label="Hoogte" onChange={onChange} />
-          <p className="note room-wide">Het raam zit in de muur links, op deze afstand van de muur met de lijsten.</p>
+          <p className="note room-wide">
+            Het raam zie je alleen in de kamer. Het zit in de muur links, op deze afstand van de muur met de lijsten.
+          </p>
         </div>
       </Group>
       <Group legend="Lijsten die je al hebt">

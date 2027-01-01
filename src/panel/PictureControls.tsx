@@ -41,7 +41,7 @@ export function PictureControls({ pictures, hanging, betterCount, onMatchFrames,
         <p className="note" role="status">
           {areKept
             ? "Je foto’s blijven op dit apparaat en gaan niet mee in de link."
-            : "Je browser kan niet al je foto’s bewaren. Na dit bezoek kunnen ze weg zijn."}
+            : "Je browser kan niet al je foto’s bewaren. Na dit bezoek kunnen ze weg zijn. Ze gaan ook niet mee in de link."}
         </p>
       </div>
       <p className="note">

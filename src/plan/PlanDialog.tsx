@@ -166,7 +166,7 @@ function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
 
       <section className="plan-section">
         <h3>De muur</h3>
-        <PlanDrawing design={design} plan={plan} />
+        <PlanDrawing design={design} layout={layout} plan={plan} />
         <p className="note">
           {`Blok van ${withUnit(block.right - block.left)} breed en ${withUnit(block.top - block.bottom)} hoog. ` +
             `De onderkant hangt op ${withUnit(levelLine)} boven de vloer en het midden op ${withUnit(middle)}.`}
