@@ -1,6 +1,12 @@
-@property --share {
+@property --place {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --shown {
+  syntax: "<number>";
+  inherits: false;
   initial-value: 0;
 }
 
@@ -28,7 +34,6 @@
   --inset: 0.3125rem;
   --fill-least: calc(22em / 3);
   --grip-inset: calc(17em / 18);
-  --shown: clamp(0, var(--share) + var(--behind, 0), 1);
   position: relative;
   height: 3.5rem;
   border-radius: 999px;
@@ -41,12 +46,6 @@
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  transition: --share 280ms var(--ease-out);
-}
-
-.pill[data-motion="track"],
-.pill[data-motion="at-once"] {
-  transition: none;
 }
 
 .pill[data-dragging] {
@@ -65,6 +64,18 @@
 
 .pill:has(.pill-input:disabled) :is(.pill-max, .pill-grip) {
   visibility: hidden;
+}
+
+.pill-max,
+.pill-fill,
+.pill-grip {
+  --place: var(--share);
+  --shown: clamp(0, var(--place) + var(--behind, 0), 1);
+  transition: --place 280ms var(--ease-out);
+}
+
+.pill:is([data-motion="track"], [data-motion="at-once"]) :is(.pill-max, .pill-fill, .pill-grip) {
+  transition: none;
 }
 
 .pill-max {
@@ -196,7 +207,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill,
+  .pill-max,
+  .pill-fill,
+  .pill-grip,
   .pill-grip::before,
   .rolling-place {
     transition: none;
