@@ -4,8 +4,9 @@ import { appeal, mixCost, type Wall } from "./appeal";
 import { buildBlocks, countFrames, overlap, type Block, type Flex, type Mix, type Range } from "./blocks";
 import { optionsPerHeight, type HeightOption } from "./columns";
 import { FORMAT_IDS, type FormatId, type SizeClass } from "./formats";
-import { place, type Placement, type Rect } from "./place";
+import { place, type FrameSpot, type Placement } from "./place";
 import { seededRandom, type Random } from "./random";
+import { remember } from "./remember";
 
 export type Counted = "total" | SizeClass;
 
@@ -34,9 +35,8 @@ export interface LayoutRequest {
 }
 
 /** Measured from the bottom left corner of the block. */
-export interface PlacedFrame extends Rect {
+export interface PlacedFrame extends FrameSpot {
   readonly id: string;
-  readonly format: FormatId;
   readonly owned: boolean;
 }
 
@@ -79,13 +79,38 @@ const CLOSE_CALL = 0.3;
 const WHIM = 2;
 /** Two heights of a block look the same when they are closer than this, and so do two places of a frame. */
 const LOOKS_THE_SAME = 3;
-const REMEMBERED_WALLS = 6;
+const REMEMBERED_ROOMS = 6;
+const REMEMBERED_WALLS = 16;
 const SLIM_COLUMN = 40;
 const LEAST_PLAY = 1;
 const MOST_PLAY = 3;
 const HARD_TO_SEE_SHARE = 0.2;
 
+/** Finds a layout for all the wishes. When the wall in view already meets the last one, it stays as it is. */
 export function solveLayout(request: LayoutRequest): Layout | null {
+  const fresh = wallOnce(request, () => hang(request));
+  const inView = fresh && wallInView(request);
+  return inView ? { ...inView, counts: fresh.counts, hasOthers: fresh.hasOthers } : fresh;
+}
+
+/** The layout without one of the wishes, when it meets that one too. So a visitor can lock any number in view. */
+function wallInView(request: LayoutRequest): Layout | null {
+  const { height, pins } = request;
+  if (height !== null) {
+    const free = solveLayout({ ...request, height: null });
+    if (free && Math.round(height - free.height) === 0) return free;
+  }
+  const newest = pins.at(-1);
+  if (newest) {
+    const before = solveLayout({ ...request, pins: pins.slice(0, -1) });
+    if (before && countOf(before.mix, newest.of) === newest.count) return { ...before, pins: [...before.pins, newest] };
+  }
+  return null;
+}
+
+const wallOnce = remember<Layout | null>(REMEMBERED_WALLS);
+
+function hang(request: LayoutRequest): Layout | null {
   const gap = flexGap(request.gap);
   const everything = candidatesFor(request, gap);
   if (everything.length === 0) return null;
@@ -133,28 +158,24 @@ function flexGap(gap: number): Flex {
   return { min: Math.max(0, gap - play), ideal: gap, max: gap + play };
 }
 
-const remembered = new Map<string, readonly Candidate[]>();
+const candidatesOnce = remember<readonly Candidate[]>(REMEMBERED_ROOMS);
 
 function candidatesFor(request: LayoutRequest, gap: Flex): readonly Candidate[] {
   const { maxWidth, maxHeight, rim, owned } = request;
   const formats = FORMAT_IDS.filter((id) => request.formats.includes(id) || (owned.count > 0 && id === owned.format));
   const mayAddOwned = request.formats.includes(owned.format);
-  const key = JSON.stringify([maxWidth, maxHeight, gap, rim, formats, owned.count > 0 && { ...owned, mayAddOwned }]);
-  const known = remembered.get(key);
-  if (known) return known;
-  let candidates: readonly Candidate[] = [];
-  for (const { ownedPerBlock, fewestFrames } of HANGING_RULES) {
-    if (tallestOf(candidates) >= Math.min(STRIP.height, STRIP.shareOfWall * maxHeight)) break;
-    const ownedFormat = owned.count > 0 ? owned.format : null;
-    const blocks = buildBlocks({ formats, rim, gap, maxHeight, owned: ownedFormat, ownedPerBlock });
-    const space = { maxWidth, gap, owned: owned.count, mayAddOwned, fewestFrames };
-    const found = optionsPerHeight(blocks, space).flatMap((option) => option.mixes.map((mix) => ({ mix, option })));
-    if (tallestOf(found) > tallestOf(candidates)) candidates = found;
-  }
-  remembered.set(key, candidates);
-  const [oldest] = remembered.keys();
-  if (remembered.size > REMEMBERED_WALLS && oldest !== undefined) remembered.delete(oldest);
-  return candidates;
+  const ownedFormat = owned.count > 0 ? owned.format : null;
+  return candidatesOnce([maxWidth, maxHeight, gap, rim, formats, ownedFormat, owned.count, mayAddOwned], () => {
+    let candidates: readonly Candidate[] = [];
+    for (const { ownedPerBlock, fewestFrames } of HANGING_RULES) {
+      if (tallestOf(candidates) >= Math.min(STRIP.height, STRIP.shareOfWall * maxHeight)) break;
+      const blocks = buildBlocks({ formats, rim, gap, maxHeight, owned: ownedFormat, ownedPerBlock });
+      const space = { maxWidth, gap, owned: owned.count, mayAddOwned, fewestFrames };
+      const found = optionsPerHeight(blocks, space).flatMap((option) => option.mixes.map((mix) => ({ mix, option })));
+      if (tallestOf(found) > tallestOf(candidates)) candidates = found;
+    }
+    return candidates;
+  });
 }
 
 function tallestOf(candidates: readonly Candidate[]): number {
@@ -190,16 +211,17 @@ function goodWays(tries: readonly { readonly placement: Placement; readonly scor
   const least = (ranked[0]?.score ?? 0) - WHIM;
   const ways: Placement[] = [];
   for (const { placement, score } of ranked) {
-    if (score >= least && !ways.some((way) => looksTheSame(way, placement))) ways.push(placement);
+    if (score >= least && !ways.some((way) => looksTheSame(way.spots, placement.spots))) ways.push(placement);
   }
   return ways;
 }
 
-function looksTheSame(one: Placement, other: Placement): boolean {
+/** Whether every frame of one wall has a frame of the same size at the same place on the other. */
+export function looksTheSame(one: readonly FrameSpot[], other: readonly FrameSpot[]): boolean {
   const isNear = (a: number, b: number) => Math.abs(a - b) < LOOKS_THE_SAME;
-  return one.spots.every((a) =>
-    other.spots.some((b) => a.format === b.format && isNear(a.width, b.width) && isNear(a.x, b.x) && isNear(a.y, b.y)),
-  );
+  const hasTwin = (a: FrameSpot) =>
+    other.some((b) => a.format === b.format && isNear(a.width, b.width) && isNear(a.x, b.x) && isNear(a.y, b.y));
+  return one.length === other.length && one.every(hasTwin);
 }
 
 function honour(pins: readonly Pin[], candidates: readonly Candidate[]) {

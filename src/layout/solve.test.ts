@@ -130,6 +130,23 @@ describe("the numbers the user sets", () => {
     expect(layout.pins).toEqual([{ of: "small", count: 12 }]);
   });
 
+  it("leave the wall as it is when they are the numbers in view", () => {
+    for (const gap of [2, 5, 9]) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const seen = { gap, seed, idealHeight: 75 };
+        const { mix, frames, height } = solve(seen);
+        expect(solve({ ...seen, height: 140 - Math.round(140 - height) }).frames).toEqual(frames);
+        const pins: Pin[] = [];
+        for (const of of ["large", "total", "small", "medium"] as const) {
+          pins.push({ of, count: countOf(mix, of) });
+          const locked = solve({ ...seen, pins });
+          expect(locked.frames).toEqual(frames);
+          expect(locked.pins).toEqual(pins);
+        }
+      }
+    }
+  });
+
   it("move to the nearest number that fits", () => {
     const { counts } = solve();
     expect(solve({ pins: [total(99)] }).frames).toHaveLength(Math.max(...counts.total));
