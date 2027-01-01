@@ -2,11 +2,10 @@ import { useMemo, useState } from "react";
 import { Tabs } from "./controls/Tabs";
 import { EXAMPLE_DESIGN, type Hanging } from "./design/design";
 import { useSolvedDesign } from "./design/useSolvedDesign";
-import { FrontView } from "./front/FrontView";
 import { dressFrames, type FrameStyle } from "./look/dress";
 import { LayoutControls } from "./panel/LayoutControls";
 import { StyleControls } from "./panel/StyleControls";
-import { ShuffleIcon } from "./ShuffleIcon";
+import { Stage } from "./Stage";
 
 type PanelTab = "layout" | "style";
 
@@ -27,27 +26,12 @@ export function App() {
 
   return (
     <div className="app">
-      <main className="stage">
-        <div className="stage-view">
-          <FrontView design={shown} layout={layout} outfits={outfits} />
-          {layout ? (
-            <div className="stage-bar">
-              <button
-                className="button"
-                type="button"
-                onClick={() => changeHanging({ seed: design.hanging.seed + 1 })}
-              >
-                <ShuffleIcon />
-                Andere indeling
-              </button>
-            </div>
-          ) : (
-            <p className="stage-note" role="status">
-              De lijsten die je al hebt passen hier niet. Geef de muur meer ruimte of hang ze lager boven het bedje.
-            </p>
-          )}
-        </div>
-      </main>
+      <Stage
+        design={shown}
+        layout={layout}
+        outfits={outfits}
+        onShuffle={() => changeHanging({ seed: design.hanging.seed + 1 })}
+      />
       <aside className="panel">
         <h1 className="panel-title">Gallery wall</h1>
         <div className="panel-tabs">
