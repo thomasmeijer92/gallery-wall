@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import type { Design } from "../design/design";
+import { reachNote } from "../design/reach";
 import type { Layout } from "../layout/solve";
-import type { EdgeStyle } from "../look/contour";
 import type { Outfit } from "../look/dress";
 import { centimetres } from "./centimetres";
 import { hangingPlan, SCREW_UNDER_TOP, type HangingPlan } from "./hangingPlan";
 import { PlanDrawing } from "./PlanDrawing";
 import { PlanTable } from "./PlanTable";
-import { shoppingList, type FrameGroup } from "./shoppingList";
+import { lookName, shoppingList, type FrameGroup } from "./shoppingList";
 import "./plan-dialog.css";
 
 interface PlanDialogProps {
@@ -16,20 +16,7 @@ interface PlanDialogProps {
   readonly outfits: ReadonlyMap<string, Outfit>;
 }
 
-const EDGE_NAMES: Record<EdgeStyle, string> = {
-  straight: "strakke rand",
-  wavy: "golfrand",
-  ribbed: "ribbelrand",
-};
-
 const TITLE = "Boodschappenlijst en ophangplan";
-
-const SAFETY = [
-  "Gebruik twee schroeven per lijst en pluggen die bij je muur passen.",
-  "Kies lijsten met een kunststof voorkant in plaats van glas.",
-  "Trek stevig aan elke lijst voordat het kind eronder slaapt.",
-  "Controleer de bevestiging daarna af en toe opnieuw.",
-];
 
 /**
  * The button under the settings, with the shopping list and the hanging plan behind it. The plan is in the page
@@ -67,7 +54,7 @@ export function PlanDialog({ design, layout, outfits }: PlanDialogProps) {
         }}
       >
         {isOpen && (
-          <div className="plan-sheet">
+          <div className="plan-sheet" ref={takeFocus} tabIndex={-1}>
             <div className="plan-bar">
               <h2 className="plan-title" id="plan-title">
                 {TITLE}
@@ -100,6 +87,11 @@ export function PlanDialog({ design, layout, outfits }: PlanDialogProps) {
   );
 }
 
+/** The sheet scrolls and the dialog around it stands still, so the keys that scroll only work from the sheet. */
+function takeFocus(sheet: HTMLElement | null) {
+  sheet?.focus();
+}
+
 interface PlanBodyProps {
   readonly design: Design;
   readonly layout: Layout;
@@ -110,6 +102,7 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
   const { toBuy, owned } = shoppingList(layout, outfits);
   const plan = hangingPlan(design, layout);
   const { block, levelLine } = plan;
+  const { rim } = design.hanging;
 
   return (
     <div className="plan-body">
@@ -128,6 +121,12 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
             <GroupList groups={owned} />
           </>
         )}
+        <p className="note">
+          {"Dit zijn de maten van de foto, zoals ze op de doos staan. " +
+            (rim > 0
+              ? `Het plan rekent met lijsten die aan de buitenkant ${centimetres(rim)} cm breder en hoger zijn.`
+              : "Het plan rekent met lijsten die aan de buitenkant net zo groot zijn.")}
+        </p>
       </section>
 
       <section className="plan-section">
@@ -142,11 +141,11 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
       <section className="plan-section plan-section-wide">
         <h3>Maten per lijst</h3>
         <p className="note">
-          {`Alle maten in centimeters, gemeten vanaf de linkerhoek van de muur en vanaf de vloer. ` +
-            `De schroeven zitten ${SCREW_UNDER_TOP} cm onder de bovenkant van de lijst. ` +
-            `Controleer die maat aan de haakjes van je eigen lijst.`}
+          {`Alle maten zijn van de buitenkant van de lijst, in centimeters vanaf de linkerhoek van de muur en vanaf de vloer. ` +
+            `De schroeven zitten op een kwart en driekwart van de breedte, ${SCREW_UNDER_TOP} cm onder de bovenkant. ` +
+            `Meet je eigen lijsten na voordat je boort. Zitten de haakjes ergens anders, verschuif de schroeven dan net zo ver.`}
         </p>
-        <PlanTable frames={plan.frames} />
+        <PlanTable frames={plan.frames} outfits={outfits} />
       </section>
 
       <section className="plan-section">
@@ -161,7 +160,7 @@ function PlanBody({ design, layout, outfits }: PlanBodyProps) {
       <section className="plan-section">
         <h3>Veilig boven een bedje</h3>
         <ul className="plan-safety">
-          {SAFETY.map((advice) => (
+          {safetyFor(design, plan).map((advice) => (
             <li key={advice}>{advice}</li>
           ))}
         </ul>
@@ -177,7 +176,7 @@ function GroupList({ groups }: { readonly groups: readonly FrameGroup[] }) {
         <li key={`${group.format}-${group.edge}-${group.colour}`}>
           <span className="plan-count">{`${group.count}×`}</span>
           <span className="plan-swatch" style={{ background: group.colour }} aria-hidden="true" />
-          {`${group.format.replace("x", "×")} cm, ${EDGE_NAMES[group.edge]}, ${group.colourName.toLowerCase()}`}
+          {`${group.format.replace("x", "×")} cm, ${lookName(group)}`}
         </li>
       ))}
     </ul>
@@ -195,5 +194,17 @@ function stepsFor({ frames, block, levelLine }: HangingPlan): readonly string[] 
     `Hang de lijsten in de volgorde van de tabel. Eerst de rij op de streep, daarna naar boven.`,
     `Boor per lijst twee gaten op de schroefmaten uit de tabel, zet de pluggen en de schroeven erin en hang de lijst op.`,
     `Controleer elke rij met de waterpas voordat je verder gaat. De laatste lijst is nummer ${frames.length}.`,
+  ];
+}
+
+function safetyFor({ room }: Design, { levelLine }: HangingPlan): readonly string[] {
+  return [
+    "Veiligheidsinstanties raden lijsten boven een bedje af, omdat ze kunnen vallen. Hang je ze toch op, zet ze dan extra stevig vast.",
+    reachNote(levelLine, room.cot.mattress),
+    "Kies lichte lijsten met kunststof in plaats van glas. Vervang ook het glas in lijsten die je al hebt.",
+    "Gebruik twee schroeven per lijst en pluggen die bij je muur passen.",
+    "Controleer met een leidingzoeker of er geen stroom of water zit waar je boort.",
+    "Trek stevig aan elke lijst voordat het kind eronder slaapt.",
+    "Controleer de bevestiging daarna af en toe opnieuw.",
   ];
 }

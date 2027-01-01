@@ -43,6 +43,15 @@
   overscroll-behavior: contain;
 }
 
+.plan-dialog:has(> .plan-sheet:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.plan-sheet:focus {
+  outline: none;
+}
+
 .plan-bar {
   position: sticky;
   top: 0;
@@ -155,17 +164,17 @@
 }
 
 .plan-cot {
-  opacity: 0.45;
+  stroke: #9d9d9d;
   stroke-width: 0.8;
-}
-
-.plan-cot text {
-  dominant-baseline: central;
 }
 
 .plan-level {
-  opacity: 0.6;
+  stroke: #7d7d7d;
   stroke-width: 0.8;
+}
+
+:is(.plan-cot, .plan-level) text {
+  fill: var(--ink-soft);
 }
 
 .plan-level line {
@@ -215,7 +224,7 @@
   border-bottom: 1px solid var(--line);
   color: var(--ink-soft);
   font-weight: 500;
-  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .plan-table tbody tr {
@@ -224,6 +233,12 @@
 
 .plan-table .plan-step {
   font-weight: 600;
+}
+
+.plan-look {
+  display: block;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 @media screen and (max-width: 40rem) {
@@ -257,7 +272,9 @@
     width: calc(100% + 2.5rem);
     margin-inline: -1.25rem;
   }
+}
 
+@media screen and (max-width: 48rem) {
   .plan-table,
   .plan-table tbody {
     display: block;
@@ -299,6 +316,10 @@
     grid-template-columns: subgrid;
     padding: 0;
     text-align: left;
+  }
+
+  .plan-look {
+    white-space: normal;
   }
 
   .plan-table td::before {
@@ -345,6 +366,7 @@
   }
 
   .plan-print {
+    --ink-soft: #000000;
     display: block;
   }
 
@@ -381,7 +403,10 @@
     margin-top: 0;
   }
 
-  .plan-list li + li,
+  .plan-list li + li {
+    margin-top: 0.125rem;
+  }
+
   .plan-steps li + li,
   .plan-safety li + li {
     margin-top: 0.375rem;
@@ -395,8 +420,14 @@
     break-inside: auto;
   }
 
+  .plan-section-wide > :not(table) {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
   .plan-swatch {
-    display: none;
+    border: 1px solid #000000;
+    print-color-adjust: exact;
   }
 
   .plan-drawing {
@@ -418,6 +449,10 @@
 
   .plan-table thead {
     display: table-header-group;
+  }
+
+  .plan-table :is(th, td) {
+    padding-block: 0.25rem;
   }
 
   .plan-table tbody tr {
