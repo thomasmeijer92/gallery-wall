@@ -29,6 +29,8 @@ describe("a slider scale", () => {
   it("is at its start when there is only one value", () => {
     expect(shareOf(2, { min: 2, max: 2, step: 1 })).toBe(0);
     expect(valueAt(0.3, { min: 2, max: 2, step: 1 })).toBe(2);
+    expect(isAt(0, 2, { min: 2, max: 2, step: 1 })).toBe(true);
+    expect(isAt(0.3, 2, { min: 2, max: 2, step: 1 })).toBe(false);
   });
 
   it("knows whether the grip is at a value", () => {

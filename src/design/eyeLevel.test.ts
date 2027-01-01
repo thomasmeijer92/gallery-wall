@@ -11,8 +11,8 @@ describe("eye level", () => {
 
 describe("the note about the middle", () => {
   it("says how the middle of the gallery wall compares to eye level", () => {
-    expect(middleNote(120, 270)).toBe("Het midden hangt op 120\u00a0cm. Dat is onder ooghoogte, die ligt rond 150\u00a0cm.");
-    expect(middleNote(150.4, 270)).toBe("Het midden hangt op 150\u00a0cm, op ooghoogte.");
+    expect(middleNote(120, 270)).toBe("Het midden komt op 120\u00a0cm. Dat is onder ooghoogte, die ligt rond 150\u00a0cm.");
+    expect(middleNote(150.4, 270)).toBe("Het midden komt op 150\u00a0cm, op ooghoogte.");
     expect(middleNote(166.5, 270)).toContain("167\u00a0cm. Dat is iets boven ooghoogte");
     expect(middleNote(186, 270)).toContain("liever niet boven 170\u00a0cm");
   });
