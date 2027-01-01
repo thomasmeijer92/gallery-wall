@@ -28,7 +28,9 @@ export type FinishName =
   | "blind"
   | "socket"
   | "cover"
-  | "rug";
+  | "rug"
+  | "boucle"
+  | "steel";
 
 interface Finish {
   readonly paint: PaintName;
@@ -54,10 +56,12 @@ export const FINISHES: Record<FinishName, Finish> = {
   blind: { paint: "plaster", gloss: 0.02, blur: 0.2 },
   socket: { paint: "plaster", gloss: 0.03, blur: 0.15 },
   cover: { paint: "linen", gloss: 0.01, blur: 0.4 },
-  rug: { paint: "wool", gloss: 0, blur: 0.5 },
+  rug: { paint: "jute", gloss: 0, blur: 0.5 },
+  boucle: { paint: "boucle", gloss: 0, blur: 0.5, castsShadow: true },
+  steel: { paint: "plaster", gloss: 0.035, blur: 0.22, castsShadow: true },
 };
 
-/** The colour of every finish. The painted wood has its colour in the texture already. */
+/** The colour of every finish. White ones have their colour in the texture already. */
 export function coloursFor({ wall, accent, curtain }: Look): Record<FinishName, string> {
   return {
     wall,
@@ -72,7 +76,9 @@ export function coloursFor({ wall, accent, curtain }: Look): Record<FinishName, 
     blind: "#1d1d1e",
     socket: "#fbfaf8",
     cover: "#d08a66",
-    rug: "#fbf5ea",
+    rug: "#ffffff",
+    boucle: "#e8dccb",
+    steel: "#202021",
   };
 }
 

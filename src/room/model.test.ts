@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, type Room } from "../design/design";
+import { groupSolids, isBlocked } from "../light/solids";
 import { modelRoom } from "./model";
 
 const { room } = EXAMPLE_DESIGN;
@@ -47,20 +48,22 @@ describe.each([
     expect(end).toBeLessThanOrEqual(points);
   });
 
-  it("starts no light inside the mattress, not even at its rounded edges", () => {
-    const places = surfaces.find(({ finish }) => finish === "sheet")?.geometry.getAttribute("position");
-    const inside = Array.from({ length: places?.count ?? 0 }, (_, i) => places?.getX(i) ?? 0).filter((x, i) => {
-      const [y, z] = [places?.getY(i) ?? 0, places?.getZ(i) ?? 0];
-      return furniture
-        .flat()
-        .some(({ min, max }) => x > min[0] && x < max[0] && y > min[1] && y < max[1] && z > min[2] && z < max[2]);
-    });
-    expect(places?.count).toBeGreaterThan(0);
+  it("starts no light inside a mattress or a cushion, not even at its rounded edges", () => {
+    const solids = groupSolids(furniture);
+    const soft = surfaces.filter(({ finish }) => finish === "sheet" || finish === "boucle");
+    const places = soft.map(({ geometry }) => geometry.getAttribute("position"));
+    const inside = places.flatMap((place) =>
+      Array.from({ length: place.count }, (_, i) => [place.getX(i), place.getY(i), place.getZ(i)] as const).filter((point) =>
+        isBlocked(solids, point, [1e-9, 1e-9, 1e-9], 1),
+      ),
+    );
+    expect(places.length).toBeGreaterThan(0);
     expect(inside).toEqual([]);
   });
 
   it("keeps the furniture inside the room", () => {
-    for (const { min, max } of furniture.flat()) {
+    for (const { whole } of groupSolids(furniture)) {
+      const { min, max } = whole;
       expect(Math.min(...min)).toBeGreaterThanOrEqual(0);
       expect(max[0]).toBeLessThanOrEqual(measured.wallWidth);
       expect(max[1]).toBeLessThanOrEqual(measured.ceiling);
