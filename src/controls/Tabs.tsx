@@ -19,6 +19,12 @@ export function labelOf<Id extends string>(tabs: readonly Tab<Id>[], id: Id): st
   return tabs.find((tab) => tab.id === id)?.label ?? "";
 }
 
+/** The browser would also scroll for tabs that stick to the top, because it takes what sticks there for a cover. */
+function isInSight(tab: HTMLElement): boolean {
+  const { left, width, top, bottom } = tab.getBoundingClientRect();
+  return [top + 1, bottom - 1].every((y) => tab.contains(document.elementFromPoint(left + width / 2, y)));
+}
+
 export function Tabs<Id extends string>({ label, tabs, selected, onSelect, controls }: TabsProps<Id>) {
   const list = useRef<HTMLDivElement>(null);
   const at = tabs.findIndex((tab) => tab.id === selected);
@@ -43,7 +49,8 @@ export function Tabs<Id extends string>({ label, tabs, selected, onSelect, contr
     event.preventDefault();
     slide(false);
     onSelect(tab.id);
-    list.current?.querySelectorAll<HTMLElement>("[role=tab]")[target]?.focus({ preventScroll: true });
+    const next = list.current?.querySelectorAll<HTMLElement>("[role=tab]")[target];
+    next?.focus({ preventScroll: isInSight(next) });
   }
 
   return (
