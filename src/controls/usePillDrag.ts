@@ -167,7 +167,7 @@ export function usePillDrag({ value, scale, onChange, input }: PillDragOptions) 
         if (hasTapped) follow(event.clientX, drag.current);
         release();
       },
-      onPointerCancel(event: PointerEvent<HTMLDivElement>) {
+      onLostPointerCapture(event: PointerEvent<HTMLDivElement>) {
         if (drag.current?.pointerId !== event.pointerId) return;
         release();
       },
