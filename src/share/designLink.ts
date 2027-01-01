@@ -111,17 +111,20 @@ function headroomFrom(value: unknown, now: number): PinnedLength | null {
   const wish = isRecord(value) ? value : { cm: value };
   const headroom = numberFrom(wish["cm"]);
   if (headroom === null) return null;
-  const since = Array.isArray(wish["olderThan"]) ? wish["olderThan"].filter(isCounted) : [];
-  return {
-    cm: Math.max(0, Math.round(headroom)),
-    ...lockFrom(wish, now),
-    ...(since.length > 0 && { olderThan: [...new Set(since)] }),
-  };
+  return { cm: Math.max(0, Math.round(headroom)), ...lockFrom(wish, now) };
 }
 
-function lockFrom({ seed, openAt }: Readonly<Record<string, unknown>>, now: number): Pick<Pin, "seed" | "openAt"> {
+function lockFrom(
+  { seed, openAt, nth }: Readonly<Record<string, unknown>>,
+  now: number,
+): Pick<Pin, "seed" | "openAt" | "nth"> {
   const opened = seedFrom(openAt);
-  return { seed: seedFrom(seed) ?? now, ...(opened !== null && { openAt: opened }) };
+  const made = seedFrom(nth);
+  return {
+    seed: seedFrom(seed) ?? now,
+    ...(opened !== null && { openAt: opened }),
+    ...(made !== null && { nth: made }),
+  };
 }
 
 function ownedFrom(value: unknown): Hanging["owned"] | null {

@@ -20,7 +20,8 @@ const LAYOUT: Layout = {
 };
 
 const FREE = { pins: [], headroom: null, seed: 4 };
-const totalOf = (count: number) => ({ count, wishes: { headroom: null, pins: [{ of: "total", count, seed: 4 }] } });
+const total = (count: number): Pin => ({ of: "total", count, seed: 4, nth: 1 });
+const totalOf = (count: number) => ({ count, wishes: { headroom: null, pins: [total(count)] } });
 
 describe("matchFrames", () => {
   it("asks for as many frames as pictures", () => {
@@ -31,7 +32,7 @@ describe("matchFrames", () => {
   it("keeps the pins on the sizes", () => {
     const large: Pin = { of: "large", count: 2, seed: 1 };
     const pins: Pin[] = [large, { of: "total", count: 5, seed: 2 }];
-    expect(matchFrames(LAYOUT, { ...FREE, pins }, 7)?.wishes.pins).toEqual([large, { of: "total", count: 7, seed: 4 }]);
+    expect(matchFrames(LAYOUT, { ...FREE, pins }, 7)?.wishes.pins).toEqual([large, total(7)]);
   });
 
   it("takes the first number above when no layout has as many frames as pictures", () => {

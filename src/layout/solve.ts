@@ -16,6 +16,8 @@ interface Wish {
   readonly seed: number;
   /** The seed of the wall that was in view when the user opened the lock again. That wall stays, and the next is free. */
   readonly openAt?: number;
+  /** The place in the order in which the locks were made. A number that moves keeps it. */
+  readonly nth?: number;
 }
 
 /** A number of frames that the user has set. */
@@ -27,8 +29,6 @@ export interface Pin extends Wish {
 /** A length that the user has set. */
 export interface PinnedLength extends Wish {
   readonly cm: number;
-  /** The numbers that the user has set since. */
-  readonly olderThan?: readonly Counted[];
 }
 
 export interface LayoutRequest {
@@ -146,14 +146,17 @@ function withInView(counts: Layout["counts"], mix: Mix): Layout["counts"] {
 /**
  * The layout without one of the wishes, when the user made that wish with this layout in view and it is met already.
  * Any later seed hangs a new wall, or the next one would often be this one again.
- * The newest wish goes first. A wall without an older one can meet that by chance, and it was never in view.
+ * The last lock goes first. A wall without an older one can meet that by chance, and it was never in view.
  */
 function wallInView(request: LayoutRequest): Layout | null {
-  const newest = request.pins.at(-1);
-  const isHeightNewest = !newest || !request.height?.olderThan?.includes(newest.of);
-  return isHeightNewest
-    ? (withoutHeight(request) ?? withoutNewestPin(request))
-    : (withoutNewestPin(request) ?? withoutHeight(request));
+  const last = lastMade(request.pins);
+  return (request.height?.nth ?? 0) > (last?.nth ?? 0)
+    ? (withoutHeight(request) ?? withoutPin(request, last))
+    : (withoutPin(request, last) ?? withoutHeight(request));
+}
+
+function lastMade(pins: readonly Pin[]): Pin | undefined {
+  return [...pins].sort((a, b) => (a.nth ?? 0) - (b.nth ?? 0)).at(-1);
 }
 
 function withoutHeight(request: LayoutRequest): Layout | null {
@@ -163,12 +166,11 @@ function withoutHeight(request: LayoutRequest): Layout | null {
   return before && Math.round(height.cm - before.height) === 0 ? before : null;
 }
 
-function withoutNewestPin(request: LayoutRequest): Layout | null {
+function withoutPin(request: LayoutRequest, pin: Pin | undefined): Layout | null {
   const { pins, seed } = request;
-  const newest = pins.at(-1);
-  if (newest?.seed !== seed) return null;
-  const before = solveWishes({ ...request, pins: pins.slice(0, -1) });
-  return before && countOf(before.mix, newest.of) === newest.count ? { ...before, pins: [...before.pins, newest] } : null;
+  if (pin?.seed !== seed) return null;
+  const before = solveWishes({ ...request, pins: pins.filter((other) => other !== pin) });
+  return before && countOf(before.mix, pin.of) === pin.count ? { ...before, pins: [...before.pins, pin] } : null;
 }
 
 const wallOnce = remember<Layout | null>(REMEMBERED_WALLS);
