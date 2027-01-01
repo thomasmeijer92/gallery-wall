@@ -1,6 +1,8 @@
-import { memo, type CSSProperties } from "react";
+import { memo, useMemo, type CSSProperties } from "react";
 import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout, PlacedFrame } from "../layout/solve";
+import { contour, FACE_WIDTH, toPath } from "../look/contour";
+import type { Outfit } from "../look/dress";
 import { CotFront } from "./CotFront";
 import { FrontMeasures } from "./FrontMeasures";
 import { useCmPerPixel } from "./useCmPerPixel";
@@ -9,6 +11,7 @@ import "./front-view.css";
 interface FrontViewProps {
   readonly design: Design;
   readonly layout: Layout | null;
+  readonly outfits: ReadonlyMap<string, Outfit>;
 }
 
 const MARGIN = { side: 12, top: 10, floor: 16 };
@@ -16,9 +19,10 @@ const FAR = 2000;
 const SKIRTING = 7;
 const SOCKET = { size: 8, height: 30 };
 const SIZE_LABEL_WIDTH_PX = 32;
+const PLAIN: Outfit = { colour: "#ffffff", edge: "straight" };
 
 /** The wall seen straight from the front, to scale. One unit in the drawing is one centimetre. */
-export const FrontView = memo(function FrontView({ design, layout }: FrontViewProps) {
+export const FrontView = memo(function FrontView({ design, layout, outfits }: FrontViewProps) {
   const { room, hanging, look } = design;
   const width = room.wallWidth + 2 * MARGIN.side;
   const height = room.ceiling + MARGIN.top + MARGIN.floor;
@@ -60,8 +64,8 @@ export const FrontView = memo(function FrontView({ design, layout }: FrontViewPr
               <FrameFront
                 key={frame.id}
                 frame={frame}
-                rim={hanging.rim}
-                hasLabel={(frame.width - hanging.rim) / cmPerPixel >= SIZE_LABEL_WIDTH_PX}
+                outfit={outfits.get(frame.id) ?? PLAIN}
+                cmPerPixel={cmPerPixel}
               />
             ))}
           </g>
@@ -74,16 +78,20 @@ export const FrontView = memo(function FrontView({ design, layout }: FrontViewPr
 
 interface FrameFrontProps {
   readonly frame: PlacedFrame;
-  readonly rim: number;
-  readonly hasLabel: boolean;
+  readonly outfit: Outfit;
+  readonly cmPerPixel: number;
 }
 
-function FrameFront({ frame: { x, y, width, height, format, owned }, rim, hasLabel }: FrameFrontProps) {
+function FrameFront({ frame, outfit: { colour, edge }, cmPerPixel }: FrameFrontProps) {
+  const { x, y, width, height, format } = frame;
+  const outline = useMemo(() => toPath(contour(width, height, edge)), [width, height, edge]);
+  const face = FACE_WIDTH[edge];
+  const hasLabel = (width - 2 * face) / cmPerPixel >= SIZE_LABEL_WIDTH_PX;
   return (
-    <g className="frame" data-owned={owned || undefined} style={{ transform: `translate(${x}px, ${-y - height}px)` }}>
-      <rect className="frame-shadow" x={0.6} y={1.2} width={width} height={height} />
-      <rect className="frame-edge" width={width} height={height} />
-      <rect className="frame-paper" x={rim / 2} y={rim / 2} width={width - rim} height={height - rim} />
+    <g className="frame" style={{ transform: `translate(${x}px, ${-y - height}px)` }}>
+      <path className="frame-shadow" d={outline} />
+      <path className="frame-edge" d={outline} style={{ fill: colour }} />
+      <rect className="frame-paper" x={face} y={face} width={width - 2 * face} height={height - 2 * face} />
       {hasLabel && (
         <text className="frame-size" x={width / 2} y={height / 2}>
           {format.replace("x", "×")}

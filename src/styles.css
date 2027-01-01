@@ -63,8 +63,13 @@ button {
 }
 
 .stage {
+  padding: 0.75rem 0 0.75rem 0.75rem;
+  background: var(--paper);
+}
+
+.stage-view {
   position: relative;
-  margin: 0.75rem 0 0.75rem 0.75rem;
+  height: 100%;
   overflow: hidden;
   border-radius: var(--radius-stage);
 }
@@ -112,9 +117,27 @@ button {
   scale: 0.97;
 }
 
+.button-quiet {
+  justify-content: center;
+  padding-inline: 1rem;
+  background: var(--track);
+  color: var(--ink);
+}
+
+.button-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.5rem;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
     background: #3a3a3a;
+  }
+
+  .button-quiet:hover {
+    background: #e6e6e6;
   }
 }
 
@@ -140,13 +163,38 @@ button {
   text-wrap: pretty;
 }
 
+.choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  padding: 0 0 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 .panel {
-  display: grid;
-  align-content: start;
-  gap: 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1.5rem;
+}
+
+.panel-tabs {
+  position: sticky;
+  top: -1.5rem;
+  z-index: 1;
+  margin-inline: -1.5rem;
+  padding: 1.25rem 1.5rem 1rem;
+  background: var(--paper);
+}
+
+.settings {
+  display: grid;
+  gap: 1.75rem;
+  padding-top: 0.5rem;
 }
 
 .panel-title {
@@ -157,6 +205,7 @@ button {
 
 @media (max-width: 56rem) {
   .app {
+    --stage-height: min(52svh, 90vw);
     display: block;
     height: auto;
   }
@@ -164,10 +213,19 @@ button {
   .stage {
     position: sticky;
     top: 0;
-    z-index: 1;
-    height: 46svh;
-    margin: 0;
+    z-index: 2;
+    height: var(--stage-height);
+    padding: 0;
+  }
+
+  .stage-view {
     border-radius: 0 0 var(--radius-stage) var(--radius-stage);
+  }
+
+  .panel-tabs {
+    top: var(--stage-height);
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
   }
 
   .panel {
