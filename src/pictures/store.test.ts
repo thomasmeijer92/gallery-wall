@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { StoredPicture } from "./picture";
 import { pictureStore } from "./store";
 
@@ -21,3 +21,41 @@ describe("pictureStore without storage", () => {
     expect(await pictureStore().load()).toEqual([]);
   });
 });
+
+describe("pictureStore in Safari's engine", () => {
+  it("hands out pictures that outlive their record", async () => {
+    vi.stubGlobal("indexedDB", safariHolding(PICTURE));
+    const store = pictureStore();
+    const [picture] = await store.load();
+    await store.drop([PICTURE.id]);
+    expect(picture && [...new Uint8Array(await picture.blob.arrayBuffer())]).toEqual([1, 2, 3]);
+    expect(await store.load()).toEqual([]);
+  });
+});
+
+/** A database that holds one picture, and throws its bytes away together with the record. */
+function safariHolding(picture: StoredPicture) {
+  const records = [{ ...picture, blob: new Blob([picture.blob]) }];
+  const shelf = {
+    getAll: () => ({ result: [...records] }),
+    delete() {
+      const isGone = () => Promise.reject(new DOMException("The file is gone", "NotFoundError"));
+      for (const { blob } of records.splice(0)) blob.arrayBuffer = isGone;
+      return { result: undefined };
+    },
+  };
+  const database = {
+    transaction() {
+      const transaction = { objectStore: () => shelf, oncomplete: () => {} };
+      queueMicrotask(() => transaction.oncomplete());
+      return transaction;
+    },
+  };
+  return {
+    open() {
+      const request = { result: database, onsuccess: () => {} };
+      queueMicrotask(() => request.onsuccess());
+      return request;
+    },
+  };
+}

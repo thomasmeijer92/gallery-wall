@@ -39,7 +39,8 @@ export function pictureStore(): PictureStore {
     async load() {
       const stored: unknown = await ask("readonly", (shelf) => shelf.getAll());
       const records: readonly unknown[] = Array.isArray(stored) ? stored : [];
-      return records.filter(isStoredPicture).sort((a, b) => a.addedAt - b.addedAt);
+      const pictures = records.filter(isStoredPicture).sort((a, b) => a.addedAt - b.addedAt);
+      return Promise.all(pictures.map(withItsOwnBytes));
     },
     async keep(pictures) {
       const keys = await Promise.all(pictures.map((picture) => ask("readwrite", (shelf) => shelf.put(picture))));
@@ -49,6 +50,13 @@ export function pictureStore(): PictureStore {
       await Promise.all(ids.map((id) => ask("readwrite", (shelf) => shelf.delete(id))));
     },
   };
+}
+
+/** Safari's engine throws the bytes of a picture away with its record, even while the page still holds the picture. */
+async function withItsOwnBytes(picture: StoredPicture): Promise<StoredPicture> {
+  const { blob } = picture;
+  const bytes = await blob.arrayBuffer().catch(() => null);
+  return bytes ? { ...picture, blob: new Blob([bytes], { type: blob.type }) } : picture;
 }
 
 function openDatabase(): Promise<IDBDatabase | null> {
