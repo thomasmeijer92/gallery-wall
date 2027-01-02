@@ -11,3 +11,22 @@ export function remember<Answer>(most: number): (question: unknown, work: () => 
     return answer;
   };
 }
+
+interface Branch<Item, Answer> {
+  readonly next: Map<Item, Branch<Item, Answer>>;
+  answer?: Answer;
+}
+
+export function oncePerOrder<Item, Answer>(work: (items: readonly Item[]) => Answer): typeof work {
+  const root: Branch<Item, Answer> = { next: new Map() };
+  return (items) => {
+    let branch = root;
+    for (const item of items) {
+      let next = branch.next.get(item);
+      if (!next) branch.next.set(item, (next = { next: new Map() }));
+      branch = next;
+    }
+    branch.answer ??= work(items);
+    return branch.answer;
+  };
+}

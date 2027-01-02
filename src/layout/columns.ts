@@ -65,8 +65,7 @@ function groupByMix(blocks: readonly Block[]): Column[] {
 
 function heightOption(height: number, columns: readonly Column[], space: WallSpace): HeightOption {
   const { maxWidth, gap, owned, mayAddOwned, fewestFrames } = space;
-  const narrowest = new Float64Array(stateIndex(MOST, MOST.owned) + 1).fill(Infinity);
-  narrowest[0] = -gap.min;
+  const narrowest = new Map([[0, -gap.min]]);
   const byCount: { mix: Mix; owned: number }[][] = Array.from({ length: MOST_FRAMES + 1 }, () => []);
   byCount[0]?.push({ mix: EMPTY, owned: 0 });
   const mixes: Mix[] = [];
@@ -83,15 +82,15 @@ function heightOption(height: number, columns: readonly Column[], space: WallSpa
         if (!withinMost(mix)) continue;
         const nextOwned = Math.min(owned, state.owned + column.owned);
         const index = stateIndex(mix, nextOwned);
-        const known = narrowest[index] ?? Infinity;
-        if (known === Infinity) byCount[countFrames(mix)]?.push({ mix, owned: nextOwned });
-        if (next < known) narrowest[index] = next;
+        const known = narrowest.get(index);
+        if (known === undefined) byCount[countFrames(mix)]?.push({ mix, owned: nextOwned });
+        if (known === undefined || next < known) narrowest.set(index, next);
       }
     }
   }
 
   function widthOf(mix: Mix, ownedCount: number): number {
-    return narrowest[stateIndex(mix, ownedCount)] ?? Infinity;
+    return narrowest.get(stateIndex(mix, ownedCount)) ?? Infinity;
   }
 
   function drawer(target: Mix) {

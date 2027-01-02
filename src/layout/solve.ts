@@ -6,7 +6,7 @@ import { optionsPerHeight, type HeightOption } from "./columns";
 import { FORMAT_IDS, needsCompany, type FormatId, type SizeClass } from "./formats";
 import { place, type FrameSpot, type Placement } from "./place";
 import { seededRandom, type Random } from "./random";
-import { remember } from "./remember";
+import { oncePerOrder, remember } from "./remember";
 
 export type Counted = "total" | SizeClass;
 
@@ -197,12 +197,20 @@ function hang(request: LayoutRequest): Layout | null {
   const random = seededRandom(isOnlyMix ? 0 : request.seed);
   const landscapeShare = 0.3 + random.next() * 0.3;
   const drawers = options.map((option) => option.drawer(mix));
-  const tries = Array.from({ length: TRIES }, () => {
-    const placement = arrange(random.pick(drawers)(random), request, gap, random);
-    return { placement, score: appeal(placement, wall, landscapeShare) + random.next() * WHIM };
+  const judgeOnce = oncePerOrder((columns: readonly Block[]) => {
+    const placement = arrange(columns, request, gap);
+    return { placement, appeal: appeal(placement, wall, landscapeShare) };
   });
-  const ways = goodWays(tries);
-  const placement = ways[isOnlyMix ? request.seed % ways.length : 0];
+  const scores = new Map<Placement, number>();
+  for (let i = 0; i < TRIES; i++) {
+    const columns = ownedToTheEnds(random.pick(drawers)(random), random);
+    const { placement, appeal } = judgeOnce(columns);
+    const score = appeal + random.next() * WHIM;
+    if (score > (scores.get(placement) ?? -Infinity)) scores.set(placement, score);
+  }
+  const ranked = [...scores].sort(([, a], [, b]) => b - a);
+  const ways = isOnlyMix ? goodWays(ranked) : ranked.slice(0, 1).map(([best]) => best);
+  const placement = ways[request.seed % ways.length];
   if (!placement) return null;
   return {
     width: placement.width,
@@ -274,11 +282,10 @@ function goodMixes(candidates: readonly Candidate[], costOf: (candidate: Candida
  * The ways to hang one mix that come close to the best and look different, best first. When no other mix is left, the
  * seeds take turns with these.
  */
-function goodWays(tries: readonly { readonly placement: Placement; readonly score: number }[]): readonly Placement[] {
-  const ranked = [...tries].sort((a, b) => b.score - a.score);
-  const least = (ranked[0]?.score ?? 0) - WHIM;
+function goodWays(ranked: readonly (readonly [Placement, number])[]): readonly Placement[] {
+  const least = (ranked[0]?.[1] ?? 0) - WHIM;
   const ways: Placement[] = [];
-  for (const { placement, score } of ranked) {
+  for (const [placement, score] of ranked) {
     if (score >= least && !ways.some((way) => looksTheSame(way.spots, placement.spots))) ways.push(placement);
   }
   return ways;
@@ -305,15 +312,14 @@ function honour(pins: readonly Pin[], candidates: readonly Candidate[]) {
   return { pins: met, matching };
 }
 
-function arrange(columns: readonly Block[], request: LayoutRequest, gap: Flex, random: Random): Placement {
-  const ordered = ownedToTheEnds(columns, random);
-  const height = overlap(...ordered.map((column) => column.height));
+function arrange(columns: readonly Block[], request: LayoutRequest, gap: Flex): Placement {
+  const height = overlap(...columns.map((column) => column.height));
   if (!height) throw new Error("Columns of one height option must share a height");
-  const gapCount = ordered.length - 1;
-  const width = ordered.reduce((sum, column) => sum + column.width.ideal, gap.ideal * gapCount);
+  const gapCount = columns.length - 1;
+  const width = columns.reduce((sum, column) => sum + column.width.ideal, gap.ideal * gapCount);
   const wished = Math.min(Math.max(request.height?.cm ?? height.ideal, height.min), height.max);
   const size = { width: Math.min(width, request.maxWidth), height: Math.min(wished, request.maxHeight) };
-  return place(ordered, size, gap);
+  return place(columns, size, gap);
 }
 
 function ownedToTheEnds(columns: readonly Block[], random: Random): Block[] {
