@@ -1,5 +1,6 @@
 import { useRef, type MouseEvent, type RefObject } from "react";
 import { CloseIcon } from "../CloseIcon";
+import { SteadyText } from "../controls/SteadyText";
 import { cropFor } from "../pictures/crop";
 import type { Match } from "../pictures/matchFrames";
 import type { Picture } from "../pictures/picture";
@@ -17,6 +18,8 @@ interface PictureControlsProps {
 }
 
 const MOST_NAMES = 3;
+
+const AS_MANY = "Evenveel lijsten als foto’s";
 
 export function PictureControls({ pictures, hanging, match, onMatchFrames, onDivide }: PictureControlsProps) {
   const { pictures: all, expectedCount, reading, unreadable, areKept, canRestore } = pictures;
@@ -107,7 +110,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
                 aria-disabled={match.isMade}
                 onClick={match.isMade ? undefined : onMatchFrames}
               >
-                {match.count === expectedCount ? "Evenveel lijsten als foto’s" : "Meer lijsten"}
+                <SteadyText roomFor={[AS_MANY]}>{match.count === expectedCount ? AS_MANY : "Meer lijsten"}</SteadyText>
               </button>
             )}
           </div>

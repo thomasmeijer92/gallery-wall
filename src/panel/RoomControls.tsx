@@ -3,7 +3,15 @@ import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
 import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
-import { fixedFormat, FORMATS, FORMAT_IDS, nameOf, needsCompany, switchFormat } from "../layout/formats";
+import {
+  fixedFormat,
+  FORMATS,
+  FORMAT_IDS,
+  nameOf,
+  needsCompany,
+  switchFormat,
+  type FormatId,
+} from "../layout/formats";
 import { SteadyNote } from "./SteadyNote";
 import "./room-controls.css";
 
@@ -109,9 +117,8 @@ export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, on
             </label>
           ))}
         </div>
-        {fixed && <p className="note">{fixedNote(hanging)}</p>}
-        <SteadyNote roomFor={[onlyOwnedNote(hanging)]}>
-          {fitsOnlyOwned ? onlyOwnedNote(hanging) : "De tool kiest uit de formaten die aanstaan."}
+        <SteadyNote roomFor={Object.values(SIZES_NOTES)}>
+          {fitsOnlyOwned ? onlyOwnedNote(hanging) : sizesNote(hanging, fixed)}
         </SteadyNote>
         <PillSlider
           label="Rand links en rechts samen"
@@ -153,9 +160,15 @@ export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, on
   );
 }
 
-function fixedNote({ owned: { format, count } }: Hanging): string {
-  if (count === 0 || !needsCompany(format)) return "Minstens één formaat blijft aan.";
-  return `${nameOf(format)} doet altijd mee, want die heb je al. Zo klein hangt alleen mooi met meer van dezelfde maat.`;
+const SIZES_NOTES = {
+  free: "De tool kiest uit de formaten die aanstaan.",
+  last: "Minstens één formaat blijft aan.",
+  small: "Je eigen formaat doet altijd mee. Zo klein hangt alleen mooi met meer van dezelfde maat.",
+};
+
+function sizesNote({ owned: { format, count } }: Hanging, fixed: FormatId | null): string {
+  if (fixed === null) return SIZES_NOTES.free;
+  return count > 0 && needsCompany(format) ? SIZES_NOTES.small : SIZES_NOTES.last;
 }
 
 function onlyOwnedNote({ owned: { count } }: Hanging): string {

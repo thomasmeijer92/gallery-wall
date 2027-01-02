@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Boundary } from "./Boundary";
 import { canDrawRoom } from "./canDrawRoom";
+import { SteadyText } from "./controls/SteadyText";
 import { labelOf, Tabs } from "./controls/Tabs";
 import type { Design } from "./design/design";
 import { FrontView } from "./front/FrontView";
@@ -19,6 +20,8 @@ const VIEWS = [
   { id: "room", label: "Kamer" },
   { id: "front", label: "Vooraanzicht" },
 ] as const satisfies readonly { id: View; label: string }[];
+
+const OTHERS = "Andere indeling";
 
 interface StageProps {
   readonly design: Design;
@@ -50,7 +53,7 @@ export function Stage({
   const [hasSeenRoom, setHasSeenRoom] = useState(wanted === "room");
   const view = hasRoom ? wanted : "front";
 
-  const shuffleLabel = layout?.hasOthers ? "Andere indeling" : "Enige indeling";
+  const shuffleLabel = layout?.hasOthers ? OTHERS : "Enige indeling";
 
   const show = (next: View) => {
     setWanted(next);
@@ -100,7 +103,7 @@ export function Stage({
               onClick={layout.hasOthers ? onShuffle : undefined}
             >
               <ShuffleIcon />
-              <span>{shuffleLabel}</span>
+              <SteadyText roomFor={[OTHERS]}>{shuffleLabel}</SteadyText>
             </button>
           )}
         </div>
