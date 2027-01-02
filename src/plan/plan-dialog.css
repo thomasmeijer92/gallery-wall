@@ -250,7 +250,18 @@
   stroke-width: 0.8;
 }
 
-:is(.plan-cot, .plan-level) text {
+.plan-measure {
+  stroke: var(--ink-soft);
+  stroke-width: 0.8;
+}
+
+@media (prefers-contrast: more) {
+  :is(.plan-cot, .plan-level) {
+    stroke: var(--ink-soft);
+  }
+}
+
+:is(.plan-cot, .plan-level, .plan-measure) text {
   fill: var(--ink-soft);
 }
 
@@ -272,11 +283,6 @@
   font-weight: 600;
 }
 
-.plan-measure {
-  opacity: 0.65;
-  stroke-width: 0.8;
-}
-
 .plan-measure text {
   dominant-baseline: auto;
 }
@@ -294,6 +300,7 @@
   .plan-drawing {
     --ink: CanvasText;
     --ink-soft: CanvasText;
+    --line: CanvasText;
     --paper: Canvas;
   }
 }
@@ -608,7 +615,6 @@
   .plan-level,
   .plan-measure,
   .plan-frame rect {
-    opacity: 1;
     stroke: #000000;
   }
 
