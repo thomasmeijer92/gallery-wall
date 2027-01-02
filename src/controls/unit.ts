@@ -1,5 +1,6 @@
-/** What stands after a number: one text for every number, or one text for exactly one and another for the rest. */
-export type Unit = string | readonly [one: string, many: string];
+export type OneOrMany = readonly [one: string, many: string];
+
+export type Unit = "cm" | OneOrMany;
 
 export function withUnit(count: number, unit: Unit): string {
   return `${count} ${unitFor(count, unit)}`;

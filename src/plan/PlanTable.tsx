@@ -1,34 +1,61 @@
-import { centimetres } from "../design/centimetres";
+import { centimetres, withUnit } from "../design/centimetres";
 import { nameOf } from "../layout/formats";
 import type { Outfit } from "../look/dress";
 import type { HangingPlan, PlannedFrame } from "./hangingPlan";
 import { lookName } from "./shoppingList";
 
-interface PlanTableProps {
+interface TableProps {
   readonly plan: HangingPlan;
   readonly outfits: ReadonlyMap<string, Outfit>;
 }
 
+interface PlanTableProps extends TableProps {
+  readonly hook: number;
+}
+
+type Kind = "size" | "place" | "screwAcross" | "screwDown";
+
 interface Column {
   readonly label: string;
+  readonly kind: Kind;
   readonly valueOf: (frame: PlannedFrame, levelLine: number) => number;
 }
 
 const COLUMNS = [
-  { label: "Breed", valueOf: ({ left, right }) => right - left },
-  { label: "Hoog", valueOf: ({ bottom, top }) => top - bottom },
-  { label: "Links", valueOf: ({ left }) => left },
-  { label: "Onderkant", valueOf: ({ bottom }, levelLine) => bottom - levelLine },
-  { label: "Schroef links", valueOf: ({ screws }) => screws[0].x },
-  { label: "Schroef rechts", valueOf: ({ screws }) => screws[1].x },
-  { label: "Schroefhoogte", valueOf: ({ screws }, levelLine) => screws[0].height - levelLine },
+  { label: "Breed", kind: "size", valueOf: ({ left, right }) => right - left },
+  { label: "Hoog", kind: "size", valueOf: ({ bottom, top }) => top - bottom },
+  { label: "Links", kind: "place", valueOf: ({ left }) => left },
+  { label: "Onderkant", kind: "place", valueOf: ({ bottom }, levelLine) => bottom - levelLine },
+  { label: "Schroef links", kind: "screwAcross", valueOf: ({ screws }) => screws[0].x },
+  { label: "Schroef rechts", kind: "screwAcross", valueOf: ({ screws }) => screws[1].x },
+  { label: "Schroefhoogte", kind: "screwDown", valueOf: ({ screws }, levelLine) => screws[0].height - levelLine },
 ] as const satisfies readonly Column[];
+
+function explain(hook: number): string {
+  const explanations: Readonly<Record<Kind, string>> = {
+    size: "Breed en hoog zijn de buitenmaten van de lijst.",
+    place: "Meet naar rechts vanaf de linkerhoek van de muur en omhoog vanaf de streep.",
+    screwAcross: "De schroefmaten gaan uit van twee haakjes per lijst, op een kwart en driekwart van de breedte",
+    screwDown: `en ${withUnit(hook)} onder de bovenkant.`,
+  };
+  const explained = new Set(COLUMNS.map(({ kind }) => explanations[kind]));
+  return [...explained, "Alle maten zijn in centimeters."].join(" ");
+}
+
+export function PlanTable({ hook, ...table }: PlanTableProps) {
+  return (
+    <>
+      <p className="note">{explain(hook)}</p>
+      <Table {...table} />
+    </>
+  );
+}
 
 /**
  * The measurements per frame. Heights count from the level line, because a floor is rarely level itself. On a narrow
  * screen every row becomes a card, so the table never scrolls sideways.
  */
-export function PlanTable({ plan: { frames, levelLine }, outfits }: PlanTableProps) {
+function Table({ plan: { frames, levelLine }, outfits }: TableProps) {
   return (
     <table className="plan-table" role="table">
       <thead role="rowgroup">

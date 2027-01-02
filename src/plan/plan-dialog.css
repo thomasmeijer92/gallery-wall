@@ -587,9 +587,13 @@
     break-inside: avoid;
   }
 
-  .plan-section:first-child,
+  .plan-section-list,
   .plan-section-wide {
     break-inside: auto;
+  }
+
+  .plan-list li {
+    break-inside: avoid;
   }
 
   .plan-section :is(h3, h4) {

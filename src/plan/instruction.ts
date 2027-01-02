@@ -1,0 +1,26 @@
+type Act =
+  | "Begin"
+  | "Bekijk"
+  | "Boor"
+  | "Controleer"
+  | "Draai"
+  | "Gebruik"
+  | "Haal"
+  | "Hang"
+  | "Houd"
+  | "Kies"
+  | "Knip"
+  | "Laat"
+  | "Leg"
+  | "Maak"
+  | "Meet"
+  | "Plak"
+  | "Schroef"
+  | "Teken"
+  | "Trek"
+  | "Vervang"
+  | "Zet"
+  | "Zoek"
+  | "Zorg";
+
+export type Instruction = `${Act} ${string}`;

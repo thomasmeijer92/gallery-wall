@@ -1,11 +1,11 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { RollingNumber } from "./RollingNumber";
 import { stepTo, type Scale } from "./scale";
-import { unitFor, withUnit, type Unit } from "./unit";
+import { unitFor, withUnit, type OneOrMany, type Unit } from "./unit";
 import { usePillDrag } from "./usePillDrag";
 import "./pill-slider.css";
 
-interface PillSliderProps {
+interface PillProps {
   readonly label: string;
   readonly value: number;
   readonly scale: Scale;
@@ -15,7 +15,26 @@ interface PillSliderProps {
   readonly children?: ReactNode;
 }
 
-export function PillSlider({ label, value, scale, unit, onChange, children }: PillSliderProps) {
+interface CountProps extends PillProps {
+  readonly unit: OneOrMany;
+  readonly note?: never;
+}
+
+interface LengthProps extends PillProps {
+  readonly unit: "cm";
+  readonly note: ReactElement;
+}
+
+export function PillSlider({ note, ...pill }: CountProps | LengthProps) {
+  return (
+    <>
+      <Pill {...pill} />
+      {note}
+    </>
+  );
+}
+
+function Pill({ label, value, scale, unit, onChange, children }: PillProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   /** A slider that switches off while it has the focus takes the keyboard off the page. */

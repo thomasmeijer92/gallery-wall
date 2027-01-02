@@ -17,12 +17,28 @@ interface PictureControlsProps {
   readonly onDivide: () => void;
 }
 
+interface PhotosNote {
+  readonly afterVisit: string;
+  readonly inLink: `${string} niet mee in de link.`;
+}
+
+const KEPT: PhotosNote = {
+  afterVisit: "Je foto’s blijven op dit apparaat",
+  inLink: "en gaan niet mee in de link.",
+};
+
+const LOST: PhotosNote = {
+  afterVisit: "Je browser kan niet al je foto’s bewaren. Na dit bezoek kunnen ze weg zijn.",
+  inLink: "Ze gaan ook niet mee in de link.",
+};
+
 const MOST_NAMES = 3;
 
 const AS_MANY = "Evenveel lijsten als foto’s";
 
 export function PictureControls({ pictures, hanging, match, onMatchFrames, onDivide }: PictureControlsProps) {
   const { pictures: all, expectedCount, reading, unreadable, areKept, canRestore } = pictures;
+  const { afterVisit, inLink } = areKept ? KEPT : LOST;
   const isEmpty = all.length === 0;
   const addControl = useRef<HTMLInputElement>(null);
 
@@ -45,9 +61,7 @@ export function PictureControls({ pictures, hanging, match, onMatchFrames, onDiv
       <div className="control-group">
         <AddPictures onAdd={pictures.add} control={addControl} />
         <p className="note" role="status">
-          {areKept
-            ? "Je foto’s blijven op dit apparaat en gaan niet mee in de link."
-            : "Je browser kan niet al je foto’s bewaren. Na dit bezoek kunnen ze weg zijn. Ze gaan ook niet mee in de link."}
+          {`${afterVisit} ${inLink}`}
         </p>
       </div>
       <p className="note">
