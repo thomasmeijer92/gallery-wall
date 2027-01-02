@@ -1,0 +1,28 @@
+name: Something's wrong
+description: The tool doesn't start, or the wall, the room, or the plan does something it shouldn't.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you did, what you saw, and what you expected. Dutch is fine too. If the tool doesn't start, also paste what the terminal says and what `node -v` prints.
+    validations:
+      required: true
+  - type: textarea
+    id: link
+    attributes:
+      label: Your design
+      description: Click "Kopieer link" (copy link) and paste the link here, so we look at the same wall. It may start with `localhost`, because the design comes after the `#`. Issues are public, and the link holds your measurements and choices. Your photos aren't in it.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release you use, or the day you downloaded the tool. A newer version can turn the same link into another layout.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari on an iPhone 15
+    validations:
+      required: true
