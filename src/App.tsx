@@ -119,6 +119,7 @@ export function App() {
               <>
                 <StyleControls
                   style={design.look.frames}
+                  frames={layout?.frames ?? []}
                   hasOwned={design.hanging.owned.count > 0}
                   onChange={(frames) => changeLook({ frames })}
                 />
