@@ -1,5 +1,5 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { PCFShadowMap } from "three";
 import { describeWall } from "../design/describeWall";
 import { centreOf, undersideOf, type Design } from "../design/design";
@@ -13,6 +13,7 @@ import { Outdoors } from "./Outdoors";
 import { paintTextures } from "./paint";
 import { sharpnessOn } from "./photo";
 import { PhotoCamera } from "./PhotoCamera";
+import { FIRST_SIGHT, sightAfter } from "./sight";
 import { StillRoom } from "./StillRoom";
 import { useLitRoom } from "./useLitRoom";
 
@@ -30,9 +31,9 @@ const PATIENCE = 5000;
 
 /** The room as a photo from one fixed place. One unit in the scene is one centimetre. */
 function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps) {
-  const [isLit, setLit] = useState(false);
-  const [isLost, setLost] = useState(false);
-  const [restarts, setRestarts] = useState(0);
+  const [sight, hear] = useReducer(sightAfter, FIRST_SIGHT);
+  const isLit = sight.is === "lit";
+  const isLost = sight.is === "lost";
   const [wasShown, setWasShown] = useState(isShown);
   const [still, setStill] = useState(layout);
   if (wasShown !== isShown || (!isLit && still !== layout)) {
@@ -40,17 +41,11 @@ function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps)
     setStill(layout);
   }
 
-  const showLight = useCallback(() => setLit(true), []);
-  const hideLight = useCallback(() => {
-    setLit(false);
-    setLost(true);
-  }, []);
+  const showLight = useCallback(() => hear("light"), []);
+  const hideLight = useCallback(() => hear("card lost"), []);
 
   /** The painted textures only exist on the graphics card, so they are gone when the browser takes it away. */
-  const startAgain = useCallback(() => {
-    setLost(false);
-    setRestarts((count) => count + 1);
-  }, []);
+  const startAgain = useCallback(() => hear("new canvas"), []);
 
   useEffect(() => {
     if (!isLost) return;
@@ -61,7 +56,7 @@ function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps)
   return (
     <>
       <Canvas
-        key={restarts}
+        key={sight.canvas}
         className="room-view"
         data-lit={isLit || undefined}
         frameloop={isShown ? "demand" : "never"}
