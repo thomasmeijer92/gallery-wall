@@ -28,6 +28,7 @@ interface RoomControlsProps {
 export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, onUndoChange }: RoomControlsProps) {
   const canUndo = undo !== null && wished === EXAMPLE_DESIGN;
   const { hanging } = design;
+  const room = { design, wished, onChange };
   const changeHanging = (change: Partial<Wishes["hanging"]>) =>
     onChange((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
 
@@ -35,47 +36,47 @@ export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, on
 
   return (
     <>
-      <Group legend="Kamer">
-        <div className="room-grid">
-          <RoomNumber design={design} wished={wished} of="wallWidth" label="Breedte" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="depth" label="Diepte" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="ceiling" label="Plafond" onChange={onChange} />
-          <p className="note room-wide">
-            Meet de breedte langs de muur waar de lijsten komen. De diepte zie je alleen in de kamer.
-          </p>
-        </div>
-      </Group>
-      <Group legend="Plek voor de lijsten">
-        <div className="room-grid">
-          <RoomNumber design={design} wished={wished} of="from" label="Vanaf" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="to" label="Tot" onChange={onChange} />
-          <p className="note room-wide">Gemeten vanaf de linkerhoek. Het bedje staat er midden onder.</p>
-        </div>
-      </Group>
-      <Group legend="Bedje">
-        <div className="room-grid">
-          <RoomNumber design={design} wished={wished} of="cotWidth" label="Breedte" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="cotDepth" label="Diepte" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="cotHeight" label="Bovenrand" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="mattress" label="Matras" onChange={onChange} />
-          <p className="note room-wide">
-            Breedte is de kant langs de muur. Bovenrand en matras zijn hoogtes vanaf de vloer. De diepte zie je alleen in de
-            kamer.
-          </p>
-        </div>
-      </Group>
-      <Group legend="Raam">
-        <div className="room-grid">
-          <RoomNumber design={design} wished={wished} of="windowFrom" label="Afstand" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="windowWidth" label="Breedte" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="sill" label="Vensterbank" onChange={onChange} />
-          <RoomNumber design={design} wished={wished} of="windowHeight" label="Hoogte" onChange={onChange} />
-          <p className="note room-wide">
-            Het raam zie je alleen in de kamer. Het zit in de muur links, op deze afstand van de muur met de lijsten. Breedte
-            en hoogte zijn van het raam zelf, de vensterbank meet je vanaf de vloer.
-          </p>
-        </div>
-      </Group>
+      <Measurements
+        legend="Kamer"
+        fields={[
+          { of: "wallWidth", label: "Breedte" },
+          { of: "depth", label: "Diepte" },
+          { of: "ceiling", label: "Plafond" },
+        ]}
+        note="Meet de breedte langs de muur waar de lijsten komen. De diepte zie je alleen in de kamer."
+        {...room}
+      />
+      <Measurements
+        legend="Plek voor de lijsten"
+        fields={[
+          { of: "from", label: "Vanaf" },
+          { of: "to", label: "Tot" },
+        ]}
+        note="Gemeten vanaf de linkerhoek. Het bedje staat er midden onder."
+        {...room}
+      />
+      <Measurements
+        legend="Bedje"
+        fields={[
+          { of: "cotWidth", label: "Breedte" },
+          { of: "cotDepth", label: "Diepte" },
+          { of: "cotHeight", label: "Bovenrand" },
+          { of: "mattress", label: "Matras" },
+        ]}
+        note="Breedte is de kant langs de muur. Bovenrand en matras zijn hoogtes vanaf de vloer. De diepte zie je alleen in de kamer."
+        {...room}
+      />
+      <Measurements
+        legend="Raam"
+        fields={[
+          { of: "windowFrom", label: "Afstand" },
+          { of: "windowWidth", label: "Breedte" },
+          { of: "sill", label: "Vensterbank" },
+          { of: "windowHeight", label: "Hoogte" },
+        ]}
+        note="Het raam zie je alleen in de kamer. Het zit in de muur links, op deze afstand van de muur met de lijsten. Breedte en hoogte zijn van het raam zelf, de vensterbank meet je vanaf de vloer."
+        {...room}
+      />
       <Group legend="Lijsten die je al hebt">
         <PillSlider
           label="Aantal"
@@ -124,10 +125,12 @@ export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, on
           scale={limitOf(design, "rim")}
           unit="cm"
           onChange={(value) => changeHanging({ rim: value })}
+          note={
+            <SteadyNote roomFor={[outsideNote({ ...hanging, rim: limitOf(design, "rim").max })]}>
+              {outsideNote(hanging)}
+            </SteadyNote>
+          }
         />
-        <SteadyNote roomFor={[outsideNote({ ...hanging, rim: limitOf(design, "rim").max })]}>
-          {outsideNote(hanging)}
-        </SteadyNote>
       </Group>
       <div className="button-row">
         {canUndo && undo !== null ? (
@@ -192,22 +195,31 @@ function Group({ legend, children }: GroupProps) {
   );
 }
 
-interface RoomNumberProps {
-  readonly design: SettledDesign;
-  readonly wished: Wishes;
-  readonly of: Measurement;
-  readonly label: string;
-  readonly onChange: (update: SetStateAction<Wishes>) => void;
+type About<Label extends string> = `${string}${Label | Uncapitalize<Label>}${string}`;
+
+interface MeasurementsProps<Label extends string> extends Pick<RoomControlsProps, "design" | "wished" | "onChange"> {
+  readonly legend: string;
+  readonly fields: readonly { readonly of: Measurement; readonly label: Label }[];
+  readonly note: About<NoInfer<Label>>;
 }
 
-function RoomNumber({ design, wished, of, label, onChange }: RoomNumberProps) {
+function Measurements<Label extends string>(props: MeasurementsProps<Label>) {
+  const { legend, fields, note, design, wished, onChange } = props;
   return (
-    <NumberField
-      label={label}
-      value={valueOf(design, of)}
-      wished={valueOf(wished, of)}
-      limit={limitOf(design, of)}
-      onChange={(value) => onChange((old) => setMeasurement(old, of, value))}
-    />
+    <Group legend={legend}>
+      <div className="room-grid">
+        {fields.map(({ of, label }) => (
+          <NumberField
+            key={of}
+            label={label}
+            value={valueOf(design, of)}
+            wished={valueOf(wished, of)}
+            limit={limitOf(design, of)}
+            onChange={(value) => onChange((old) => setMeasurement(old, of, value))}
+          />
+        ))}
+        <p className="note room-wide">{note}</p>
+      </div>
+    </Group>
   );
 }

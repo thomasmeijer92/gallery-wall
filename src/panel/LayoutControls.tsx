@@ -1,7 +1,8 @@
+import type { ReactElement, ReactNode } from "react";
 import { LockButton } from "../controls/LockButton";
 import { PillSlider } from "../controls/PillSlider";
 import { scaleOf } from "../controls/scale";
-import type { Unit } from "../controls/unit";
+import type { OneOrMany } from "../controls/unit";
 import { withUnit } from "../design/centimetres";
 import { undersideOf, type Design, type Hanging, type SettledDesign, type Wishes } from "../design/design";
 import { middleNote, middleNotes } from "../design/eyeLevel";
@@ -30,10 +31,10 @@ interface LayoutControlsProps {
 
 const COUNTS = [
   { of: "total", label: "Aantal lijsten", unit: ["lijst", "lijsten"] },
-  { of: "small", label: "Kleine lijsten", unit: "klein" },
-  { of: "medium", label: "Middelgrote lijsten", unit: "middel" },
-  { of: "large", label: "Grote lijsten", unit: "groot" },
-] as const satisfies readonly { of: Counted; label: string; unit: Unit }[];
+  { of: "small", label: "Kleine lijsten", unit: ["klein", "klein"] },
+  { of: "medium", label: "Middelgrote lijsten", unit: ["middel", "middel"] },
+  { of: "large", label: "Grote lijsten", unit: ["groot", "groot"] },
+] as const satisfies readonly { of: Counted; label: string; unit: OneOrMany }[];
 
 const COUNT_NOTES = {
   others: "Zet een aantal vast en de rest past zich aan.",
@@ -61,7 +62,7 @@ export function LayoutControls({ design, shown, layout: fitting, onChange }: Lay
   const hangsFrom = undersideOf(shown.room, shown.hanging);
   return (
     <>
-      <div className="control-group">
+      <CountGroup note={<SteadyNote roomFor={Object.values(COUNT_NOTES)}>{countNote(layout)}</SteadyNote>}>
         {COUNTS.map(({ of, label, unit }) => (
           <CountSlider
             key={of}
@@ -74,8 +75,7 @@ export function LayoutControls({ design, shown, layout: fitting, onChange }: Lay
             onChange={onChange}
           />
         ))}
-        <SteadyNote roomFor={Object.values(COUNT_NOTES)}>{countNote(layout)}</SteadyNote>
-      </div>
+      </CountGroup>
       <div className="control-group">
         <PillSlider
           label="Ruimte tussen de lijsten"
@@ -83,34 +83,38 @@ export function LayoutControls({ design, shown, layout: fitting, onChange }: Lay
           scale={limitOf(design, "gap")}
           unit="cm"
           onChange={(value) => onChange({ gap: value })}
+          note={<SteadyNote roomFor={GAP_NOTES}>{gapNote(layout)}</SteadyNote>}
         />
-        <SteadyNote roomFor={GAP_NOTES}>{gapNote(layout)}</SteadyNote>
         <PillSlider
           label="Ruimte boven het bedje"
           value={hanging.clearance}
           scale={limitOf(design, "clearance")}
           unit="cm"
           onChange={(value) => onChange({ clearance: value })}
+          note={
+            <SteadyNote roomFor={reachNotes(room.cot.mattress)}>
+              {reachNote(undersideOf(room, hanging), room.cot.mattress)}
+            </SteadyNote>
+          }
         />
-        <SteadyNote roomFor={reachNotes(room.cot.mattress)}>
-          {reachNote(undersideOf(room, hanging), room.cot.mattress)}
-        </SteadyNote>
         <HeadroomSlider
           layout={layout}
           spaceAbove={ceiling - hangsFrom}
           hanging={hanging}
           asked={shown.hanging.headroom}
           onChange={onChange}
+          note={
+            <SteadyNote roomFor={middleNotes(ceiling)}>
+              {fitting ? middleNote(hangsFrom + layout.height / 2, ceiling) : "Er hangt nu niets."}
+            </SteadyNote>
+          }
         />
-        <SteadyNote roomFor={middleNotes(ceiling)}>
-          {fitting ? middleNote(hangsFrom + layout.height / 2, ceiling) : "Er hangt nu niets."}
-        </SteadyNote>
       </div>
     </>
   );
 }
 
-function countNote({ frames, hasOthers }: Layout): string {
+function countNote({ frames, hasOthers }: Layout): (typeof COUNT_NOTES)[keyof typeof COUNT_NOTES] {
   if (frames.length === 0) return COUNT_NOTES.none;
   return hasOthers ? COUNT_NOTES.others : COUNT_NOTES.only;
 }
@@ -133,10 +137,24 @@ const GAP_NOTES = [
   { min: 10, max: 15 },
 ].map(spaceNote);
 
+interface CountGroupProps {
+  readonly children: ReactNode;
+  readonly note: ReactElement;
+}
+
+function CountGroup({ children, note }: CountGroupProps) {
+  return (
+    <div className="control-group">
+      {children}
+      {note}
+    </div>
+  );
+}
+
 interface CountSliderProps {
   readonly of: Counted;
   readonly label: string;
-  readonly unit: Unit;
+  readonly unit: OneOrMany;
   readonly layout: Layout;
   /** Its pins are everything that the user has set, also what had to give way to a newer choice. */
   readonly hanging: Hanging;
@@ -177,9 +195,10 @@ interface HeadroomSliderProps {
   /** The space that the layout was made for. */
   readonly asked: PinnedLength | null;
   readonly onChange: (wishes: WallWishes) => void;
+  readonly note: ReactElement;
 }
 
-function HeadroomSlider({ layout, spaceAbove, hanging, asked, onChange }: HeadroomSliderProps) {
+function HeadroomSlider({ layout, spaceAbove, hanging, asked, onChange, note }: HeadroomSliderProps) {
   const { headroom, seed } = hanging;
   const { space, stops } = headroomOf(layout, spaceAbove, headroomOnItsWay(headroom, asked));
   return (
@@ -189,6 +208,7 @@ function HeadroomSlider({ layout, spaceAbove, hanging, asked, onChange }: Headro
       scale={scaleOf(stops)}
       unit="cm"
       onChange={(cm) => onChange(setHeadroom(hanging, { cm, seed }))}
+      note={note}
     >
       {layout.frames.length > 0 && (
         <LockButton

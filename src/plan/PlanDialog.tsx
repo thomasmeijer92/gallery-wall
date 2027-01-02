@@ -3,14 +3,15 @@ import { NumberField } from "../controls/NumberField";
 import { withUnit } from "../design/centimetres";
 import type { Design } from "../design/design";
 import { limitOf } from "../design/limits";
-import { reachNote } from "../design/reach";
 import { nameOf } from "../layout/formats";
 import type { Layout } from "../layout/solve";
 import type { Outfit } from "../look/dress";
 import { hangingPlan, type HangingPlan } from "./hangingPlan";
+import type { Instruction } from "./instruction";
 import { PlanDrawing } from "./PlanDrawing";
 import { PlanTable } from "./PlanTable";
-import { lookName, shoppingList, type FrameGroup } from "./shoppingList";
+import { safetyFor } from "./safety";
+import { lookName, shoppingList, type FrameGroup, type ShoppingList } from "./shoppingList";
 import "./plan-dialog.css";
 
 interface PlanDialogProps {
@@ -134,7 +135,7 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
 
 /** The sheet scrolls and the dialog around it stands still, so the keys that scroll only work from the sheet. */
 function takeFocus(sheet: HTMLElement | null) {
-  sheet?.focus();
+  sheet?.focus({ preventScroll: true });
 }
 
 interface PlanBodyProps {
@@ -146,34 +147,23 @@ interface PlanBodyProps {
 }
 
 function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
-  const { toBuy, owned } = shoppingList(layout, outfits);
   const plan = hangingPlan(design, layout);
   const { block, levelLine, middle } = plan;
   const { rim, hook } = design.hanging;
 
   return (
     <div className="plan-body">
-      <section className="plan-section">
+      <section className="plan-section plan-section-list">
         <h3>Wat je nodig hebt</h3>
-        {toBuy.length > 0 && (
-          <>
-            <h4>Nog kopen</h4>
-            <GroupList groups={toBuy} />
-            <p className="note">{`Samen ${countOf(toBuy)} ${countOf(toBuy) === 1 ? "lijst" : "lijsten"}.`}</p>
-          </>
-        )}
-        {owned.length > 0 && (
-          <>
-            <h4>Lijsten die je al hebt</h4>
-            <GroupList groups={owned} />
-          </>
-        )}
-        <p className="note">
-          {"Dit zijn de maten van de foto, zoals ze op de doos staan. " +
+        <FrameLists
+          {...shoppingList(layout, outfits)}
+          note={
+            "Dit zijn de maten van de foto, zoals ze op de doos staan. " +
             (rim > 0
               ? `Het plan rekent met lijsten die aan de buitenkant ${withUnit(rim)} breder en hoger zijn.`
-              : "Het plan rekent met lijsten die aan de buitenkant net zo groot zijn.")}
-        </p>
+              : "Het plan rekent met lijsten die aan de buitenkant net zo groot zijn.")
+          }
+        />
         <h4>Om op te hangen</h4>
         <p>{`${2 * plan.frames.length} schroeven met pluggen, een waterpas, papier en schilderstape voor de sjablonen.`}</p>
       </section>
@@ -208,14 +198,34 @@ function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
       <section className="plan-section plan-section-wide">
         <h3>Maten per lijst</h3>
         {hookField && <div className="plan-hook">{hookField}</div>}
-        <p className="note">
-          {`Breed en hoog zijn de buitenmaten van de lijst. Meet naar rechts vanaf de linkerhoek van de muur en omhoog ` +
-            `vanaf de streep. De schroefmaten gaan uit van twee haakjes per lijst, op een kwart en driekwart van de ` +
-            `breedte en ${withUnit(hook)} onder de bovenkant. Alle maten zijn in centimeters.`}
-        </p>
-        <PlanTable plan={plan} outfits={outfits} />
+        <PlanTable plan={plan} outfits={outfits} hook={hook} />
       </section>
     </div>
+  );
+}
+
+interface FrameListsProps extends ShoppingList {
+  readonly note: string;
+}
+
+function FrameLists({ toBuy, owned, note }: FrameListsProps) {
+  return (
+    <>
+      {toBuy.length > 0 && (
+        <>
+          <h4>Nog kopen</h4>
+          <GroupList groups={toBuy} />
+          <p className="note">{`Samen ${countOf(toBuy)} ${countOf(toBuy) === 1 ? "lijst" : "lijsten"}.`}</p>
+        </>
+      )}
+      {owned.length > 0 && (
+        <>
+          <h4>Lijsten die je al hebt</h4>
+          <GroupList groups={owned} />
+        </>
+      )}
+      <p className="note">{note}</p>
+    </>
   );
 }
 
@@ -237,7 +247,7 @@ function countOf(groups: readonly FrameGroup[]): number {
   return groups.reduce((count, group) => count + group.count, 0);
 }
 
-function stepsFor({ frames, levelLine }: HangingPlan): readonly string[] {
+function stepsFor({ frames, levelLine }: HangingPlan): readonly Instruction[] {
   const [first] = frames;
   const start = first ? ` Nummer 1 begint op ${withUnit(first.left)} van de linkerhoek.` : "";
   return [
@@ -247,17 +257,5 @@ function stepsFor({ frames, levelLine }: HangingPlan): readonly string[] {
     "Bekijk het van een afstand en schuif tot het klopt.",
     "Boor door de gaatjes in het papier. Werk je zonder papier, gebruik dan de schroefmaten uit de tabel.",
     "Haal het papier weg en hang de lijst op. Leg er een waterpas op voordat je aan de volgende begint.",
-  ];
-}
-
-function safetyFor({ room }: Design, { levelLine }: HangingPlan): readonly string[] {
-  return [
-    "Veiligheidsinstanties raden lijsten boven een bedje af, omdat ze kunnen vallen. Hang je ze toch op, zet ze dan extra stevig vast.",
-    reachNote(levelLine, room.cot.mattress),
-    "Kies lichte lijsten met kunststof in plaats van glas. Vervang ook het glas in lijsten die je al hebt.",
-    "Gebruik twee schroeven per lijst en pluggen die bij je muur passen.",
-    "Controleer met een leidingzoeker of er geen stroom of water zit waar je boort.",
-    "Trek stevig aan elke lijst voordat je kind eronder slaapt.",
-    "Controleer de bevestiging daarna af en toe opnieuw.",
   ];
 }

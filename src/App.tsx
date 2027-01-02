@@ -87,14 +87,20 @@ export function App() {
         onShuffle={shuffle}
       >
         {room === "failed" && !isRoomNewsClosed && (
-          <Warning onRetry={() => window.location.reload()} onClose={close(() => setRoomNewsClosed(true))}>
-            De kamer kon niet laden. Je ziet nu het vooraanzicht.
-          </Warning>
+          <Warning
+            problem="De kamer kon niet laden"
+            shown="het vooraanzicht"
+            onRetry={() => window.location.reload()}
+            onClose={close(() => setRoomNewsClosed(true))}
+          />
         )}
         {room === "impossible" && !isRoomNewsClosed && (
-          <Warning onClose={close(() => setRoomNewsClosed(true))}>
-            Deze browser kan de kamer niet tekenen, misschien staat 3D uit. Je ziet nu het vooraanzicht.
-          </Warning>
+          <Warning
+            problem="Deze browser kan de kamer niet tekenen"
+            cause="misschien staat 3D uit"
+            shown="het vooraanzicht"
+            onClose={close(() => setRoomNewsClosed(true))}
+          />
         )}
       </Stage>
       <aside className="panel" ref={panel}>
@@ -103,9 +109,12 @@ export function App() {
           <CopyLinkButton link={link} />
         </div>
         {wasBroken && (
-          <Warning onClose={close(forget)}>
-            Deze link werkt niet, misschien mist er een stuk. Je ziet nu het voorbeeld.
-          </Warning>
+          <Warning
+            problem="Deze link werkt niet"
+            cause="misschien mist er een stuk"
+            shown="het voorbeeld"
+            onClose={close(forget)}
+          />
         )}
         <div className="panel-body">
           <div className="panel-tabs" ref={bar}>
