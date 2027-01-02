@@ -195,7 +195,7 @@ function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
         </ol>
       </section>
 
-      <section className="plan-section plan-section-wide">
+      <section className="plan-section">
         <h3>Maten per lijst</h3>
         {hookField && <div className="plan-hook">{hookField}</div>}
         <PlanTable plan={plan} outfits={outfits} hook={hook} />
