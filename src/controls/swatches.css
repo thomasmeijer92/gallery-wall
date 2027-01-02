@@ -68,7 +68,7 @@
 
 .swatch-add::before {
   background: none;
-  box-shadow: inset 0 0 0 1.5px #a3a3a3;
+  box-shadow: inset 0 0 0 1.5px var(--slate-400);
 }
 
 .swatch-add .icon {

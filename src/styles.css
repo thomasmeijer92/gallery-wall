@@ -1,13 +1,22 @@
 :root {
-  --ink: #262626;
-  --ink-soft: #666666;
+  /* Tailwind CSS 4: https://tailwindcss.com/docs/colors */
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-400: #90a1b9;
+  --slate-500: #62748e;
+  --slate-600: #45556c;
+  --slate-800: #1d293d;
+  --slate-900: #0f172b;
+
+  --ink: var(--slate-900);
+  --ink-soft: var(--slate-600);
   --paper: #ffffff;
-  --track: #f1f1f1;
-  --line: #e4e4e4;
+  --track: var(--slate-100);
+  --line: var(--slate-200);
   /** The track under the mouse. */
-  --hover: #e6e6e6;
+  --hover: var(--slate-200);
   /** Keeps the edge of a light colour visible on white. */
-  --hairline: rgb(0 0 0 / 0.14);
+  --hairline: rgb(15 23 43 / 0.14);
   --radius-stage: 28px;
   --radius-card: 1rem;
   --tabs-height: 5rem;
@@ -90,7 +99,7 @@ button {
 }
 
 .stage-view[data-view="room"] {
-  background: linear-gradient(#f3f1ed, #e6e2db);
+  background: linear-gradient(var(--slate-100), var(--slate-200));
 }
 
 .stage-picture {
@@ -121,7 +130,7 @@ button {
 .stage-bar .tabs {
   --track: #ffffff;
   --paper: var(--hover);
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.1);
+  box-shadow: 0 2px 12px rgb(15 23 43 / 0.1);
 }
 
 .stage-bar .panel-warning {
@@ -260,7 +269,7 @@ button {
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover {
-    background: #3a3a3a;
+    background: var(--slate-800);
   }
 
   .button-quiet:hover {

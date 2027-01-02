@@ -1,4 +1,4 @@
-const INK = "#262626";
+export const INK = "#0f172b";
 const WHITE = "#ffffff";
 const BLACK = "#000000";
 /** What WCAG asks of small text. White or black reaches it on any colour. */
