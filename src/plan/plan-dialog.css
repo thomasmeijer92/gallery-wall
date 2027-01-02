@@ -59,7 +59,7 @@
 }
 
 .plan-dialog::backdrop {
-  background: rgb(20 20 20 / 0.45);
+  background: rgb(15 23 43 / 0.45);
   transition: opacity 200ms var(--ease-out);
 }
 
@@ -243,12 +243,12 @@
 }
 
 .plan-cot {
-  stroke: #9d9d9d;
+  stroke: var(--slate-400);
   stroke-width: 0.8;
 }
 
 .plan-level {
-  stroke: #7d7d7d;
+  stroke: var(--slate-500);
   stroke-width: 0.8;
 }
 

@@ -91,7 +91,7 @@
 .pill-cast {
   position: absolute;
   inset: var(--inset);
-  filter: drop-shadow(0 5px 9px rgb(0 0 0 / 0.17));
+  filter: drop-shadow(0 5px 9px rgb(15 23 43 / 0.17));
 }
 
 .pill-fill {
@@ -127,7 +127,7 @@
   width: 0.21875rem;
   height: 1rem;
   border-radius: 999px;
-  background: #b7b7b7;
+  background: var(--slate-400);
   transform: translate(-50%, -50%);
   transition:
     background-color 160ms var(--ease-out),
@@ -198,7 +198,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .pill:hover .pill-grip::before {
-    background: #e2e2e2;
+    background: var(--slate-200);
   }
 
   .pill[data-dragging]:hover .pill-grip::before {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastOf, readableOn } from "./readable";
+import { contrastOf, INK, readableOn } from "./readable";
 
 describe("a readable colour for text", () => {
   it("measures contrast the way WCAG does", () => {
@@ -9,7 +9,7 @@ describe("a readable colour for text", () => {
   });
 
   it("keeps the ink of the page on a light wall and turns white on a dark one", () => {
-    expect(readableOn("#e6dccb")).toBe("#262626");
+    expect(readableOn("#e6dccb")).toBe(INK);
     expect(readableOn("#2f4a3a")).toBe("#ffffff");
   });
 
