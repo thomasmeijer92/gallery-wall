@@ -4,7 +4,7 @@ import type { Hem } from "./curtain";
 import { rugPlace } from "./decor";
 import { CABINET, cotPlace } from "./furniture";
 import { legsOf, seatPlace } from "./seat";
-import type { ShadowLayer } from "./SoftShadow";
+import type { ShadowLayers } from "./SoftShadow";
 
 /** The spot where something touches the surface under it. */
 export interface Footprint {
@@ -12,7 +12,7 @@ export interface Footprint {
   readonly width: number;
   readonly depth: number;
   readonly radius: number;
-  readonly layers: readonly ShadowLayer[];
+  readonly layers: ShadowLayers;
 }
 
 export function footprintsIn(room: Room, cabinets: readonly number[], hem: Hem | null): readonly Footprint[] {

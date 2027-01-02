@@ -75,4 +75,10 @@ describe("startSolver", () => {
       [4, 6].map((gap) => [{ room, hanging: withGap(gap), layout: layoutWithGap(gap) }]),
     );
   });
+
+  it("keeps an error in a layout away from the control that asked for it when the worker fails", () => {
+    const solver = startSolver(vi.fn());
+    FakeWorker.last.onerror?.();
+    expect(() => solver.ask({ room, hanging: { ...hanging, formats: null as never } })).not.toThrow();
+  });
 });

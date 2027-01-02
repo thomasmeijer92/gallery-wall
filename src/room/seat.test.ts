@@ -4,7 +4,8 @@ import { groupSolids, isBlocked } from "../light/solids";
 import type { Triple } from "../light/triple";
 import { LEAST_CLEARANCE } from "../design/limits";
 import { cotPlace } from "./furniture";
-import { chairPiece, legsOf, seatPlace } from "./seat";
+import { chairPiece, legsOf, seatPlace, tableSurfaces } from "./seat";
+import { sizeOf } from "./testGeometry";
 
 const { room } = EXAMPLE_DESIGN;
 const withCotAt = (left: number, change: Partial<Room> = {}): Room => ({
@@ -33,6 +34,16 @@ describe.each([116, 118, 127, 160, 400])("seatPlace with %d cm beside the cot", 
     const around = edge.map((angle): Triple => [seat.table.x + 22 * Math.cos(angle), 0, seat.table.z + 22 * Math.sin(angle)]);
     expect(around.filter(hits)).toEqual([]);
     expect(Math.min(...around.map(([, , z]) => z))).toBeGreaterThan(0);
+  });
+
+  it("crosses the bars under the table in the middle", () => {
+    const steel = tableSurfaces(seat).filter(({ finish }) => finish === "steel").map(({ geometry }) => sizeOf(geometry));
+    const bars = steel.filter(({ min, max }) => min[1] > 0 && max[1] - min[1] < 2);
+    expect(bars).toHaveLength(2);
+    for (const { min, max } of bars) {
+      expect((min[0] + max[0]) / 2).toBeCloseTo(seat.table.x, 3);
+      expect((min[2] + max[2]) / 2).toBeCloseTo(seat.table.z, 3);
+    }
   });
 
   it("sinks the cushion between the rails of the chair, so that no slit shows above them", () => {

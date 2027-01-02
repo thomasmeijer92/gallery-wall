@@ -10,7 +10,7 @@ import { surfaceMaterial, type Surroundings } from "./finishes";
 import { depthOf, frameGeometry, LIP } from "./frameGeometry";
 import { tileOf, type PaintName } from "./paint";
 import { Print } from "./Print";
-import { SoftShadow, type ShadowLayer } from "./SoftShadow";
+import { SoftShadow, type ShadowLayers } from "./SoftShadow";
 
 interface HangingFrameProps {
   readonly frame: PlacedFrame;
@@ -80,7 +80,7 @@ function stain(tint: Color, colour: string) {
 }
 
 /** Window light throws a longer shadow further from the window. The valleys of a wavy edge let some light through. */
-function shadowOf(depth: number, fromWindow: number, edge: EdgeStyle): readonly ShadowLayer[] {
+function shadowOf(depth: number, fromWindow: number, edge: EdgeStyle): ShadowLayers {
   const reach = depth * (0.35 + fromWindow / 150);
   const valley = reliefOf(edge) * 0.6;
   return [
