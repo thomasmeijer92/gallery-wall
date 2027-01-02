@@ -169,7 +169,7 @@ function PlanBody({ design, layout, outfits, hookField }: PlanBodyProps) {
       </section>
 
       <section className="plan-section">
-        <h3>Veilig boven een bedje</h3>
+        <h3>Let op: lijsten boven een bedje</h3>
         <ul className="plan-safety">
           {safetyFor(design, plan).map((advice) => (
             <li key={advice}>{advice}</li>
