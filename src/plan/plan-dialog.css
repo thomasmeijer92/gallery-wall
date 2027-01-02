@@ -469,11 +469,19 @@
     overflow-wrap: anywhere;
   }
 
+  .plan-table tbody tr {
+    padding-inline: 0.625rem;
+  }
+
   .plan-table td {
     gap: 0.25rem;
     overflow-wrap: normal;
     text-align: left;
     white-space: normal;
+  }
+
+  .plan-table td::before {
+    overflow-wrap: anywhere;
   }
 }
 
