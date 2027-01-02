@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_DESIGN, type Room } from "../design/design";
 import { lampPlace, lampSurfaces } from "./lamp";
+import { tileOf } from "./paint";
 import { composePhoto } from "./photo";
 import { sizeOf, wrongWayRound } from "./testGeometry";
 
@@ -46,6 +47,15 @@ describe("the lamp", () => {
       return Math.max(...Array.from({ length: down.count }, (_, i) => down.getY(i)));
     });
     for (const rim of weaves) expect(rim).toBeCloseTo(weaves[0] ?? 0, 3);
+  });
+
+  it("closes its weave all the way around", () => {
+    const [shade] = surfacesIn(room);
+    const around = shade?.geometry.getAttribute("uv");
+    const end = Math.max(...Array.from({ length: around?.count ?? 0 }, (_, i) => around?.getX(i) ?? 0));
+    const tiles = end / tileOf("wicker")[0];
+    expect(tiles).toBeGreaterThan(0);
+    expect(tiles).toBeCloseTo(Math.round(tiles), 5);
   });
 
   it("stays away when it would hang in front of the wall", () => {

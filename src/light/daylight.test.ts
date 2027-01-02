@@ -7,11 +7,12 @@ const ROOM: DaylitRoom = {
   size: [380, 270, 320],
   window: { near: 55, far: 195, bottom: 20, top: 230, blind: 130 },
   sun: [-0.74, 0.4, 0.54],
-  reflectance: { walls: GREY, floor: GREY, ceiling: GREY, furniture: GREY },
+  reflectance: { walls: GREY, floor: [0.9, 0.6, 0.3], ceiling: [0.3, 0.6, 0.9], furniture: GREY },
   furniture: [],
 };
 const TOWARDS_ROOM: Triple = [0, 0, 1];
 const UP: Triple = [0, 1, 0];
+const DOWN: Triple = [0, -1, 0];
 
 const green = ([, value]: Triple) => value;
 
@@ -39,6 +40,13 @@ describe("simulateDaylight", () => {
     const white: Triple = [0.85, 0.85, 0.85];
     const bright = simulateDaylight({ ...ROOM, reflectance: { ...ROOM.reflectance, walls: white } });
     expect(green(bright.at([340, 150, 0], TOWARDS_ROOM))).toBeGreaterThan(green(daylight.at([340, 150, 0], TOWARDS_ROOM)));
+  });
+
+  it("gives what looks down the colour of the floor, and what looks up that of the ceiling", () => {
+    const halfway: Triple = [190, 135, 160];
+    const [down, up] = [daylight.at(halfway, DOWN), daylight.at(halfway, UP)];
+    expect(down[0]).toBeGreaterThan(down[2]);
+    expect(up[0]).toBeLessThan(up[2]);
   });
 
   it("puts a shadow under furniture", () => {

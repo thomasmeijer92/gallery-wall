@@ -12,12 +12,13 @@ export interface ShadowLayer {
   readonly dark: number;
 }
 
+export type ShadowLayers = readonly [ShadowLayer, ShadowLayer?, ShadowLayer?];
+
 interface SoftShadowProps {
   readonly width: number;
   readonly height: number;
   readonly radius?: number;
-  /** At most three. */
-  readonly layers: readonly ShadowLayer[];
+  readonly layers: ShadowLayers;
 }
 
 /** Half the width of a soft edge, compared with its blur. */
@@ -53,6 +54,7 @@ function reachOf(layers: readonly ShadowLayer[]): number {
 
 /** The dark spot that something leaves on the surface it hangs or stands on. */
 export function SoftShadow({ width, height, radius = 0, layers }: SoftShadowProps) {
+  const [first, second = NONE, third = NONE] = layers;
   const invalidate = useThree((state) => state.invalidate);
   const material = useMemo(
     () =>
@@ -72,16 +74,15 @@ export function SoftShadow({ width, height, radius = 0, layers }: SoftShadowProp
     [],
   );
   useLayoutEffect(() => {
-    const [first = NONE, second = NONE, third = NONE] = layers;
     const { halfSize, radius: corner, edges, dark } = material.uniforms;
     halfSize?.value.set(width / 2, height / 2);
     if (corner) corner.value = radius;
     [first, second, third].forEach(({ shift, inset, blur }, i) => edges?.value[i].set(...shift, inset, blur));
     dark?.value.set(first.dark, second.dark, third.dark);
     invalidate();
-  }, [material, invalidate, width, height, radius, layers]);
+  }, [material, invalidate, width, height, radius, first, second, third]);
   useEffect(() => () => material.dispose(), [material]);
-  const reach = reachOf(layers);
+  const reach = reachOf([first, second, third]);
   return (
     <mesh material={material}>
       <planeGeometry args={[width + 2 * reach, height + 2 * reach]} />
