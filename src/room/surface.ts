@@ -1,11 +1,11 @@
 import type { BufferGeometry } from "three";
 import type { Sheet } from "../light/bake";
 import type { Solid } from "../light/solids";
-import type { FinishName } from "./finishes";
+import type { FinishName, SheetFinish } from "./finishes";
 
 /** Points and triangles with one finish. */
 export interface Surface {
-  readonly finish: FinishName;
+  readonly finish: FinishName | SheetFinish;
   readonly geometry: BufferGeometry;
   /** Set when the points form one sheet. */
   readonly grid?: Omit<Sheet, "first">;

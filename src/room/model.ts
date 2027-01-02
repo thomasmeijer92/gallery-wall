@@ -34,41 +34,52 @@ const ROUNDED_OFF = 0.45;
 const SLICES = 4;
 
 export function modelRoom(room: Room): RoomModel {
+  const { things, ...rest } = furnish(room);
+  const inside = Object.values(things).flatMap(({ pieces = [], surfaces = [] }) => [
+    ...pieces.flatMap(({ parts, turn }) => parts.map((part) => asSurface(part, turn))),
+    ...surfaces,
+  ]);
+  return { ...rest, ...joinByFinish([...shellSurfaces(room, rest.opening), ...inside]) };
+}
+
+export interface Thing {
+  readonly pieces?: readonly Piece<Part>[];
+  readonly surfaces?: readonly Surface[];
+}
+
+interface Furnished extends Omit<RoomModel, "surfaces" | "sheets"> {
+  readonly things: Readonly<Record<string, Thing>>;
+}
+
+export function furnish(room: Room): Furnished {
   const opening = openingOf(room.window);
   const places = cabinetPlaces(room);
   const seat = seatPlace(room);
   const lamp = lampPlace(room);
-  const furniture: readonly Piece<Part>[] = [
-    { parts: cotParts(room) },
-    ...places.map((from) => ({ parts: cabinetParts(room.wallWidth, from) })),
-    ...(seat ? [chairPiece(seat)] : []),
-  ];
+  const cot = [{ parts: cotParts(room) }];
+  const cabinets = places.map((from) => ({ parts: cabinetParts(room.wallWidth, from) }));
+  const chair = seat ? [chairPiece(seat)] : [];
   const curtain = curtainSurface(room, opening.near);
   const { plates, holes } = sockets(room);
-  const parts = [
-    ...books(room.wallWidth, places),
-    ...windowParts(opening, sillNose(room, opening)),
-    ...skirting(room, opening),
-    ...plates,
-  ];
-  const surfaces = [
-    ...shellSurfaces(room, opening),
-    ...(curtain ? [curtain.surface] : []),
-    ...furniture.flatMap(({ parts, turn }) => parts.map((part) => asSurface(part, turn))),
-    ...parts.map((part) => asSurface(part)),
-    ...(seat ? tableSurfaces(seat) : []),
-    ...(lamp ? lampSurfaces(lamp) : []),
-    ...holes,
-    ...places.flatMap((from) => knobs(room.wallWidth, from)),
-    ...ornaments(room.wallWidth, places),
-    rug(room),
-  ];
   return {
     opening,
-    ...joinByFinish(surfaces),
+    things: {
+      window: { pieces: [{ parts: windowParts(opening, sillNose(room, opening)) }] },
+      skirting: { pieces: [{ parts: skirting(room, opening) }] },
+      sockets: { pieces: [{ parts: plates }], surfaces: holes },
+      curtain: { surfaces: curtain ? [curtain.surface] : [] },
+      cot: { pieces: cot },
+      cabinets: { pieces: cabinets, surfaces: places.flatMap((from) => knobs(room.wallWidth, from)) },
+      books: { pieces: [{ parts: books(room.wallWidth, places) }] },
+      ornaments: { surfaces: ornaments(room.wallWidth, places) },
+      chair: { pieces: chair },
+      table: { surfaces: seat ? tableSurfaces(seat) : [] },
+      lamp: { surfaces: lamp ? lampSurfaces(lamp) : [] },
+      rug: { surfaces: [rug(room)] },
+    },
     footprints: footprintsIn(room, places, curtain?.hem ?? null),
     furniture: [
-      ...furniture.map(({ parts, ...rest }) => ({ ...rest, parts: parts.flatMap(coresOf) })),
+      ...[...cot, ...cabinets, ...chair].map(({ parts, ...rest }) => ({ ...rest, parts: parts.flatMap(coresOf) })),
       ...(curtain ? [{ parts: coresOf(curtain.solid) }] : []),
       ...(seat ? [tableSolids(seat)] : []),
     ],

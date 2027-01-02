@@ -1,13 +1,13 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { NeutralToneMapping, PCFShadowMap } from "three";
+import { PCFShadowMap } from "three";
 import { describeWall } from "../design/describeWall";
 import { centreOf, undersideOf, type Design } from "../design/design";
 import type { Layout } from "../layout/solve";
 import { Loading } from "../Loading";
 import type { Outfit } from "../look/dress";
 import type { Picture } from "../pictures/picture";
-import { newSurroundings } from "./finishes";
+import { newSurroundings, TONE_CURVE } from "./finishes";
 import { HangingFrame } from "./HangingFrame";
 import { Outdoors } from "./Outdoors";
 import { paintTextures } from "./paint";
@@ -68,7 +68,7 @@ function RoomView({ design, layout, outfits, pictures, isShown }: RoomViewProps)
         shadows={{ type: PCFShadowMap }}
         dpr={sharpnessOn(screen)}
         camera={{ manual: true, position: [0, 0, 100], rotation: [0, 0, 0] }}
-        gl={{ toneMapping: NeutralToneMapping }}
+        gl={{ toneMapping: TONE_CURVE }}
         role="img"
         aria-label={`De kamer ${describeWall(layout, undersideOf(design.room, design.hanging), pictures.size)}`}
       >

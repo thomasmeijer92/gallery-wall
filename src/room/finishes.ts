@@ -2,6 +2,7 @@ import {
   Color,
   DoubleSide,
   FrontSide,
+  NeutralToneMapping,
   ShaderMaterial,
   UniformsLib,
   UniformsUtils,
@@ -24,7 +25,6 @@ export type FinishName =
   | "beech"
   | "sheet"
   | "cabinet"
-  | "curtain"
   | "windowFrame"
   | "blind"
   | "socket"
@@ -35,18 +35,19 @@ export type FinishName =
   | "steel"
   | "wicker";
 
+export type SheetFinish = "curtain";
+
 interface Finish {
   readonly paint: PaintName;
   /** How much a surface mirrors when you look straight at it. */
   readonly gloss: number;
   /** How much the reflection of the window spreads per centimetre. */
   readonly blur: number;
-  readonly twoSided?: boolean;
   /** Set for things that stand in the way of the sun. */
   readonly castsShadow?: boolean;
 }
 
-export const FINISHES: Record<FinishName, Finish> = {
+export const FINISHES: Record<FinishName, Finish> & Record<SheetFinish, Finish & { readonly twoSided: true }> = {
   wall: { paint: "plaster", gloss: 0.004, blur: 0.5 },
   ceiling: { paint: "plaster", gloss: 0, blur: 0.5 },
   paint: { paint: "plaster", gloss: 0.012, blur: 0.3 },
@@ -67,7 +68,7 @@ export const FINISHES: Record<FinishName, Finish> = {
 };
 
 /** The colour of every finish. White ones have their colour in the texture already. */
-export function coloursFor({ wall, accent, curtain }: Look): Record<FinishName, string> {
+export function coloursFor({ wall, accent, curtain }: Look): Record<FinishName | SheetFinish, string> {
   return {
     wall,
     ceiling: "#f2f0ec",
@@ -122,6 +123,8 @@ export function newSurroundings(): Surroundings {
     wallLight: { value: null },
   };
 }
+
+export const TONE_CURVE = NeutralToneMapping;
 
 const VERTEX = /* glsl */ `
 #include <common>
@@ -256,7 +259,8 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-interface SurfaceOptions extends Pick<Finish, "gloss" | "blur" | "twoSided"> {
+interface SurfaceOptions extends Pick<Finish, "gloss" | "blur"> {
+  readonly twoSided?: true;
   /** Multiplied with the texture. You can also set it later. */
   readonly colour?: string;
   readonly texture: Texture | null;
