@@ -81,6 +81,9 @@ export function PlanDialog({ design, layout, outfits, wishedHook, onHook }: Plan
         onPointerDown={({ target, currentTarget }) => {
           pressedOutside.current = target === currentTarget;
         }}
+        onPointerUp={({ target, currentTarget }) => {
+          if (target !== currentTarget) pressedOutside.current = false;
+        }}
         onClick={({ target, currentTarget, detail }) => {
           /** A browser counts a double click by its place, so a second click says 2 on whatever lies there by then. */
           if (pressedOutside.current && target === currentTarget && detail === 1) void leave();
