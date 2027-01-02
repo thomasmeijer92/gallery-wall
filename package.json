@@ -1,6 +1,6 @@
 {
   "name": "gallery-wall",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Design an aligned gallery wall for your own room, in the browser.",
   "license": "MIT",

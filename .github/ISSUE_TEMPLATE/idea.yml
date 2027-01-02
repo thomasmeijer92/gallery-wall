@@ -1,0 +1,15 @@
+name: Idea
+description: Something the tool can't do yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: wall
+    attributes:
+      label: What did you want to do with your wall?
+      description: Only the wall here. The feature goes in the next field. Dutch is fine too.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the tool do?
