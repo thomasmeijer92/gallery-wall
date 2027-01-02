@@ -14,7 +14,13 @@ describe("the note about the middle", () => {
     expect(middleNote(120, 270)).toBe("Het midden komt op 120\u00a0cm. Dat is onder ooghoogte, die ligt rond 150\u00a0cm.");
     expect(middleNote(150.4, 270)).toBe("Het midden komt op 150\u00a0cm, op ooghoogte.");
     expect(middleNote(166.5, 270)).toContain("167\u00a0cm. Dat is iets boven ooghoogte");
-    expect(middleNote(186, 270)).toContain("liever niet boven 170\u00a0cm");
+    expect(middleNote(186, 270)).toContain("Tot 170\u00a0cm kijk je prettiger");
+  });
+
+  it("puts the space above the crib first, however high the frames hang", () => {
+    for (let middle = 156; middle <= 280; middle++) {
+      expect(middleNote(middle, 270)).toContain("De ruimte boven het bedje gaat voor.");
+    }
   });
 
   it("is always one of the texts that it keeps room for", () => {

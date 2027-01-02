@@ -20,7 +20,7 @@ export function middleNote(middle: number, ceiling: number): string {
   if (middle <= RATHER_NOT_ABOVE) {
     return `${height}. Dat is iets boven ooghoogte. De ruimte boven het bedje gaat voor.`;
   }
-  return `${height}. Ooghoogte ligt rond ${withUnit(eyeLevel)}. Hang het midden liever niet boven ${withUnit(RATHER_NOT_ABOVE)}.`;
+  return `${height}. Tot ${withUnit(RATHER_NOT_ABOVE)} kijk je prettiger. De ruimte boven het bedje gaat voor.`;
 }
 
 /** Every text that the note about the middle can have in a room. */
