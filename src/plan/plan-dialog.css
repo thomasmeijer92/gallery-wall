@@ -587,22 +587,21 @@
     break-inside: avoid;
   }
 
-  .plan-section-list,
-  .plan-section-wide {
+  .plan-section-list {
     break-inside: auto;
   }
 
+  .plan-section h4,
   .plan-list li {
     break-inside: avoid;
   }
 
-  .plan-section :is(h3, h4) {
-    break-after: avoid;
-  }
-
-  .plan-section-wide > :not(table) {
-    break-after: avoid;
-    break-inside: avoid;
+  /* Firefox and Safari ignore break-after: avoid, so a heading holds the room of the line after it. */
+  .plan-section h4::after {
+    content: "";
+    display: block;
+    height: 2.25rem;
+    margin-bottom: -2.25rem;
   }
 
   .plan-swatch {
