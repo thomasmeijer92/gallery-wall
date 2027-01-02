@@ -1,7 +1,7 @@
 import type { ReactNode, SetStateAction } from "react";
 import { NumberField } from "../controls/NumberField";
 import { PillSlider } from "../controls/PillSlider";
-import { EXAMPLE_DESIGN, type Design, type Hanging } from "../design/design";
+import { EXAMPLE_DESIGN, type Hanging, type SettledDesign, type Wishes } from "../design/design";
 import { limitOf, setMeasurement, valueOf, type Measurement } from "../design/limits";
 import {
   fixedFormat,
@@ -16,21 +16,19 @@ import { SteadyNote } from "./SteadyNote";
 import "./room-controls.css";
 
 interface RoomControlsProps {
-  readonly design: Design;
-  /** The design as the user asked for it, also where the room has no space for it yet. */
-  readonly wished: Design;
+  readonly design: SettledDesign;
+  readonly wished: Wishes;
   /** Whether nothing hangs on the wall but the frames that the user has already. */
   readonly fitsOnlyOwned: boolean;
-  readonly onChange: (update: SetStateAction<Design>) => void;
-  /** The design from before the example came back, until the user undoes that. */
-  readonly undo: Design | null;
-  readonly onUndoChange: (undo: Design | null) => void;
+  readonly onChange: (update: SetStateAction<Wishes>) => void;
+  readonly undo: Wishes | null;
+  readonly onUndoChange: (undo: Wishes | null) => void;
 }
 
 export function RoomControls({ design, wished, fitsOnlyOwned, onChange, undo, onUndoChange }: RoomControlsProps) {
   const canUndo = undo !== null && wished === EXAMPLE_DESIGN;
   const { hanging } = design;
-  const changeHanging = (change: Partial<Hanging>) =>
+  const changeHanging = (change: Partial<Wishes["hanging"]>) =>
     onChange((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
 
   const fixed = fixedFormat(hanging.formats, hanging.owned);
@@ -195,11 +193,11 @@ function Group({ legend, children }: GroupProps) {
 }
 
 interface RoomNumberProps {
-  readonly design: Design;
-  readonly wished: Design;
+  readonly design: SettledDesign;
+  readonly wished: Wishes;
   readonly of: Measurement;
   readonly label: string;
-  readonly onChange: (update: SetStateAction<Design>) => void;
+  readonly onChange: (update: SetStateAction<Wishes>) => void;
 }
 
 function RoomNumber({ design, wished, of, label, onChange }: RoomNumberProps) {

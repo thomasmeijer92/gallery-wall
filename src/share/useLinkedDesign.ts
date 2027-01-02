@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
-import { EXAMPLE_DESIGN, type Design } from "../design/design";
+import { EXAMPLE_DESIGN, type Design, type SettledDesign, type Wishes } from "../design/design";
+import { clampDesign } from "../design/limits";
 import { settleWishes } from "../design/wishes";
 import { decodeDesign, encodeDesign } from "./designLink";
 import { replaceAddress } from "./replaceAddress";
@@ -8,20 +9,19 @@ import { replaceAddress } from "./replaceAddress";
 const WRITE_AFTER = 250;
 
 interface LinkedDesign {
-  readonly design: Design;
-  /** The design as the visitor asked for it, also where the room has no space for it yet. */
-  readonly wished: Design;
+  readonly design: SettledDesign;
+  readonly wished: Wishes;
   /** The address of the page with this design in it, even while the address bar is still catching up. */
   readonly link: string;
-  readonly setDesign: (update: SetStateAction<Design>) => void;
+  readonly setDesign: (update: SetStateAction<Wishes>) => void;
   /** True while the page shows the example because the link that opened it could not be read. */
   readonly wasBroken: boolean;
   readonly forget: () => void;
 }
 
 interface Opened {
-  readonly design: Design;
-  readonly wished: Design;
+  readonly design: SettledDesign;
+  readonly wished: Wishes;
   readonly wasBroken: boolean;
 }
 
@@ -33,7 +33,7 @@ export function useLinkedDesign(): LinkedDesign {
   const written = useRef<string | null>(null);
   written.current ??= text;
 
-  const setDesign = useCallback((update: SetStateAction<Design>) => {
+  const setDesign = useCallback((update: SetStateAction<Wishes>) => {
     setOpened((old) => {
       const wished = typeof update === "function" ? update(old.wished) : update;
       return { design: settleWishes(wished, old.design), wished, wasBroken: old.wasBroken };
@@ -87,5 +87,5 @@ function readHash(): Opened {
 }
 
 function asGiven(design: Design): Opened {
-  return { design, wished: design, wasBroken: false };
+  return { design: clampDesign(design), wished: design, wasBroken: false };
 }

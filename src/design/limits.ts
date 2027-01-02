@@ -1,6 +1,15 @@
 import { DEFAULT_FORMATS, FORMATS, type FormatId } from "../layout/formats";
 import { PALETTES } from "../look/colours";
-import { CEILING_MARGIN, type Cot, type Design, type Hanging, type Room, type RoomWindow } from "./design";
+import {
+  CEILING_MARGIN,
+  type Cot,
+  type Design,
+  type Hanging,
+  type Room,
+  type RoomWindow,
+  type SettledDesign,
+  type Wishes,
+} from "./design";
 
 /** What a measurement may be, in whole steps from min to max. */
 export interface Limit {
@@ -163,17 +172,17 @@ export function valueOf(design: Design, measurement: Measurement): number {
 }
 
 /** Asks for one measurement. Whether it fits is up to clampDesign. The number that is already there changes nothing. */
-export function setMeasurement(design: Design, measurement: Measurement, value: number): Design {
+export function setMeasurement(wished: Wishes, measurement: Measurement, value: number): Wishes {
   const { read, set } = MEASURES[measurement];
-  return value === read(design) ? design : set(design, value);
+  return value === read(wished) ? wished : set(wished, value);
 }
 
 /**
  * Moves every measurement into its limits and keeps the lists that the tool needs filled. Safe to run twice, and it
  * gives back the design itself when there is nothing to settle, so that the parts that follow a design can tell.
  */
-export function clampDesign(design: Design): Design {
-  return Object.values(MEASURES).reduce(settle, filled(design));
+export function clampDesign(design: Design): SettledDesign {
+  return Object.values(MEASURES).reduce(settle, filled(design)) as SettledDesign;
 }
 
 /**

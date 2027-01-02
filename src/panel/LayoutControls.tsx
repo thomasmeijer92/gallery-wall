@@ -3,7 +3,7 @@ import { PillSlider } from "../controls/PillSlider";
 import { scaleOf } from "../controls/scale";
 import type { Unit } from "../controls/unit";
 import { withUnit } from "../design/centimetres";
-import { undersideOf, type Design, type Hanging } from "../design/design";
+import { undersideOf, type Design, type Hanging, type SettledDesign, type Wishes } from "../design/design";
 import { middleNote, middleNotes } from "../design/eyeLevel";
 import { limitOf } from "../design/limits";
 import { reachNote, reachNotes } from "../design/reach";
@@ -15,17 +15,17 @@ import {
   setHeadroom,
   toggleCount,
   toggleHeadroom,
-  type Wishes,
+  type WallWishes,
 } from "../layout/pins";
 import { countOf, isLocked, type Counted, type Layout, type Pin, type PinnedLength } from "../layout/solve";
 import { SteadyNote } from "./SteadyNote";
 
 interface LayoutControlsProps {
-  readonly design: Design;
+  readonly design: SettledDesign;
   /** The design that the layout belongs to. It stays behind while the next layout is on its way. */
   readonly shown: Design;
   readonly layout: Layout | null;
-  readonly onChange: (change: Partial<Hanging>) => void;
+  readonly onChange: (change: Partial<Wishes["hanging"]>) => void;
 }
 
 const COUNTS = [
@@ -142,7 +142,7 @@ interface CountSliderProps {
   readonly hanging: Hanging;
   /** The pins that the layout was made for. */
   readonly asked: readonly Pin[];
-  readonly onChange: (wishes: Wishes) => void;
+  readonly onChange: (wishes: WallWishes) => void;
 }
 
 function CountSlider({ of, label, unit, layout, hanging, asked, onChange }: CountSliderProps) {
@@ -176,7 +176,7 @@ interface HeadroomSliderProps {
   readonly hanging: Hanging;
   /** The space that the layout was made for. */
   readonly asked: PinnedLength | null;
-  readonly onChange: (wishes: Wishes) => void;
+  readonly onChange: (wishes: WallWishes) => void;
 }
 
 function HeadroomSlider({ layout, spaceAbove, hanging, asked, onChange }: HeadroomSliderProps) {

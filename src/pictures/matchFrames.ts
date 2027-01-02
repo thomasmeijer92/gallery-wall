@@ -1,5 +1,5 @@
 import type { Hanging } from "../design/design";
-import { setCount, type Wishes } from "../layout/pins";
+import { setCount, type WallWishes } from "../layout/pins";
 import { countOf, type Layout } from "../layout/solve";
 
 export interface Match {
@@ -7,7 +7,7 @@ export interface Match {
   readonly count: number;
   /** True when it has that number already. */
   readonly isMade: boolean;
-  readonly wishes: Wishes;
+  readonly wishes: WallWishes;
 }
 
 /**
@@ -16,7 +16,7 @@ export interface Match {
  */
 export function matchFrames(
   layout: Layout | null,
-  hanging: Wishes & Pick<Hanging, "seed">,
+  hanging: WallWishes & Pick<Hanging, "seed">,
   pictures: number,
 ): Match | null {
   if (!layout || pictures === 0) return null;

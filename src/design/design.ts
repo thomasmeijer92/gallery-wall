@@ -70,6 +70,18 @@ export interface Design {
   readonly look: Look;
 }
 
+declare const isSettled: unique symbol;
+
+export interface SettledDesign extends Design {
+  readonly room: Room & { readonly [isSettled]: true };
+  readonly hanging: Hanging & { readonly [isSettled]: true };
+}
+
+export interface Wishes extends Design {
+  readonly room: Room & { readonly [isSettled]?: never };
+  readonly hanging: Hanging & { readonly [isSettled]?: never };
+}
+
 export const CEILING_MARGIN = 20;
 const TALLEST_BLOCK = 160;
 /** Holds an upright 50x70 or two rows. Anything lower looks like a strip. */

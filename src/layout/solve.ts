@@ -26,6 +26,8 @@ export interface Pin extends Wish {
   readonly count: number;
 }
 
+export type MetPin = Omit<Pin, "seed">;
+
 /** A length that the user has set. */
 export interface PinnedLength extends Wish {
   readonly cm: number;
@@ -62,7 +64,7 @@ export interface Layout {
   readonly mix: Mix;
   readonly gaps: Range;
   /** The pins that this layout meets, each moved to the nearest count that fits. An open one is met while it holds the wall. */
-  readonly pins: readonly Pin[];
+  readonly pins: readonly MetPin[];
   /**
    * The numbers of frames that a layout of this height can have, and those of this layout, lowest first. A number
    * between them can be missing.
@@ -116,7 +118,7 @@ export function solveLayout(request: LayoutRequest): Layout | null {
   return inView && keptInView(inView, free);
 }
 
-export function isLocked({ openAt }: Wish): boolean {
+export function isLocked({ openAt }: Pick<Wish, "openAt">): boolean {
   return openAt === undefined;
 }
 

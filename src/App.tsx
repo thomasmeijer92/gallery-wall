@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { canDrawRoom } from "./canDrawRoom";
 import { labelOf, Tabs } from "./controls/Tabs";
-import type { Design, Hanging, Look } from "./design/design";
+import type { Look, Wishes } from "./design/design";
 import { setMeasurement } from "./design/limits";
 import { useSolvedDesign } from "./design/useSolvedDesign";
 import { fitsOnlyOwned } from "./layout/solve";
@@ -39,7 +39,7 @@ export function App() {
   const { design, wished, link, setDesign, wasBroken, forget } = useLinkedDesign();
   const [tab, setTab] = usePlace<PanelTab>("tab", PANEL_TABS, () => "layout");
   const { panel, bar, content } = useTabStart(tab);
-  const [undo, setUndo] = useState<Design | null>(null);
+  const [undo, setUndo] = useState<Wishes | null>(null);
   const { shown, layout, isUpToDate } = useSolvedDesign(design);
   const outfits = useMemo(() => dressFrames(layout?.frames ?? [], shown.look.frames), [layout, shown.look.frames]);
   const pictures = usePictures();
@@ -67,7 +67,7 @@ export function App() {
     setRoom("failed");
   };
 
-  const changeHanging = (change: Partial<Hanging>) =>
+  const changeHanging = (change: Partial<Wishes["hanging"]>) =>
     setDesign((old) => ({ ...old, hanging: { ...old.hanging, ...change } }));
   const shuffle = useShuffle(layout, isUpToDate, () =>
     setDesign((old) => ({ ...old, hanging: { ...old.hanging, seed: old.hanging.seed + 1 } })),

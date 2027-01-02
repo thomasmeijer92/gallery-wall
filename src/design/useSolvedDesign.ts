@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { solveLayout, type Layout } from "../layout/solve";
 import SolverWorker from "../layout/solver.worker?worker&inline";
-import { layoutRequestFor, type Design } from "./design";
+import { layoutRequestFor, type Design, type SettledDesign } from "./design";
 
 type Question = Pick<Design, "room" | "hanging">;
 
@@ -15,7 +15,7 @@ interface Solver {
 }
 
 /** Follows the design with a layout that is worked out on another thread, so that the sliders never wait for it. */
-export function useSolvedDesign(design: Design) {
+export function useSolvedDesign(design: SettledDesign) {
   const { room, hanging, look } = design;
   const [solved, setSolved] = useState<Solved>(() => ({
     room,
