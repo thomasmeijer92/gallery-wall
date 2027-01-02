@@ -4,10 +4,10 @@
   initial-value: 0;
 }
 
+/* Chrome 111 to 113 round a sum in a registered number to a whole number. */
 @property --shown {
-  syntax: "<number>";
+  syntax: "*";
   inherits: false;
-  initial-value: 0;
 }
 
 @property --behind {
