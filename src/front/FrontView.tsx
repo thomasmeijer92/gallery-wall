@@ -121,6 +121,7 @@ function FrameFront({ frame, x, outfit: { colour, edge, motif, paper }, picture,
   const size = nameOf(format);
   const labelWidth = size.length * SIZE_LABEL_PX.letter;
   const hasLabel = sheet.width / cmPerPixel >= labelWidth && sheet.height / cmPerPixel >= SIZE_LABEL_PX.leastSheet;
+  const labelColour = picture ? "#ffffff" : paper;
   return (
     <g className="frame" style={{ transform: `translate(${x}px, ${-y - height}px)` }}>
       <path className="frame-shadow" d={outline} />
@@ -152,9 +153,11 @@ function FrameFront({ frame, x, outfit: { colour, edge, motif, paper }, picture,
               width={labelWidth}
               height={SIZE_LABEL_PX.height}
               rx={SIZE_LABEL_PX.height / 2}
-              fill={picture ? "#ffffff" : paper}
+              fill={labelColour}
             />
-            <text y={-SIZE_LABEL_PX.height / 2}>{size}</text>
+            <text y={-SIZE_LABEL_PX.height / 2} fill={readableOn(labelColour)}>
+              {size}
+            </text>
           </g>
         )}
       </g>

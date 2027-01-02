@@ -76,7 +76,6 @@
 }
 
 .frame-size text {
-  fill: var(--ink);
   font-size: 11px;
 }
 
