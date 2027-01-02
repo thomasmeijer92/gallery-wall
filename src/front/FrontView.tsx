@@ -26,7 +26,7 @@ interface FrontViewProps {
 const FAR = 2000;
 const SKIRTING = 7;
 const SOCKET = { size: 8, height: 30 };
-const SIZE_LABEL_PX = { letter: 7.6, height: 16, bottom: 3, leastSheet: 68 };
+const SIZE_LABEL_PX = { letter: 8.3, height: 17, bottom: 3, leastSheet: 68 };
 const BUTTONS_PX = 60;
 
 /** The wall seen straight from the front, to scale. One unit in the drawing is one centimetre. */

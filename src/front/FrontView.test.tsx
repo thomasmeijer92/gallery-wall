@@ -6,7 +6,7 @@ import { solveLayout } from "../layout/solve";
 import { dressFrames } from "../look/dress";
 import { FrontView } from "./FrontView";
 
-const LEAST_LETTER_PX = 7;
+const LEAST_LETTER_PX = 7.7;
 
 it.each(["50x70", "70x100"] as const)("puts the size of a frame of %s on a label that holds all of it", (format) => {
   const design: Design = {
